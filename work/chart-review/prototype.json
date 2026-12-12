@@ -1,0 +1,1793 @@
+{
+ "build": {
+  "version": "0.5.0",
+  "commit": "3e685d44840d9fffdb2d1898fb308e92ce57ef8b"
+ },
+ "reports": [
+  {
+   "id": "desktop",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 3/5 aligned Take 1 beacon to disrupt",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 3/5 aligned Take 1 beacon to disrupt",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2,
+      6,
+      9,
+      13,
+      15,
+      21,
+      23
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    }
+   }
+  },
+  {
+   "id": "phone",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 7,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 9,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Pax",
+     "actual": "Pax, Khar"
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "name": "pressure",
+   "turn": 19,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    7,
+    21
+   ],
+   "seen": [
+    {
+     "id": 8,
+     "name": "Sundrift",
+     "owner": 1,
+     "war": true
+    },
+    {
+     "id": 2,
+     "name": "Meridian",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 27,
+     "name": "Carina",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 13,
+     "name": "Nereid",
+     "owner": 1,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "One beacon to go",
+     "visible": 9,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      3,
+      25
+     ],
+     "otherShips": [
+      2
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      6,
+      9
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "One beacon to go",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 5,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      2,
+      8,
+      13,
+      27,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Meridian",
+     "actual": "Meridian, Choir"
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "pressure",
+   "turn": 19,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    7,
+    21
+   ],
+   "seen": [
+    {
+     "id": 8,
+     "name": "Sundrift",
+     "owner": 1,
+     "war": true
+    },
+    {
+     "id": 2,
+     "name": "Meridian",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 27,
+     "name": "Carina",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 13,
+     "name": "Nereid",
+     "owner": 1,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "One beacon to go Compare construction sites",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      3,
+      25
+     ],
+     "otherShips": [
+      2
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [
+      25
+     ],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "One beacon to go Compare construction sites",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2,
+      7,
+      21
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      2,
+      8,
+      13,
+      27,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    }
+   }
+  },
+  {
+   "id": "desktop",
+   "name": "spread",
+   "turn": 17,
+   "known": 29,
+   "beacons": [
+    1,
+    2,
+    21
+   ],
+   "seen": [
+    {
+     "id": 14,
+     "name": "Kharos",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 18,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 15,
+     "name": "Tethys",
+     "owner": 3,
+     "war": false
+    },
+    {
+     "id": 27,
+     "name": "Hesper",
+     "owner": 3,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Alignment · 0/5 Protect your beacons",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      3
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Alignment · 0/5 Protect your beacons",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      1,
+      2,
+      21
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      14,
+      15,
+      18,
+      27,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    }
+   }
+  },
+  {
+   "id": "phone",
+   "name": "spread",
+   "turn": 17,
+   "known": 29,
+   "beacons": [
+    1,
+    2,
+    21
+   ],
+   "seen": [
+    {
+     "id": 14,
+     "name": "Kharos",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 18,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 15,
+     "name": "Tethys",
+     "owner": 3,
+     "war": false
+    },
+    {
+     "id": 27,
+     "name": "Hesper",
+     "owner": 3,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Alignment · 0/5",
+     "visible": 7,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      3
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Alignment · 0/5",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 3,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      14,
+      15,
+      18,
+      27,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Kestrel",
+     "actual": "Kestrel, Concord"
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "lastChance",
+   "turn": 24,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 4,
+     "name": "Iona",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 9,
+     "name": "Seraph",
+     "owner": 3,
+     "war": false
+    },
+    {
+     "id": 8,
+     "name": "Sable",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 4/5 aligned Take 2 beacons to disrupt",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      4
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 4/5 aligned Take 2 beacons to disrupt",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2,
+      6,
+      9,
+      13,
+      15,
+      21,
+      23
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      4,
+      8,
+      9,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    }
+   }
+  },
+  {
+   "id": "phone",
+   "name": "lastChance",
+   "turn": 24,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 4,
+     "name": "Iona",
+     "owner": 2,
+     "war": false
+    },
+    {
+     "id": 9,
+     "name": "Seraph",
+     "owner": 3,
+     "war": false
+    },
+    {
+     "id": 8,
+     "name": "Sable",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 4/5 aligned",
+     "visible": 7,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      4
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 4/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 9,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      4,
+      8,
+      9,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Pax",
+     "actual": "Pax, Khar"
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "name": "guard",
+   "turn": 14,
+   "known": 27,
+   "beacons": [],
+   "seen": [
+    {
+     "id": 3,
+     "name": "Hesper",
+     "owner": 2,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "The Broken Tide",
+     "visible": 9,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      3
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5,
+      6,
+      9
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "The Broken Tide",
+     "visible": 27,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      3,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Build"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Phaedra",
+     "actual": "Phaedra, Concord"
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "guard",
+   "turn": 14,
+   "known": 27,
+   "beacons": [],
+   "seen": [
+    {
+     "id": 3,
+     "name": "Hesper",
+     "owner": 2,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "The Broken Tide Gates open in 3 turns",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      3
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [
+      25
+     ],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "The Broken Tide Gates open in 3 turns",
+     "visible": 27,
+     "labels": 27,
+     "owner": [],
+     "beacons": [],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      3,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Build"
+    }
+   }
+  },
+  {
+   "id": "phone",
+   "name": "peace",
+   "turn": 18,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    21
+   ],
+   "seen": [
+    {
+     "id": 1,
+     "name": "Arden",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 3,
+     "name": "Corvus",
+     "owner": 3,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 1/5 aligned",
+     "visible": 9,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      1,
+      3
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5,
+      6,
+      9
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Choir · 1/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 4,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      1,
+      3,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Antares",
+     "actual": "Antares, Choir"
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "peace",
+   "turn": 18,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    21
+   ],
+   "seen": [
+    {
+     "id": 1,
+     "name": "Arden",
+     "owner": 3,
+     "war": true
+    },
+    {
+     "id": 3,
+     "name": "Corvus",
+     "owner": 3,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 1/5 aligned Take 1 beacon to disrupt",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [
+      1,
+      3
+     ],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Choir · 1/5 aligned Take 1 beacon to disrupt",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2,
+      21
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      1,
+      3,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    }
+   }
+  },
+  {
+   "id": "phone",
+   "name": "travel",
+   "turn": 17,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2
+   ],
+   "seen": [
+    {
+     "id": 12,
+     "name": "Nyx",
+     "owner": 2,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Alignment · 4/5",
+     "visible": 9,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      4
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5,
+      6,
+      9
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      390,
+      535
+     ],
+     "directive": "Alignment · 4/5",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 3,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      12,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Aster",
+     "actual": "Aster, Concord"
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "name": "travel",
+   "turn": 17,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2
+   ],
+   "seen": [
+    {
+     "id": 12,
+     "name": "Nyx",
+     "owner": 2,
+     "war": true
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Alignment · 4/5 Protect your beacons",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0,
+      4
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [
+      25
+     ],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      1006.40625,
+      726
+     ],
+     "directive": "Alignment · 4/5 Protect your beacons",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      12,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    }
+   }
+  },
+  {
+   "id": "320x640",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      320,
+      337
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 7,
+     "labels": 6,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      320,
+      337
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 9,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Pax",
+     "actual": "Pax, Khar"
+    }
+   ]
+  },
+  {
+   "id": "430x932",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      430,
+      623
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 10,
+     "labels": 6,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [
+      5,
+      6,
+      22,
+      27
+     ],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      430,
+      623
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 9,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Pax",
+     "actual": "Pax, Khar"
+    }
+   ]
+  },
+  {
+   "id": "844x390",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      558,
+      283
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 7,
+     "labels": 7,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [
+      25
+     ],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far tiny-map",
+     "chart": [
+      558,
+      283
+     ],
+     "directive": "Choir · 3/5 aligned",
+     "visible": 29,
+     "labels": 4,
+     "owner": [],
+     "beacons": [],
+     "pips": 9,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "Solace Terran · Homeworld",
+     "brief": "Solace Terran · Homeworld Project"
+    }
+   },
+   "taps": [
+    {
+     "intended": "Pax",
+     "actual": "Pax, Khar"
+    }
+   ]
+  },
+  {
+   "id": "1280x720",
+   "name": "normal",
+   "turn": 23,
+   "known": 29,
+   "beacons": [
+    0,
+    1,
+    2,
+    6,
+    9,
+    13,
+    15,
+    21,
+    23
+   ],
+   "seen": [
+    {
+     "id": 16,
+     "name": "Cinder",
+     "owner": 2,
+     "war": false
+    }
+   ],
+   "views": {
+    "start": {
+     "mode": "world-layer",
+     "chart": [
+      902,
+      572
+     ],
+     "directive": "Choir · 3/5 aligned Take 1 beacon to disrupt",
+     "visible": 7,
+     "labels": 7,
+     "owner": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      25
+     ],
+     "beacons": [
+      0,
+      1,
+      2
+     ],
+     "pips": 0,
+     "ownShips": [
+      0
+     ],
+     "otherShips": [],
+     "marks": [],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    },
+    "fit": {
+     "mode": "world-layer far",
+     "chart": [
+      902,
+      572
+     ],
+     "directive": "Choir · 3/5 aligned Take 1 beacon to disrupt",
+     "visible": 29,
+     "labels": 29,
+     "owner": [],
+     "beacons": [
+      0,
+      1,
+      2,
+      6,
+      9,
+      13,
+      15,
+      21,
+      23
+     ],
+     "pips": 0,
+     "ownShips": [],
+     "otherShips": [],
+     "marks": [
+      16,
+      28
+     ],
+     "covers": [],
+     "blocked": [],
+     "clipped": [],
+     "overlap": [],
+     "selected": "SolaceTerran · Homeworld",
+     "brief": "SolaceTerran · Homeworld Project"
+    }
+   }
+  }
+ ],
+ "errors": []
+}

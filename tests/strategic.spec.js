@@ -150,3 +150,81 @@ test('diplomacy shows the clipped trust gain, trade benefits and a public deadli
   expect(pact.truce).toBe(24);
   expect(pact.tradeAfter).toBe(26);
 });
+test('the strategic map fits nine beacon sites and the Pax touch selects Pax',async({page})=>{
+  const {saved}=JSON.parse(gunzipSync(readFileSync(new URL('../work/treaties/saves.json.gz',import.meta.url))));
+  const before=await resume(page,saved.normal,{reduced:true});
+  await choose(page,'zoom-fit');
+  const map=page.locator('.tiny-map');
+  await expect(map.locator('.site-gem:visible')).toHaveCount(9);
+  await expect(map.locator('.visitor[aria-label^="Cinder"]')).toHaveCount(1);
+  await expect(map.locator('.hostile[aria-label^="Asterion"]')).toHaveCount(1);
+  await expect(page.locator('.directive')).toContainText('Choir · 3/5');
+  await expect(page.locator('.capital-alert')).toContainText('Khar · 2/3 capitals');
+  await choose(page,'map-key');
+  await expect(page.locator('.map-symbols')).toContainText('Beacon · 9');
+  await choose(page,'close-panel');
+  // Tapping the current world must expand its details exactly once. The
+  // resulting sheet places the current project under the original finger.
+  await map.locator('[data-world="0"]').tap();
+  await expect(page.locator('.sheet-title')).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await choose(page,'expand','zoom-fit');
+  const pax=map.locator('[aria-label^="Pax,"]');
+  const b=await pax.boundingBox();
+  await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+  await expect(page.locator('.sheet-title')).toContainText('Pax');
+  await choose(page,'victory','goto/15');
+  await expect(page.locator('.sheet-title')).toContainText('Trade visits only');
+  await expect(act(page,'diplomacy/3')).toBeVisible();
+  await choose(page,'expand');
+  await expect(page.locator('.access-note')).toContainText('declare war on turn 24');
+  await choose(page,'choose-fleet','target/15/3');
+  await expect(page.locator('.sheet-title')).toContainText('Visit only');
+  await expect(act(page,'jump/3/15')).toBeVisible();
+  expect(await state(page)).toEqual(before);
+  await resume(page,saved.lastChance,{reduced:true});
+  await choose(page,'victory');
+  await expect(page.locator('[data-network="3"]')).toContainText('before you can attack');
+  await choose(page,'goto/15','expand');
+  await expect(page.locator('.access-note')).toContainText('could finish before then');
+});
+
+test('a capital warning offers a real intervention alongside a friendly alignment',async({page})=>{
+  test.setTimeout(90_000);
+  await resume(page,'dominion',{reduced:true});
+  await expect(page.locator('.directive')).toContainText('Alignment · 1/5');
+  await expect(page.locator('.capital-alert')).toContainText('Veyr · 2/3 capitals');
+  await page.locator('.directive').tap();
+  await expect(page.locator('[data-dominion="1"]')).toContainText('Kharos');
+  await choose(page,'goto/14','diplomacy/1','deal/1/endTrade','close-panel','end-turn');
+  await choose(page,'victory','diplomacy/1','deal/1/war','declare/1','fleet/1','zoom-fit','map-key','inspect/14');
+  await choose(page,'jump/1/14','jump/1/14','simulate','after');
+  await expect(page.locator('.capital-alert')).toHaveCount(0);
+  await choose(page,'end-turn','end-turn','end-turn');
+  await expect(page.locator('.deciding-moment')).toContainText('5/5 alignment');
+  expect((await state(page)).victory).toMatchObject({winner:0,turn:21,reason:'Alignment'});
+});
+
+test('a Dominion loss explains the deciding sites and offers a fresh map or a rematch',async({page})=>{
+  const before=await resume(page,'dominion',{reduced:true});
+  await choose(page,'end-turn','end-turn','end-turn');
+  await expect(page.locator('.deciding-moment')).toContainText('Veyr held 3');
+  await expect(page.locator('.deciding-moment')).toContainText('Kharos');
+  const over=await state(page);
+  expect(over.victory).toMatchObject({winner:1,turn:19,reason:'Dominion'});
+  await choose(page,'title','new');
+  await expect(page.locator('#galaxy-seed')).not.toHaveValue(before.seed);
+  await expect(act(page,'leader/2')).toHaveAttribute('aria-pressed','true');
+  await choose(page,'last-seed');
+  await expect(page.locator('#galaxy-seed')).toHaveValue(before.seed);
+  await expect(page.locator('.seed-preview')).toContainText(before.worlds[1].name);
+  await choose(page,'start');
+  await expect(act(page,'confirm-start')).toBeVisible();
+  expect(await state(page)).toEqual(over);
+  await choose(page,'confirm-start');
+  const fresh=await state(page);
+  expect(fresh.turn).toBe(1);
+  expect(fresh.seed).toBe(before.seed);
+  expect(fresh.admiral.id).toBe(before.admiral.id);
+  expect(fresh.lanes).toEqual(before.lanes);
+});

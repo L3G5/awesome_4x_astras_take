@@ -29,8 +29,10 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Verify a colony comparison, itinerary, pact warnings and voyage records across saves.
 - [x] Give players a hands-on way to learn tactical command.
 - [x] Show the diplomacy costs, dates and income that can change a choice.
-- [ ] Keep beacons, territorial ownership and contacts legible in a full view of the Reach.
-- [ ] Review late decisions, map readability and fleet tactics after the patrol update.
+- [x] Keep beacons, territorial ownership and contacts legible in a full view of the Reach.
+- [x] Review late decisions, map readability and fleet tactics after the patrol update.
+- [ ] Fix idle ships on contested relays while playing back completed fights under their original rules.
+- [ ] Review first campaign decisions, variety between seeds and following large formations under command.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -79,3 +81,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 17:39 — Tightened diplomacy on landscape phones. The browser verified offers, aid at the trust cap and cancellation dates after rotating. Follow-up play reviews cover galactic geography in work/chart-review/, the endgame in work/final-review/ and real-time behavior in work/tactics-review/.
 - 17:40 — [0.5.0 deployed from 3e685d4](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49004377265). All 24 journeys passed on Chromium, Firefox and WebKit and again on live Pages with Chrome.
 - 17:48 — [0.6.0 from fb0b715](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49005395730) passed 27 journeys in Firefox and Chromium. WebKit passed 26, then the overall time limit expired during a desktop three-load test with the Promote button located. GitHub kept 0.5.0 live. Raised that test's total limit from 40s to 90s, retaining the same action, assertion and release gates.
+- 17:53 — Unpacked the missing Ubuntu libraries for Playwright into a temporary directory after matching package hashes. The desktop and two touch campaign reload journeys pass in local WebKit. The earlier CI failure trace shows several slow actions on a cold worker.
+- 17:58 — [0.6.0 from 1551d92 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49006183256). All 27 journeys passed in the three browser engines and again on public Pages in Chrome.
+- 17:59 — The [endgame review](work/final-review/) found a counterplay window before all 13 observed Dominion losses. Added two-capital alerts alongside races, colony prospects in the seed picker, a rematch shortcut, treaty-aware site details and the actual deciding margin on the ending. Replayed both turn-19 defeat and turn-21 victory in a browser from [one save](tests/fixtures/dominion.json). The last Alignment payment is taken as turn 40 begins.
+- 18:00 — The new [strategic view](work/chart-review/) groups nearby charted colonies, distinguishes visitors from enemies and offers a list of charted systems via M or Map key. Five new rule checks passed on standings, treaty access and borders. The first round of all 30 Chromium journeys passed.
+- 18:03 — The full overview sweep uncovered a second tap issue. A new project action could open under the finger when tapping the current planet. After correcting the click timing, all 288 intended destinations were selected. No markers were missing across 18 layouts. Five local WebKit journeys passed, including the new regression. Campaign is checking the first few turns in work/first-steps/, Helm is inspecting command feedback in work/combat-feel/, and Critique is comparing seeded games in work/variety/.
+- 18:04 — Rebuilt after correcting sheet activation and ran all 30 local Chromium journeys again. All passed, alongside lint, Node and native simulation checks. The [fleet tactics review](work/tactics-review/) recommends preserving the 0.7 simulator for existing recordings while changing Auto on contested relays.

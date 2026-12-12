@@ -27,9 +27,10 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap Groups to build or recall a selection |
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
+| Political map | 0 for the full chart, M to list charted destinations, V for victory races | Tap View all systems. Map key is also in the campaign menu. |
 | Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
 
-**Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons and the number of sites a rival would have to lose to interrupt its alignment.
+**Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
@@ -61,6 +62,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
+- [Chart readability](work/chart-review/) and the [endgame review](work/final-review/) follow the overview through a real turn-17 decision. Exported saves reproduce the branches.
 - The [navigation comparison](work/routes/routing.md), [travel study](work/routes/) and [diplomatic choices](work/treaties/) explain how contact, guard duty and income affect a route.
 - The [midgame study](work/midgame/) and [conflict review](work/conflict-review/) document repeated orders, tradeoffs and campaign corrections. [Saved checkpoints](tests/fixtures/) reproduce the specific turns used in browser tests.
 - Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

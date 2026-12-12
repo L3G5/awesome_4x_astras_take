@@ -406,3 +406,87 @@ body[data-screen=map]>#toast{top:auto;bottom:119px;left:calc(50% - 106px);max-wi
  .resources:has(.four-digits) .resource:not(:last-child)>.ico{display:none}
  .resources:has(.four-digits) .resource b{font-size:15px}
 }
+/* Strategic zoom. Mark owners separately from fleet allegiance, destinations
+   and open gates. Captions never cover another planet's hit target. */
+.far .node-name,.far .node-detail,.far .node-body>i{pointer-events:none}
+.far .world-node.has-owner .orbit-line{
+ display:block;inset:-3px;border:1.7px solid var(--hue);mask:none;background:none;animation:none;
+ box-shadow:0 0 0 1px #000a,0 0 6px color-mix(in srgb,var(--hue) 65%,transparent)
+}
+.world-node.gate.has-owner .owned-gate{
+ position:absolute;border:2px solid var(--hue);inset:-2px;border-radius:50%;pointer-events:none
+}
+.far .world-node.gate.has-owner .owned-gate{
+ inset:-7px;border:2px dotted #fbb267;opacity:.9
+}
+.far .world-node.has-owner .node-name{color:color-mix(in srgb,var(--hue) 55%,white)}
+.far .world-node.visitor .node-body:has(.node-threat):before{
+ background:#e3eeff;clip-path:polygon(0 0,100% 0,100% 38%,0 38%);top:-10px;z-index:1
+}
+.far .world-node.hostile .node-body:has(.node-threat):before{background:#ff7766;z-index:1}
+.far .world-node.reach .orbit-line{outline:1px solid #b1fcff;outline-offset:2px}
+.tiny-map .world-node.gate:not(.has-owner) .orbit-line{display:block;inset:-4px}
+.tiny-map .world-node .node-name{
+ top:calc(50% + var(--size)*.5 + 5px);font-size:10px;font-weight:650;line-height:1.12;
+ padding:1px 2px;letter-spacing:0;background:#05101de0;border-color:transparent
+}
+.tiny-map .world-node.homeworld .node-name{
+ left:50%;border:none;color:var(--hue)
+}
+.tiny-map .world-node.selected .node-name{border-color:#dba66d8c;color:#ffdfab}
+.tiny-map .world-node:not(.selected,.homeworld) .node-name{display:none}
+.tiny-map .world-node:is(:focus-visible,:hover) .node-name{display:flex;color:#fff1c4}
+.tiny-map .world-node .node-name svg{display:none}
+.tiny-map .world-node[data-world="0"] .node-name{margin-left:6px}
+.tiny-map .world-node[data-world="14"] .node-name{margin-left:-6px}
+.tiny-map .world-node .site-gem{
+ position:absolute;display:block;width:8px;height:8px;z-index:1;right:-5px;top:-6px;transform:rotate(45deg);
+ background:#ffdc83;border:1px solid #493014;box-shadow:0 0 0 1px #ffe8ac70
+}
+@media (orientation:landscape) and (max-height:540px){
+ .tiny-map .world-node[data-world="21"] .node-name{top:calc(50% - 6px);left:calc(50% + 20px);transform:none}
+}
+.directive .capital-alert{display:flex;align-items:center;gap:5px;color:#ffac93;font-weight:600;font-size:12px;line-height:1.17}
+.access-note{display:grid;width:100%;text-align:left;gap:5px;color:#bbcee0;border-block:1px solid #ffc17538;background:#edab5110;padding:12px var(--gutter);font-size:13px;line-height:1.4}
+.access-note b{color:var(--gold);display:flex;gap:6px;align-items:center}
+.access-note:hover{background:#edab511f}
+.visit-choose{padding:8px var(--gutter)}
+@media(max-width:860px),(max-height:660px){
+ .directive.two-alerts small:not(.capital-alert){display:none}
+ .directive .capital-alert{font-size:11px;line-height:1.08;margin-top:2px}
+ .directive.two-alerts{padding-block:5px}
+}
+@media(max-width:360px),(max-height:420px){
+ .two-alerts>svg,.two-alerts .capital-alert>svg{display:none}
+ .directive.two-alerts{padding:4px 7px}
+}
+.chart-legend{display:none;bottom:12px;left:16px}
+.chart-canvas.overview~.chart-caption{display:none}
+.chart-canvas.overview~.chart-legend{display:block}
+.chart-legend button,.key-flag,.open-key,.map-symbols span{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.chart-legend button{cursor:pointer;gap:12px;padding:9px 12px;background:#091727f2;border:1px solid var(--edge);border-radius:4px;font-size:12px;min-height:38px}
+.chart-legend button:hover{background:#14273a;border-color:var(--gold)}
+.open-key{color:var(--sand)}
+.key-flag{font-weight:600}
+.map-symbols{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;font-size:13px}
+.map-symbols svg{color:var(--gold)}
+.key-gem,.key-ship,.key-bar{display:block;flex-shrink:0;width:9px;height:9px}
+.key-gem{transform:rotate(45deg);background:#ffdc83}
+.key-ship{clip-path:polygon(0 0,50% 100%,100% 0);background:var(--cyan)}
+.key-ship.foe{background:#ff7766}
+.key-bar{height:3px;background:#d8e2ec}
+.map-group{display:grid;gap:8px}
+.map-group .row{gap:6px}
+.map-group button{gap:5px}
+.map-group .i-battle{color:var(--red)}
+.map-group .i-fleet{color:var(--cyan)}
+.map-group :is(.i-beacon,.i-crown,.i-gate){color:var(--gold)}
+@media(min-width:861px) and (max-width:1149px){
+ .chart-legend .key-flag{display:none}
+}
+@media(max-width:860px),(max-height:550px){
+ .chart-canvas.overview~.chart-legend{display:none}
+ .chart-canvas.key-room~.chart-legend{display:block;bottom:8px;left:50%;transform:translateX(-50%)}
+ .chart-legend button{white-space:nowrap;gap:10px;padding:8px 10px;font-size:11px;min-height:40px}
+}
+@media(max-width:350px){.chart-legend .key-flag svg{display:none}}

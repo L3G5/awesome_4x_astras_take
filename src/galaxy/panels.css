@@ -284,3 +284,6 @@ button.world-memory:hover{background:#65caef11}
  .diplomacy .tag{font-size:11px}
  .diplomacy .channels .row{gap:5px}
 }
+.dominion .network h4{display:flex;gap:8px;align-items:center}
+.dominion .network h4 svg{color:var(--red)}
+.deciding-moment{display:grid;gap:7px;padding-left:14px;border-left:2px solid var(--gold)}

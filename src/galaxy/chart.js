@@ -1,6 +1,7 @@
 import { $, icon, planetArt, escape as e, clamp, prefs } from '../ui/common.js';
 import { starLayer, circle, glow, TAU, hull } from '../ui/art.js';
-import { at, sensor, known, surveyed, fleetOf, route } from '../campaign/state.js';
+import { territories, drawTerritories } from './territory.js';
+import { at, sensor, known, surveyed, fleetOf, route, hostile } from '../campaign/state.js';
 import { FACTIONS, BIOMES } from '../campaign/catalog.js';
 import { tideOpen, isGate, neighbors } from '../campaign/atlas.js';
 
@@ -32,15 +33,21 @@ export class Chart {
     this.canvas.width=Math.round(box.width*this.dpr);
     this.canvas.height=Math.round(box.height*this.dpr);
     this.backdrop = starLayer(this.canvas.width,this.canvas.height);
-    this.stretch = clamp(this.width/this.height*.86,.92,1.38);
-    this.min = Math.min(this.width/(1910*this.stretch),this.height/1600);
+    this.stretch = clamp(this.width/this.height*.86,.79,1.38);
+    // Keep the eastern homeworld clear of the vertical controls on a
+    // landscape phone. At portrait sizes the controls have their own strip.
+    const narrow=box.height<440 && box.width>box.height && this.root.offsetTop<5;
+    const right=narrow?44:0,top=narrow?14:0;
+    this.min=Math.min((this.width-right)/(1910*this.stretch),(this.height-top)/1600);
+    this.fitted={x:right/(2*this.min*this.stretch),y:-top/(2*this.min)};
     this.radius = this.width<520 ? 34:47;
-    if (!this.view.camera || this.localMode) this.local(this.center ?? 0,true);
+    if(this.view.overview) this.fit(true);
+    else if (!this.view.camera || this.localMode) this.local(this.center ?? 0,true);
     else { this.bound();this.place(); }
   }
   // Fit the choices around a star, reserving room for rings and text.
   local(id,instant=false) {
-    this.localMode=true;this.center=id;
+    this.view.overview=false;this.localMode=true;this.center=id;
     const w=this.s.worlds[id], home = w.home >= 0;
     const narrow=this.width<550 && this.height>280;
     const factor = Math.min(this.width/(this.stretch*(home?(narrow?730:690):790)),this.height/(home?655:730));
@@ -49,7 +56,7 @@ export class Chart {
   }
   focus(id) {
     const w = this.s.worlds[id]; if (!w) return;
-    this.localMode=false;
+    this.view.overview=false;this.localMode=false;
     this.target(w.x,w.y,Math.max(this.cam.z,Math.min(1.2,this.height/650)),false);
   }
   contain(id) {
@@ -64,7 +71,7 @@ export class Chart {
     if (instant || prefs.reduced) { this.fly=null;Object.assign(this.cam,to);this.place();return; }
     this.fly={start:performance.now(),before:{...this.cam},to};
   }
-  fit() { this.localMode=false;this.target(0,0,this.min); }
+  fit(instant=false) { this.view.overview=true;this.localMode=false;this.target(this.fitted.x,this.fitted.y,this.min,instant); }
   screen(p) {
     return {x:this.width/2+(p.x-this.cam.x)*this.cam.z*this.stretch,
       y:this.height/2+(p.y-this.cam.y)*this.cam.z};
@@ -77,6 +84,7 @@ export class Chart {
   zoom(factor,point={x:this.width/2,y:this.height/2}) {
     this.localMode=false;this.fly=null;
     const c=this.cam, z=clamp(c.z*factor,this.min,2.5);
+    this.view.overview=false;
     c.x += (point.x-this.width/2)*(1/c.z-1/z)/this.stretch;
     c.y += (point.y-this.height/2)*(1/c.z-1/z);
     c.z=z;
@@ -84,6 +92,7 @@ export class Chart {
   }
   pan(dx,dy) {
     this.localMode=false;this.fly=null;
+    this.view.overview=false;
     this.cam.x-=dx/(this.stretch*this.cam.z);
     this.cam.y-=dy/this.cam.z;
     this.bound();this.place();
@@ -100,7 +109,17 @@ export class Chart {
     box.oncontextmenu = event=>event.preventDefault();
     box.onpointerdown=event=>{
       if (event.target.closest('.map-overlay')) return;
-      const p=pos(event), node=event.target.closest('.world-node');
+      this.tap=null;
+      const p=pos(event);
+      let node=event.target.closest('.world-node'), best=Infinity;
+      // The center of a planet wins over its neighbor's label. Preserve a
+      // generous hit radius without letting overlapping buttons steal taps.
+      for(const w of this.known) {
+        const d=dist(p,this.screen(w));
+        if(d<best && d<=Math.max(event.pointerType==='touch'?23:16,this.size(w))) {
+          node=this.nodes.get(w.id);best=d;
+        }
+      }
       this.pointers.set(event.pointerId,p);
       this.grab = this.pointers.size === 1 ? { p,node,moved:false } : null;
       box.setPointerCapture(event.pointerId);
@@ -126,12 +145,19 @@ export class Chart {
     box.onpointerup=event=>{
       const grab=this.grab;
       this.grab=null;this.pointers.delete(event.pointerId);box.classList.remove('panning');
-      if (grab && !grab.moved && grab.node) this.onSelect(+grab.node.dataset.world,event.button===2);
+      if (!grab || grab.moved || !grab.node) return;
+      const world=+grab.node.dataset.world;
+      if(event.button===2) this.onSelect(world,true);
+      else if(event.button===0) this.tap=world;
     };
-    box.onpointercancel=event=>{this.pointers.delete(event.pointerId);this.grab=null;box.classList.remove('panning');};
-    this.layer.onclick=event=>{
+    box.onpointercancel=event=>{this.pointers.delete(event.pointerId);this.grab=null;this.tap=null;box.classList.remove('panning');};
+    box.onclick=event=>{
+      // Opening a sheet at pointerup can redirect the browser's follow-up
+      // click onto a newly visible action. Wait for that click instead.
       const node=event.target.closest('.world-node');
-      if (node && !event.detail) this.onSelect(+node.dataset.world,false);
+      const world=event.detail?this.tap:(node?+node.dataset.world:null);
+      this.tap=null;
+      if(world!=null) this.onSelect(world,false);
     };
     this.layer.onfocusin=event=>{
       const node=event.target.closest('.world-node:focus-visible');
@@ -149,6 +175,7 @@ export class Chart {
       if (to!=null) this.path=[fleet.at,...(route(s,fleet,to) || [])];
     }
     this.known=s.worlds.filter(w=>known(s,w.id));
+    this.regions=territories(this.known);
     this.fastLanes=[];
     const gates=this.known.filter(w=>isGate(w,0));
     for (const gate of gates) for (const other of gates.filter(w=>w.id<gate.id)) {
@@ -164,17 +191,21 @@ export class Chart {
       const detailed=visible || w.owner!==-1 || gate;
       const local=at(s,w.id).filter(f=>!f.owner || w.vault || sensor(s,w.id));
       const friendly=local.filter(f=>!f.owner), rivals=local.filter(f=>f.owner && f.owner!==4);
+      const enemy=w.vault || rivals.some(f=>hostile(s,0,f.owner));
+      const contact=enemy?'hostile':rivals.length?'visitor':'';
       const color=w.vault ? '#ff967b' : w.owner!==-1 ? FACTIONS[w.owner].color : gate ? '#f4bf86' : BIOMES[w.type].color;
       const title=w.vault ? 'Warden gate' : w.owner!==-1 ? FACTIONS[w.owner].short :
         gate ? 'Tide gate' : visible ? BIOMES[w.type].name : 'Unsurveyed';
       const badge=friendly.length ? `<span class="node-stack">${icon('fleet',15)}${friendly.reduce((sum,f)=>sum+f.ships.length,0)}</span>` :
         w.vault ? `<span class="node-threat">${icon('warden',16)} ${local.filter(f=>f.owner===4).reduce((n,f)=>n+f.ships.length,0)}</span>` :
-        rivals.length ? `<span class="node-threat" style="color:${FACTIONS[rivals[0].owner].color}">${icon('fleet',15)} ${rivals.reduce((sum,f)=>sum+f.ships.length,0)}</span>` :
+        rivals.length ? `<span class="node-threat" style="color:${enemy?'var(--red)':'#d8e2ec'}">${icon(enemy?'battle':'ship',15)} ${rivals.reduce((sum,f)=>sum+f.ships.length,0)}</span>` :
         visible && w.event ? `<span class="node-signal">${icon('signal',18)}</span>` : '';
-      return `<button class="world-node ${selected?'selected':''} ${home?'homeworld':''} ${w.owner===0?'ours':''} ${detailed?'charted':'unknown'} ${reach?'reach':''} ${gate?'gate':''}"
-          data-world="${w.id}" aria-pressed="${selected}" aria-label="${e(w.name)}, ${title}" style="--hue:${color}">
+      const detail=[w.name,title,home?'Founding capital':'',site?'Beacon':'',gate?'Tide gate':'',
+        friendly.length?'Concord ships':'',enemy?'Hostile ships':rivals.length?'Visiting ships':''].filter(Boolean).join(', ');
+      return `<button class="world-node ${w.owner>=0?'has-owner':''} ${site?'public-site':''} ${contact} ${selected?'selected':''} ${home?'homeworld':''} ${w.owner===0?'ours':''} ${detailed?'charted':'unknown'} ${reach?'reach':''} ${gate?'gate':''}"
+          data-world="${w.id}" aria-pressed="${selected}" aria-label="${e(detail)}" title="${e(detail)}" style="--hue:${color}">
         <span class="node-body">${detailed ? planetArt(w.type) : '<span class="spark"></span>'}
-          <i class="orbit-line"></i>${selected?'<i class="selection-ring"></i>':''}${badge}</span>
+          <i class="orbit-line"></i>${gate && w.owner>=0?'<i class="owned-gate"></i>':''}${site?'<i class="site-gem"></i>':''}${selected?'<i class="selection-ring"></i>':''}${badge}</span>
         <span class="node-name">${home?icon('crown',15):''}${site?icon('beacon',15):''}${e(w.name)}
           ${visible && w.event ? icon('signal',14):''}</span>
         <span class="node-detail" style="color:${w.owner===-1&&!gate?'#a2b7cc':color}">${title}</span>
@@ -185,8 +216,11 @@ export class Chart {
   }
   place() {
     if (!this.width) return;
-    const far = this.cam.z < .6 && this.width>580 || this.cam.z < .35;
-    const tiny = this.cam.z < .29;
+    const tiny=this.cam.z<.29 || this.cam.z*this.stretch<.34;
+    const far=tiny || this.cam.z<.6 && (this.width>580 || this.cam.z<=this.min*1.28);
+    this.root.classList.toggle('overview',far);
+    this.root.classList.toggle('key-room',far && this.view.overview && this.height-this.screen({x:0,y:683}).y>82);
+    this.far=far;
     this.layer.classList.toggle('far',far);
     this.layer.classList.toggle('tiny-map',tiny);
     for (const [id,el] of this.nodes) {
@@ -236,6 +270,12 @@ export class Chart {
       c.beginPath();c.ellipse(center.x,center.y,r*cam.z*this.stretch,r*cam.z,0,0,TAU);c.stroke();
     }
     c.setLineDash([]);
+    if(this.far && this.regions?.length) {
+      c.save();c.translate(center.x,center.y);c.scale(cam.z*this.stretch,cam.z);
+      c.lineWidth=.93/cam.z;
+      drawTerritories(c,this.regions,FACTIONS);
+      c.restore();
+    }
     const coords = s.worlds.map(w=>this.screen(w));
     for (const w of s.worlds) {
       const p=coords[w.id];

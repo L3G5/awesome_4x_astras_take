@@ -1,0 +1,28 @@
+/* Diagnostic only. Persistent marks in the tiny overview. */
+.tiny-map .world-node .node-name{pointer-events:none}
+.tiny-map .world-node.homeworld .node-name{
+  top:calc(50% + 16px);left:50%;font-size:10px;line-height:1.1;
+  padding:1px;border:0;letter-spacing:0;background:#05101dc9;color:var(--hue)
+}
+.tiny-map .world-node.homeworld .node-name svg{display:none}
+.tiny-map .world-node[data-world="0"] .node-name{margin-left:4px}
+.tiny-map .world-node[data-world="14"] .node-name{margin-left:-4px}
+.far .world-node.has-owner .orbit-line{
+  display:block;inset:-3px;border:2px solid var(--hue);
+  box-shadow:0 0 0 1px #000a,0 0 6px var(--hue)
+}
+.tiny-map .world-node.public-site .node-body:after{
+  content:"";position:absolute;width:7px;height:7px;
+  border:1px solid #382210;box-shadow:0 0 0 1px #ffe7ac50;
+  right:-5px;top:-6px;transform:rotate(45deg);background:#ffd978;
+  pointer-events:none
+}
+.far .world-node.visitor .node-body:has(.node-threat):before{
+  background:#adc1d1;clip-path:polygon(0 0,100% 0,100% 40%,0 40%);top:-10px
+}
+
+@media (orientation:landscape) and (max-height:500px){
+  .tiny-map .world-node[data-world="21"] .node-name{
+    top:calc(50% - 6px);left:calc(50% + 20px);transform:none
+  }
+}

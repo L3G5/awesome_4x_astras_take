@@ -1,6 +1,7 @@
-import { $, $$, escape as e, tool, button, panel, ask, portrait, pad, prefs, icon } from './common.js';
+import { $, $$, escape as e, tool, button, panel, ask, portrait, pad, prefs, icon, planetArt } from './common.js';
 import { wordmark } from './icons.js';
 import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
+import { galaxy, pathsFrom } from '../campaign/atlas.js';
 import { VOYAGES } from '../campaign/voyages.js';
 import './title.css';
 
@@ -42,6 +43,21 @@ function drawDust(canvas) {
   return ()=>{ cancelAnimationFrame(raf); removeEventListener('resize',resize); };
 }
 
+function newSeed(old='') {
+  const key=crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
+  return key===old?key+'T':key;
+}
+
+function firstSites(seed) {
+  const chart=galaxy(seed.trim().slice(0,32)||'ASTERION');
+  return chart.worlds.slice(1,3).map(w=>{
+    const n=pathsFrom(chart,w.id).filter(k=>k!==0 && k!==3).length;
+    return `<div class="seed-site">${planetArt(w.type)}<div><b>${e(w.name)}</b>
+        <small>${n} outward lane${n===1?'':'s'}</small></div>
+        <span>${icon('ore',14)} ${w.ore} ${icon('science',14)} ${w.science}</span></div>`;
+  }).join('');
+}
+
 export function mountTitle(app) {
   const last = app.campaign;
   const active = last && !last.victory;
@@ -64,7 +80,9 @@ export function mountTitle(app) {
     </footer>
   </section>`;
   const stop = drawDust($('.dust'));
-  const setup = { leader:0,seed:'ASTERION',level:'standard' };
+  const setup = last?.victory
+    ? {leader:last.admiral.id,seed:newSeed(last.seed),level:last.level}
+    : {leader:0,seed:'ASTERION',level:'standard'};
 
   function showSetup() {
     const lead = ADMIRALS[setup.leader];
@@ -78,10 +96,15 @@ export function mountTitle(app) {
           <div class="row"><input type="text" value="${e(setup.seed)}" id="galaxy-seed" maxlength="32" spellcheck="false">${tool('random','dice','Random seed')}</div></div>
           <div><label for="difficulty" class="row-label">Difficulty</label>
           <select id="difficulty">${Object.entries(LEVELS).map(([id,x])=>`<option value="${id}" ${setup.level===id?'selected':''}>${x.name}</option>`).join('')}</select></div></div>
-        <p id="difficulty-info">${LEVELS[setup.level].description}</p>`,
+        <p id="difficulty-info">${LEVELS[setup.level].description}</p>
+        <div class="preview-title"><span class="row-label">First colony sites</span>${last?button('last-seed','Replay map','undo','small ghost'):''}</div>
+        <div class="seed-preview" aria-live="polite">${firstSites(setup.seed)}</div>`,
       foot:`<span class="tiny muted push">29 systems · 40 turns</span>${button('start','Begin campaign '+icon('arrow'),null,'primary big')}`,
     });
-    $('#galaxy-seed').oninput = evt=>{ setup.seed = evt.target.value; };
+    $('#galaxy-seed').oninput = evt=>{
+      setup.seed=evt.target.value;
+      $('.seed-preview').innerHTML=firstSites(setup.seed);
+    };
     $('#difficulty').onchange = evt=>{ setup.level = evt.target.value; $('#difficulty-info').textContent = LEVELS[setup.level].description; };
   }
 
@@ -92,9 +115,11 @@ export function mountTitle(app) {
         case 'continue': app.map(); break;
         case 'new': showSetup();break;
         case 'leader': setup.leader = +arg; showSetup(); $(`[data-act="leader/${arg}"]`).focus({preventScroll:true}); break;
+        case 'last-seed':
         case 'random': {
-          const value = crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase();
-          setup.seed = $('#galaxy-seed').value = value;
+          const value = key==='last-seed' ? last.seed : newSeed(setup.seed);
+          setup.seed=$('#galaxy-seed').value=value;
+          $('.seed-preview').innerHTML=firstSites(setup.seed);
           break;
         }
         case 'start':

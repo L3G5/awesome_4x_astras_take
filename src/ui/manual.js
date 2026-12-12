@@ -38,6 +38,7 @@ const guide = [
   ['Meet your admiral','Surveys and research earn 1 XP. Settlements, discoveries and victories earn 2 XP. Open your portrait for skills and a service record. Surviving ships gain 6% damage after two engagements and another 6% after five.'],
  ]],
  ['Campaign',[
+  ['Reading the map','Press 0 or use View all systems for borders. Gold diamonds mark beacons on small screens. Blue and red triangles mark friendly and hostile ships. A white dash marks a visitor. Press M or open Map key in the campaign menu for a list of charted systems.'],
   ['Plotting a course','Choose a fleet, then a world to preview the route. Use Jump or right-click the world to go there. On a long journey you move one lane at a time. Continue advances your plotted course. Scout groups have two jumps. Most fleets have one.'],
   ['The tide','Every six turns the old gates link for two turns. Survey a gate to chart them. During high tide, travel between gates in a single jump. Foldspace permits a closed crossing for 10 credits.'],
   ['Economy','Each order funds one jump, landing, building project, diplomatic move, refit, split or merge. Research, discoveries, voyages and promotions are free. Science carries over. Credits pay upkeep. Running short costs a ship. Alloy pays for ships and infrastructure.'],
@@ -63,7 +64,7 @@ const guide = [
  ['Ships',null],
  ['Victory',[
   ['Dominion','Hold three of the four original homeworlds at once. A crown marks each one. You can also win as the last empire standing. Losing all colonies and all colony arks ends your campaign.'],
-  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Reduce a rival to two beacons or fewer to reverse their countdown. Check Victory for public sites, pact restrictions and the number of captures needed. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
+  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. The last payment happens as turn 40 begins. Every active site is public. Reduce a rival to two beacons or fewer to reverse their countdown. Check Victory for public sites, pact restrictions and the number of captures needed. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
   ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
  ]],
  ['Controls',[

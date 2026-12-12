@@ -9,6 +9,7 @@ import { Chart } from './chart.js';
 import { header, navigation, inspector, dock, objective } from './hud.js';
 import { debrief } from '../campaign/dispatches.js';
 import { travelStep } from '../../work/routes/travel.js';
+import { mapKey, legend } from './map-key.js';
 import { colonies } from './holdings.js';
 import * as panels from './panels.js';
 import './galaxy.css';
@@ -40,6 +41,7 @@ export function mountMap(game) {
         ${tool('home','home','Focus home (Home)')+tool('zoom-in','plus','Zoom in')+tool('zoom-fit','full','View all systems')+tool('zoom-out','minus','Zoom out')}
       </div>
       <div class="chart-caption map-overlay"></div>
+      <div class="chart-legend map-overlay"></div>
     </div>
     <aside aria-label="System inspector" id="inspector"></aside>
     <footer id="empire-dock"></footer></section>`;
@@ -68,6 +70,7 @@ export function mountMap(game) {
       else if(item.offsetLeft<x) dockItems().scrollLeft=item.offsetLeft;
     }
     $('.chart-objective').innerHTML=objective(s,v);
+    $('.chart-legend').innerHTML=legend(s);
     $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span>`;
     chart.set(s,v);
     if (was?.world && known(s,+was.world)) chart.nodes.get(+was.world)?.focus({preventScroll:true});
@@ -250,6 +253,7 @@ export function mountMap(game) {
       }
       case 'record': battleReport(s.battles[id],{campaign:s,archived:true,onBack:()=>s.victory&&id===0?panels.victory(s):panels.logbook(s,'battles')});break;
       case 'victory': panels.victory(s);break;
+      case 'map-key': mapKey(s,v);break;
       case 'diplomacy': panels.diplomacy(s,id);break;
       case 'deal':
         if (more==='war') ask('Declare war?',`${FACTIONS[id].name} can now attack your fleets and colonies. You must wait three turns to negotiate peace.`,`declare/${id}`,'Declare war',{danger:true,onBack:()=>panels.diplomacy(s,id)});
@@ -330,7 +334,7 @@ export function mountMap(game) {
       return;
     }
     const cmd = { f:'next-fleet',home:'home',h:'home',r:'research',v:'victory',l:'log',d:'diplomacy',c:'colonies',
-      b:'fleets','+':'zoom-in','=':'zoom-in','-':'zoom-out','0':'zoom-fit' }[k];
+      b:'fleets',m:'map-key','+':'zoom-in','=':'zoom-in','-':'zoom-out','0':'zoom-fit' }[k];
     if(cmd) {event.preventDefault();click(cmd);return;}
     const motion = {arrowleft:[60,0],arrowright:[-60,0],arrowup:[0,60],arrowdown:[0,-60]}[k];
     if(motion) {event.preventDefault();chart.pan(...motion);}

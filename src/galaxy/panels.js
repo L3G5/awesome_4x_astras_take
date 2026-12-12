@@ -7,7 +7,10 @@ import { tradeReason, discoveryReason } from '../campaign/actions.js';
 import { debrief } from '../campaign/dispatches.js';
 import { previewTravel } from '../../work/routes/travel.js';
 import { itinerary } from '../campaign/planning.js';
-import { networks, captureGoal } from '../campaign/networks.js';
+import { watchBoard } from './watch.js';
+import { decidingMoment } from '../campaign/finale.js';
+import { pathsFrom } from '../campaign/atlas.js';
+import { networks, captureGoal, intervention } from '../campaign/networks.js';
 import { standings } from '../campaign/turns.js';
 import { TYPES } from '../../work/helm/helm.js';
 import { arenaPreview, lineUp } from '../battle/lobby.js';
@@ -27,9 +30,11 @@ export function prospects(s) {
     body:`<p class="lead">Both worlds can support your people. Send your ark, then settle for one more order and 15 credits.</p>
       <div class="twocol prospects">${choices.map(w=>{
         const plan=ark && flight(s,ark,w.id);
+        const exits=pathsFrom(s,w.id).filter(n=>n!==0 && n!==3).length;
         return `<section class="box stack">
           ${planetArt(w.type)}<h3>${e(w.name)}</h3><p>${BIOMES[w.type].name} · ${w.ore>w.science?'Rich in alloy':'Rich in science'}</p>
           ${badges(w.ore,w.science)}
+          <small class="leg-count">${qty(exits,'outward lane')} beyond home and gate</small>
           ${plan?.course?.length>1 ? `<small class="leg-count">${plan.course.length} jumps · First stop ${e(s.worlds[plan.next].name)}</small>` : ''}
           ${button('target/'+w.id+'/'+ark?.id,'Inspect site','move','wide-btn')}
           ${ark && ark.at!==w.id ? button('jump/'+ark.id+'/'+w.id,plan.course?.length>1?'First jump · 1 order':'Send ark · 1 order','jump','primary wide-btn',disabled(plan.reason)) : ark ? button('settle/'+ark.id,'Settle','colony','primary') : ''}
@@ -322,8 +327,8 @@ export function diplomacy(s,other = null) {
     const id=target.id,r=relation(s,0,id), spec=FACTIONS[id], y=stats(s,id);
     const network=networks(s).find(a=>a.id===id);
     const finish=network?.ready ? s.turn+network.turns-1 : Infinity;
-    const peaceRisk=finish<Math.min(s.turn+6,FINAL_TURN+1) ?
-      `<small class="gold pact-warning">If funded, ${spec.short} could win ${finish===FINAL_TURN?'at the end of turn '+finish:'as turn '+(finish+1)+' begins'}. Peace would prevent an attack until turn ${s.turn+6}.</small>`:'';
+    const peaceRisk=finish<Math.min(s.turn+6,FINAL_TURN) ?
+      `<small class="gold pact-warning">If funded, ${spec.short} could win as turn ${finish+1} begins. Peace would prevent an attack until turn ${s.turn+6}.</small>`:'';
     const rate=pactYield(s), gain=Math.min(25,100-r.trust), warTurn=Math.max(r.truce,s.turn+1);
     const income=rate.credits+' credits'+(rate.science?' and '+rate.science+' science':'')+' per turn';
     const enemy=contacts.find(f=>f.id!==id && !f.eliminated && relation(s,id,f.id).status==='war');
@@ -397,7 +402,8 @@ function raceBoard(s) {
     const {id,ours,sites,progress,ready,turns,missing,captures,shortfall,pact,projection}=net;
     const timing=turns===1?'Could finish this turn.':qty(turns,'funded turn')+' to go.';
     let text;
-    if(ours) {
+    if(!net.inTime) text='Too late to align. The last payment is made as turn '+FINAL_TURN+' begins. Each beacon still adds 22 Legacy.';
+    else if(ours) {
       text=projection.colonies<3?'Settle or retake '+(3-projection.colonies)+(projection.colonies===2?' more colony':' more colonies')+' to support three beacons.':
         missing?'Rebuild '+qty(missing,'beacon')+' to stop losing progress.':
         shortfall?'Find '+shortfall+' more credits by turn end for the 25-credit payment.':
@@ -406,10 +412,10 @@ function raceBoard(s) {
     } else if(!ready) text='Network interrupted. They need '+qty(missing,'more beacon')+' to resume.';
     else {
       text=timing+' '+captureGoal(captures)+'.';
-      if(pact.status==='trade') text+=' Trade requires a truce of at least one turn after cancellation.';
-      if(pact.truce>s.turn) text+=' Truce until turn '+pact.truce+'.';
+      const terms=intervention(s,id);
+      if(terms) text+=' '+(terms.late?'A funded network could finish before you can attack. ':'' )+terms.terms;
     }
-    const tint=ours?'var(--cyan)':ready?'var(--red)':'var(--muted)';
+    const tint=!net.inTime?'var(--muted)':ours?'var(--cyan)':ready?'var(--red)':'var(--muted)';
     return `<article class="network" style="--tint:${tint}" data-network="${id}">
       <div class="spread"><h4>${FACTIONS[id].short} · ${qty(sites.length,'beacon')}</h4><b class="tiny">${progress} / ${TIDE_TURNS}</b></div>
       <div class="network-steps" aria-hidden="true">${Array.from({length:TIDE_TURNS},(_,i)=>'<i class="'+(i<progress?'lit':'')+'"></i>').join('')}</div>
@@ -435,7 +441,7 @@ export function victory(s) {
   const subtitle = ended ? (ended.winner===-1?'No empire remained.':ended.reason==='Concord defeated'?`On turn ${s.turn}, the Concord lost its last foothold in the Reach.`:`${FACTIONS[ended.winner].name} achieved ${ended.reason} on turn ${s.turn}.`) : '';
   const list=ranking.map(r=>{
     const named = ended || !r.id || relation(s,0,r.id).met;
-    const sites = named && !ended ? owned(s,r.id).filter(w=>w.home>=0 && known(s,w.id) || (!r.alignment && r.beacons<3 && w.buildings.includes('beacon'))) : [];
+    const sites = named && !ended ? owned(s,r.id).filter(w=>w.home>=0 && (!r.id || r.capitals<2) && known(s,w.id) || (!r.alignment && r.beacons<3 && w.buildings.includes('beacon'))) : [];
     return `<div class="ranking-row">
       <div class="row">${icon(named?FACTIONS[r.id].crest:'signal',21)}
       <div class="grow">
@@ -445,11 +451,11 @@ export function victory(s) {
   }).join('');
   panel({title,eyebrow:ended ? 'Campaign concluded · '+e(ended.reason) : 'Reach council · Turn '+s.turn+' / '+FINAL_TURN,size:'medium',onBack:ended ? false:null,
     body:`<div class="stack">
-      ${ended ? `${endingArt}<p class="lead">${e(subtitle)}</p>${notice?button('log/battles',e(notice.brief)+' · Battle reports','journal','accent'):''}${epilogue}
+      ${ended ? `${endingArt}<div class="deciding-moment"><p class="lead">${e(subtitle)}</p><p>${e(decidingMoment(s,ranking))}</p></div>${notice?button('log/battles',e(notice.brief)+' · Battle reports','journal','accent'):''}${epilogue}
         ${finalAction ? `<button class="dispatch" data-act="record/0">${icon('battle',20)}
           <span class="grow"><b>Last engagement · ${e(finalAction.name)}</b>
           <p>Turn ${finalAction.turn} · ${finalAction.winner===-1?'Draw against ':finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? ' · '+captureText(finalAction):''}</p></span>${icon('right',16)}</button>`:''}`:''}
-      ${ended?'':raceBoard(s)}
+      ${ended?'':watchBoard(s)+raceBoard(s)}
       <div class="win-paths">
         <article>${icon('crown',23)}<h4>Dominion · ${y.capitals}/3</h4><p>Hold three of the four original homeworlds.</p></article>
         <article>${icon('beacon',23)}<h4>Alignment · ${s.factions[0].alignment}/5</h4><p>Run three beacons for five turns at 25 credits per turn.</p>${!ended && y.beacons<3 ? has(s,0,'beacon') ? button('colonies/beacon','Compare sites','industry','small ghost') : button('research','Research','science','small ghost'):''}</article>
@@ -458,7 +464,7 @@ export function victory(s) {
       ${label('Standings','Legacy')}
       <div>${list}</div>
       ${ended ? `<p>${s.factions[0].surveyed.length} systems surveyed · ${s.factions[0].tech.length} technologies · ${s.admiral.xp} admiral XP</p>` :
-        '<p>All beacons are public. A network with fewer than three sites or too little funding loses one step per turn. If several empires finish together, the higher legacy score wins.</p>'}
+        '<p>All beacons are public. A network with fewer than three sites or too little funding loses one step per turn. If several empires finish together, the higher Legacy score wins. Ties go to the empire with more capitals, then to the first in the founding order.</p>'}
       </div>`,
     foot:ended ? button('log','Logbook','journal','ghost push')+button('export','Export','download','ghost')+button('title','Title','exit','primary'):back('Return') });
 }
@@ -490,7 +496,7 @@ export function gameMenu(s) {
   panel({title:'Campaign menu',eyebrow:'Turn '+s.turn+' · '+e(s.seed),size:'compact',
     body:`<div class="stack">
       ${button('skirmish','Standalone fleet battle','battle')}
-      ${button('guide','Field guide','book')}
+      <div class="twocol">${button('guide','Field guide','book')+button('map-key','Map key','map')}</div>
       ${button('settings','Settings','settings')}
       <div class="twocol">${button('export','Export save','download')+button('import','Load save','folder')}</div>
       ${button('title','Return to title','exit','ghost')}

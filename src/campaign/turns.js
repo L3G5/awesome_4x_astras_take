@@ -11,6 +11,7 @@ export function standings(s) {
   return s.factions.map(f=>({ id:f.id, ...stats(s,f.id), eliminated:f.eliminated,alignment:f.alignment }))
     .sort((a,b)=>Number(a.eliminated)-Number(b.eliminated) || b.score-a.score || b.capitals-a.capitals || a.id-b.id);
 }
+export const qualifies = r=>!r.eliminated && (r.capitals>=3 || r.alignment>=TIDE_TURNS && r.beacons>=3);
 export function victoryCheck(s,end = false) {
   if (s.pending || s.victory) return;
   for (const f of s.factions) {
@@ -23,7 +24,7 @@ export function victoryCheck(s,end = false) {
     }
   }
   const ranking = standings(s), live = ranking.filter(f=>!f.eliminated);
-  const win = live.find(f=>f.capitals >= 3 || f.alignment >= TIDE_TURNS && f.beacons >= 3);
+  const win = live.find(qualifies);
   let reason = '';
   if (win) reason = win.capitals >= 3 ? 'Dominion' : 'Alignment';
   else if (!live.length) reason = 'Stalemate';

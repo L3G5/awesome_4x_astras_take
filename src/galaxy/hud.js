@@ -2,7 +2,7 @@ import { escape as e, icon, button, tool, statusIcon, signed, portrait, shipArt,
 import { voyageStatus, postName } from '../campaign/voyages.js';
 import { debrief } from '../campaign/dispatches.js';
 import { itinerary } from '../campaign/planning.js';
-import { priorityNetwork, captureGoal } from '../campaign/networks.js';
+import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../campaign/networks.js';
 import { wordmark } from '../ui/icons.js';
 import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
@@ -38,7 +38,7 @@ export function navigation(s) {
     ${nav('research','Research','science',!f.research && f.tech.length < Object.keys(TECH).length)}
     ${nav('diplomacy','Diplomacy','diplomacy',war)}
     ${nav('log','Logbook','journal',unread)}
-    ${nav('victory','Victory','crown',s.factions.some(o=>o.alignment>0))}
+    ${nav('victory','Victory','crown',s.factions.some(o=>o.alignment>0) || capitalAlerts(s).length)}
     <div class="nav-spacer"></div>
     ${nav('skirmish','Battle','battle')}`;
 }
@@ -64,8 +64,14 @@ export function dock(s,v,undo) {
 
 export function objective(s,v) {
   const income=stats(s), f=s.factions[0], race=priorityNetwork(s);
-  const task = (act,ico,heading,details,kind='')=>`<button class="directive ${kind}" data-act="${act}">
-    ${icon(ico,21)}<span><b>${heading}</b><small>${details}</small></span>${icon('right',14)}</button>`;
+  const rivals=capitalAlerts(s);
+  const watch=rivals.length===1?FACTIONS[rivals[0].id].short+' · 2/3 capitals':rivals.length?'Two rivals · 2/3 capitals':'';
+  const task = (act,ico,heading,details,kind='')=>{
+    const alert=watch && act==='victory' && heading!==watch;
+    return `<button class="directive ${kind} ${alert?'two-alerts':''}" data-act="${act}">
+      ${icon(ico,21)}<span><b>${heading}</b><small>${details}</small>
+      ${alert?`<small class="capital-alert">${icon('crown',14)} ${watch}</small>`:''}</span>${icon('right',14)}</button>`;
+  };
   const dispatch=debrief(s);
   if(dispatch?.unread) return task('log/battles','journal',e(dispatch.brief),'Review delegated defenses',dispatch.lost.length?'urgent':'');
   if (race) {
@@ -76,6 +82,8 @@ export function objective(s,v) {
     if(shortfall) return task('victory','alert','Short '+shortfall+' credits','Beacon funding at risk','urgent');
     if(race.ready) return task('victory','beacon',`Alignment · ${progress}/${TIDE_TURNS}`,'Protect your beacons');
   }
+  if (watch) return task('victory','crown',watch,'One more wins Dominion','urgent');
+  if (s.turn===FINAL_TURN) return task('victory','crown','Final turn','Check the Legacy standings');
   if (!f.orders) return task('end-turn','clock','Orders spent','End turn to replenish');
   if (income.colonies===1 && s.turn<=5 && navy(s).some(team=>team.ships.some(u=>u.type==='colony')))
     return task('prospects','colony','Found a second home','Compare colony sites');
@@ -85,7 +93,7 @@ export function objective(s,v) {
   const mission=voyageStatus(s);
   if (mission.ready) return task('voyage','star','Voyage complete','Choose a '+(mission.route.kind==='ship'?'ship':'colony'));
   if (!mission.v && s.turn>=2 && s.turn<=4) return task('voyage','book',mission.story.title,'Your personal voyage');
-  if (income.beacons===2 && has(s,0,'beacon') && owned(s).some(site=>!site.project && !site.buildings.includes('beacon')) &&
+  if (s.turn+TIDE_TURNS<=FINAL_TURN && income.beacons===2 && has(s,0,'beacon') && owned(s).some(site=>!site.project && !site.buildings.includes('beacon')) &&
      !owned(s).some(site=>site.project?.key==='beacon')) return task('colonies/beacon','beacon','One beacon to go','Compare construction sites');
   if (s.turn<=4 && w.vault) return task('goto/3','battle','Break the watch','Optional gate encounter');
   if (tideOpen(s)) return task('tide','gate','High tide',s.turn%6===0?'Last turn for gate jumps':'Two turns of gate travel');
@@ -128,11 +136,13 @@ export function actionFor(s,v) {
     if (selected) return { id:'manage/'+selected.id,label:'Manage',glyph:'fleet' };
     return { id:'build/'+w.id,label:'Build',glyph:'industry' };
   }
+  const access=siteAccess(s,w);
+  if(!selected && access) return {id:'diplomacy/'+w.owner, label:'Diplomacy',glyph:'diplomacy',access};
   const f=fleetCandidate(s,w,selected);
   if (f && f.at!==w.id) {
     const diff = flight(s,f,w.id);
     if (diff.reason==='Closed border') return {id:'diplomacy/'+s.worlds[diff.next].owner,label:'Diplomacy',glyph:'diplomacy',preview:diff,fleet:f,border:true};
-    return { id:`jump/${f.id}/${w.id}`,label:diff.threat?'Engage':'Jump',glyph:diff.threat?'battle':'jump',reason:diff.reason,preview:diff,fleet:f };
+    return { id:`jump/${f.id}/${w.id}`,label:diff.threat?'Engage':'Jump',glyph:diff.threat?'battle':'jump',reason:diff.reason,preview:diff,fleet:f,access };
   }
   if (w.event && f?.at===w.id && w.owner<=0) return { id:'signal/'+w.id,label:'Investigate',glyph:'signal' };
   if (f?.at===w.id && f.destination===null && f.ships.some(u=>u.type==='colony') && w.owner<0) {
@@ -209,7 +219,16 @@ export function inspector(s,v) {
   const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? '1 order · 15 cr' : '';
   const nextStop=action.preview?.next!=null?s.worlds[action.preview.next]:null;
   const routeName=action.dest && nextStop && nextStop!==action.dest ? 'Next '+e(nextStop.name)+' · ' : '';
-  const brief = action.border ? 'Closed border · '+FACTIONS[nextStop.owner].short : action.dest ? routeName+(action.reason||cost) :
+  const access=siteAccess(s,w);
+  const entry=access?.trade ? 'Trade visits only' : 'Closed border';
+  const issue=access ? `<button class="access-note" data-act="diplomacy/${w.owner}">
+    <b>${icon('diplomacy',15)} ${entry} · ${faction.short}</b>
+    <span>${access.trade?'A visit cannot take this system. ':''}${access.terms}</span>
+    ${access.late?'<span class="gold">A funded network could finish before then.</span>':''}
+  </button>` : '';
+  const brief = action.access && !current ? entry+' · '+(access.late?'Race at risk':faction.short) :
+    action.access?.trade && !action.reason && !action.preview?.threat ? 'Visit only · '+(nextStop && nextStop!==w ? 'Via '+e(nextStop.name) : cost) :
+    action.border ? 'Closed border · '+FACTIONS[nextStop.owner].short : action.dest ? routeName+(action.reason||cost) :
     action.reason ? e(action.reason) : action.fleet
     ? `<span class="brief-fleet">${e(action.fleet.name)}</span> · ${cost}`
     : cost || desc;
@@ -223,6 +242,7 @@ export function inspector(s,v) {
       <div class="world-image">${planetArt(w.type)}</div>
       <div class="banner-name"><span style="color:${color}">${icon(faction?.crest || (w.vault?'warden':'orbit'),16)} ${name}</span><h2>${e(w.name)}</h2><p>${desc}</p></div>
     </div>
+    ${issue}
     ${lines}
     ${ordered ? body : ''}
     ${detail}${danger}
@@ -231,7 +251,8 @@ export function inspector(s,v) {
         <b>${icon('journal',17)} ${DISCOVERIES[w.heritage.key].name}</b>
         <small>${DISCOVERIES[w.heritage.key].choices[w.heritage.choice][0]} ${icon('right',14)}</small>
       </button>`:''}
-    ${ordered ? '' : body}
+    ${ordered || (action.access && !current) ? '' : body}
+    ${access?.trade && !current ? `<div class="visit-choose">${button('choose-fleet','Choose a fleet to visit','fleet','small')}</div>` : ''}
     ${own?colony(s,w):''}
     ${here.length ? `<section class="detail-section">
       ${label('In orbit',here.length+' fleet'+(here.length===1?'':'s'))}
