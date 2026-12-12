@@ -12,6 +12,8 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
+**For a tactical puzzle**, choose **Fleet battle → Command trials**. Step into three paused fights with orders already underway. Get a convoy through in time, rescue the last atlas or split two wings to stop a false warning. You can win an engagement and still miss your assignment. Hints, a replay of the original orders and an instant retry are available. Your browser remembers completed trials.
+
 **For a short story**, choose **Fleet battle → The Bell Run**. Lead a patrol in search of a missing ferry across three fights. Repair at Pilgrim Yard or let a volunteer lead you through an asteroid belt. Experienced crews deal more damage, survivors keep their injuries and losses are permanent. You can preview both options at each stop. Finish in one sitting as leaving the patrol or reloading ends it.
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
@@ -36,6 +38,8 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
+
+**Run plan** in the battle menu plays your current orders and waypoints through to the result without further pauses. **Delegate** clears them and lets each captain choose what to do, except ships already retreating. Both count toward the campaign. The report lets you replay the action.
 
 **Make growth count.** Open **Colonies → Jobs**, or select a colony and press **J**. Every person earns one credit and contributes one construction point, plus their job bonus. The governor fills jobs automatically. Choose a priority or use **+** and **−** to move a clerk into or out of a specialty. Compare the resulting income, time to grow and project completion before applying. Job changes are free and can be undone.
 
@@ -80,6 +84,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
 - [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
+- [Command trials](work/drills/) includes tested plans and a comparison with delegated victories. Contains spoilers.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.

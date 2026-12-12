@@ -1,6 +1,6 @@
 {
   "name": "asterion-broken-tide",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "type": "module",
   "private": true,
   "description": "A turn-based space 4X with real-time tactical fleet command.",
@@ -8,11 +8,11 @@
     "dev": "vite --host 127.0.0.1 --port 5181",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4181",
-    "test": "node --test tests/*.test.js work/saves/check.test.js work/helm/test.mjs work/orders/waypoints.test.js work/patrol/patrol.test.mjs work/routes/travel.test.js work/economy/checks.mjs && node work/balance/regressions.mjs",
+    "test": "node --test tests/*.test.js work/saves/check.test.js work/helm/test.mjs work/orders/waypoints.test.js work/patrol/patrol.test.mjs work/routes/travel.test.js work/economy/checks.mjs work/drills/drills.test.mjs && node work/balance/regressions.mjs",
     "build:wasm": "work/helm/build.sh",
     "test:helm": "work/helm/test.sh",
     "test:browser": "playwright test",
-    "lint": "eslint src tests scripts work/helm/helm.js work/audio/*.js work/orders/*.js work/saves/check.js work/patrol/patrol.js work/routes/travel.js"
+    "lint": "eslint src tests scripts work/helm/helm.js work/audio/*.js work/orders/*.js work/saves/check.js work/patrol/patrol.js work/routes/travel.js work/drills/drills.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.0",

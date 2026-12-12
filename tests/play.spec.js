@@ -613,3 +613,78 @@ test('flight school guides keyboard focus through the scout, escort and first co
   await expect(act(page,'pause')).toBeFocused();
   await expect(page.locator('#lesson-guide')).toContainText('Resume');
 });
+test('command trials distinguish mission success from victory and keep the campaign undo stack',async({page})=>{
+  test.setTimeout(80_000);
+  await choose(page,'new','start');
+  const initial=await state(page);
+  await choose(page,'research','study/physics');
+  const researched=await state(page);
+  await choose(page,'menu','skirmish','lobby-scenario/trials','lobby-start');
+  await expect(page.locator('#clock')).toHaveText('01:45');
+  await choose(page,'trial-hint');
+  await expect(page.locator('.trial-clue')).toContainText('Bulwark');
+  await choose(page,'close-panel','battle-menu','delegate');
+  const result=page.locator('.verdict');
+  await expect(result).toContainText('Goal missed');
+  await expect(page.locator('.battle-summary')).toContainText('Battle · Victory');
+  await choose(page,'trial-help','close-panel','rematch','targets','mark/focus/5','finish-orders');
+  await expect(result).toContainText('Trial complete');
+  await expect(result).toContainText('Lane cleared at 1:30');
+  await choose(page,'trial-original','watch-report','view-replay');
+  await expect(page.locator('#highlights')).toContainText('Loom lost');
+  await choose(page,'watch-practice','battle-menu','leave-battle','watch-report');
+  await expect(result).toContainText('Trial complete');
+  await choose(page,'leave-battle');
+  await expect(page.locator('.challenge-list')).toContainText('1 of 3 complete');
+  await choose(page,'close-panel');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect(await state(page)).toEqual(researched);
+  await page.keyboard.press('Control+z');
+  expect(await state(page)).toEqual(initial);
+});
+
+test.describe('command trials on a small phone',()=>{
+  test.use({viewport:{width:320,height:568},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('one ship and two wings can beat the other trials and earn persistent marks',async({page})=>{
+    test.setTimeout(90_000);
+    await choose(page,'skirmish','lobby-scenario/trials','lobby-trial/folio','lobby-start');
+    await choose(page,'unit/0','command/retreat','finish-orders');
+    const result=page.locator('.verdict');
+    await expect(result).toContainText('Folio was lost');
+    await choose(page,'rematch','unit/0','ability','command/retreat','finish-orders');
+    await expect(result).toContainText('Folio escaped with 22 hull. 6/6 crews survived.');
+    await expect(act(page,'next-trial')).toBeInViewport({ratio:.95});
+    await choose(page,'next-trial','finish-orders');
+    await expect(result).toContainText('Goal missed');
+    await choose(page,'rematch','ability','groups','pick-wing/0','set-selection','targets','mark/relay/0',
+      'groups','pick-wing/1','set-selection','targets','mark/relay/1','finish-orders');
+    await expect(result).toContainText('Trial complete');
+    await expect(page.locator('.battle-summary')).toContainText('52 — 49 points');
+    await choose(page,'leave-battle');
+    await expect(act(page,'lobby-trial/signal')).toHaveAttribute('aria-pressed','true');
+    await page.reload();
+    await choose(page,'skirmish','lobby-scenario/trials');
+    await expect(page.locator('.challenge-list')).toContainText('2 of 3 complete');
+    await expect(act(page,'lobby-trial/folio')).toContainText('Complete');
+    await expect(act(page,'lobby-trial/signal')).toContainText('Complete');
+    expect(await state(page)).toBeNull();
+  });
+});
+
+test('running a campaign plan preserves queued orders and requires confirmation',async({page})=>{
+  await choose(page,'new','start',world(page,3),'jump/1/3','command-battle','targets','mark/relay/0');
+  const before=await state(page);
+  await page.keyboard.press('q');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.unit-card[data-order="move"][data-queued="1"]')).toHaveCount(4);
+  await choose(page,'battle-menu','finish-orders','close-panel');
+  expect(await state(page)).toEqual(before);
+  await choose(page,'finish-orders','run-confirm','view-replay');
+  const inputs=(await state(page)).report.replay.inputs;
+  expect(inputs.map(i=>i.command)).toEqual(['move','move']);
+  expect(inputs[1].tick).toBeGreaterThan(0);
+  await page.locator('#highlights').selectOption('end');
+  await choose(page,'watch-report');
+  await expect(act(page,'after')).toBeVisible();
+});

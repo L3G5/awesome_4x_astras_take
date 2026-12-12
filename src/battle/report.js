@@ -4,6 +4,7 @@ import { debrief } from '../campaign/dispatches.js';
 import { captureText, commandLabel } from '../campaign/conflict.js';
 import { playableTape } from './recording.js';
 import { watchBattle } from './watch.js';
+import { verdict, trialActions, briefing } from './trials.js';
 import { postName } from '../campaign/voyages.js';
 import { HZ } from '../../work/helm/helm.js';
 import { SHIPS, FACTIONS } from '../campaign/catalog.js';
@@ -26,7 +27,7 @@ function comparison(practice,result) {
   </div>`;
 }
 export function battleReport(result,options = {}) {
-  const { campaign=null, archived=false, onBack=null, practice=null }=options;
+  const { campaign=null, archived=false, onBack=null, practice=null, trial=null }=options;
   const ours = result.ships.filter(u=>!u.side && (!campaign || (!u.owner && u.fleet)));
   const lost = group=>group.filter(u=>u.hp <= 0).length;
   const win = result.winner === 0;
@@ -50,11 +51,12 @@ export function battleReport(result,options = {}) {
     falls,
     e(result.prize),
   ].filter(Boolean).join(' ');
-  const title = outcome(result)+' · '+e(result.name);
+  const title = trial?e(result.name):outcome(result)+' · '+e(result.name);
   const el = panel({
-    title,eyebrow:(practice?'Practice result':archived?'Battle record':campaign?'Turn '+result.turn:'Fleet battle')+' · '+commandLabel(result),
-    size:'large battle-report',onBack:archived ? onBack : false,
-    body:`${practice?comparison(practice,result):''}<div class="battle-summary row wrap">
+    title,eyebrow:(trial?'Command trials · '+trial.count+' of 3 complete':practice?'Practice result':archived?'Battle record':campaign?'Turn '+result.turn:'Fleet battle')+' · '+commandLabel(result),
+    size:trial?'large battle-report trial-result':'large battle-report',onBack:archived ? onBack : false,
+    body:`${trial?verdict(trial):practice?comparison(practice,result):''}<div class="battle-summary row wrap">
+        ${trial?`<b class="${win?'cyan':'red'}">Battle · ${outcome(result)}</b>`:''}
         ${statusIcon(win ? 'crown':'battle',reasons[result.reason],win ? 'gold':'muted')}
         ${statusIcon('clock',timeText(result.seconds))}
         ${result.score.some(Boolean) ? statusIcon('beacon',result.score.join(' — ')+' points') : ''}
@@ -63,10 +65,18 @@ export function battleReport(result,options = {}) {
       </div>
       ${detail ? `<p class="result-story">${detail}</p>`:''}
       <div class="twocol">${table(0)}${table(1)}</div>`,
-    foot:practice ? button('leave-battle','Original replay','back','ghost push')+button('rematch','Retry moment','reset','primary') : archived ? button('close-panel','Close') : campaign
+    foot:trial ? trialActions(trial):practice ? button('leave-battle','Original replay','back','ghost push')+button('rematch','Retry moment','reset','primary') : archived ? button('close-panel','Close') : campaign
       ? button('after','Continue campaign '+icon('arrow'),null,'primary')
       : button('leave-battle','Back','back','ghost push') + button('another','Change battle','settings') + button('rematch','Rematch','reset','primary'),
   });
+  if(trial) {
+    const back=()=>battleReport(result,options);
+    $('[data-act="trial-original"]',el).onclick=event=>{
+      event.stopPropagation();watchBattle(trial.original,back,options.onPractice);
+    };
+    const help=$('[data-act="trial-help"]',el);
+    if(help) help.onclick=event=>{ event.stopPropagation();briefing(trial.drill,back); };
+  }
   const watch=$('[data-act="view-replay"]',el);
   if(watch) watch.onclick=event=>{
     event.stopPropagation();

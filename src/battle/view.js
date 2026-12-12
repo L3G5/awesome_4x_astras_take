@@ -5,6 +5,7 @@ import { createOrders } from '../../work/orders/waypoints.js';
 import { recordBattle } from './recording.js';
 import { FORMATIONS, DEPLOY_ZONE } from '../../work/helm/helm.js';
 import { flightSchool } from './lesson.js';
+import { briefing, missionBar, completeTrial } from './trials.js';
 import { targetList } from './targets.js';
 import { Board } from './board.js';
 import { groupEditor } from './groups.js';
@@ -40,6 +41,8 @@ const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria
 
 export function mountBattle(game,{config,finish,exit,practice=null}) {
   const sim=practice?.sim ?? recordBattle(config);
+  const drill=practice?.drill;
+  let trialResult=null;
   const retry=()=>practice?practice.retry():game.battle(config,finish,exit);
   const orders=createOrders(sim);
   const lesson=config.lesson?flightSchool(sim):null;
@@ -57,9 +60,9 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
   const wingButtons = ()=>groupButton('all',multi?'All fleets':'Fleet','A') +
     [...groups.keys()].sort((a,b)=>a-b).map(i=>groupButton(i,wingName(i),i+1)).join('')+
     button('groups','Groups','split','wing-editor');
-  $('#app').innerHTML = `<section class="combat${practice?' practicing':''}">
+  $('#app').innerHTML = `<section class="combat${drill?' on-trial':practice?' practicing':''}">
       <header class="combat-header">
-        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${practice?'Practice':config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${drill?'Command trial':practice?'Practice':config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
           <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
@@ -85,6 +88,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
         <button hidden aria-live="polite" id="hull-alarm" data-act="distress"></button>
       </div>
       <section class="bridge" aria-label="Fleet orders">
+        ${drill?missionBar(drill):''}
         <div id="coach" hidden><span id="lesson-count"></span><b id="lesson-guide" role="status"></b>${tool('lesson-end','close','Leave flight school and keep playing','small')}</div>
         <div class="battle-strip">
           <div id="compact-order" role="status"></div>
@@ -115,6 +119,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     select,tap,ground,preview,aim:()=>aim,selected:id=>selected.has(id),
     queueing:()=>queueNext,route:orders.route,lesson:()=>cueMark,onRelease:()=>status(true),
   });
+  if(drill?.id==='window') board.frameAction();
   const selection = ()=>Array.from(selected,id=>sim.ships[id]).filter(u=>u?.alive);
   const canSteer=()=>selected.size && (['deploy','move','attackMove'].includes(aim) || (queueNext && !aim));
   const setText = (sel,value)=>{
@@ -355,7 +360,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       : aim ? `${count} · ${prompts[aim]}`
       : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}${ship.post?' · '+postName(ship.post):''}`
       : `${wingIndex!==undefined && count<friendly?wingName(wingIndex)+' · ':''}${count} ships · ${order}`;
-    const statusText=practice?'Practice · '+brief:brief;
+    const statusText=practice && !drill?'Practice · '+brief:brief;
     if (compact.textContent!==statusText) compact.textContent=statusText;
     compact.classList.toggle('targeting',!!aim || queueNext);
     for (const [i,row] of unitRows.entries()) {
@@ -411,34 +416,45 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       const cue = $('#b-hint');
       const body = position ? (queueNext?'Queue':aim==='deploy'?'Arrange':names[aim])+' · '+position+' · Shift for fine steps · [ ] to turn · Enter to confirm'
         : canSteer() ? (queueNext?'Queue · ':'')+(prompts[aim] || 'Choose a waypoint')+' · Click or use arrows and Enter'
-        : queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : practice && !manual ? 'Give new orders here. The original result stays unchanged.' : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
-      cue.innerHTML = (paused ? `<strong>${practice?'Practice':started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
-      cue.hidden = !paused && !body;
+        : queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : drill && !manual ? 'Change the current orders, then resume or run your plan instantly.' : practice && !manual ? 'Give new orders here. The original result stays unchanged.' : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+      cue.innerHTML = (paused ? `<strong>${drill?'Trial':practice?'Practice':started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
+      cue.hidden = (!paused && !body) || (drill && !aim && !queueNext && !ship);
     }
   }
   function finishBattle() {
     if (over) return;
     over = true;paused = true;
     status(true);
-    const won = sim.winner === 0;
-    if (sim.winner !== -1) sound.play(won ? 'win' : 'lose');
+    const result=drill?describeBattle(config,sim):null;
+    if(drill) trialResult=completeTrial(practice,result);
+    const won = drill ? trialResult.passed : sim.winner === 0;
+    if (drill || sim.winner !== -1) sound.play(won ? 'win' : 'lose');
     board.render(performance.now(),new Set(),null);
     if (config.campaign) { finish(sim); return; }
     sound.scene(sim.winner === -1 ? 'map' : won ? 'victory':'defeat');
+    if(drill) {
+      battleReport(result,{trial:trialResult,onPractice:game.practice});
+      return;
+    }
     if (config.patrol) { finish(describeBattle(config,sim));return; }
     battleReport(describeBattle(config,sim),practice?{practice}:{onPractice:game.practice});
   }
-  function delegate() {
+  function fastFinish(keepOrders) {
+    if(over) return;
     closePanel();
-    orders.resolve(); finishBattle();
+    if(keepOrders) orders.step(sim.duration);
+    else orders.resolve();
+    finishBattle();
   }
   function options() {
     if (over) return;
     paused = true; status(true);
-    panel({ title:practice?'Practice paused':'Battle paused',eyebrow:e(config.name),size:'compact',
-      body:`<div class="stack">${practice?'<p class="gold">Practice keeps your original result. Future recorded orders have been cleared.</p>':''}<p>${ordersText(config)}</p>
-        ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')+button('delegate','Delegate remaining battle','auto')}
-        ${practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+    panel({ title:drill?'Trial paused':practice?'Practice paused':'Battle paused',eyebrow:e(config.name),size:'compact',
+      body:`<div class="stack">${drill?'<p class="gold">'+drill.goal+'</p>':practice?'<p class="gold">Practice keeps your original result. Future recorded orders have been cleared.</p>':''}<p>${ordersText(config)}</p>
+        ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')}
+        ${button('finish-orders','Run plan · Keep current orders','forward')}
+        ${button('delegate','Delegate remaining battle','auto')}
+        ${drill?button('reset-battle','Retry trial','reset')+button('leave-battle','Choose a trial','back','ghost'):practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
       </div>`,
       foot:button('close-panel','Back to orders','back','primary'),
     });
@@ -493,12 +509,19 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       case 'speed': changeSpeed(+arg); break;
       case 'ability': ability();break;
       case 'battle-menu': options();break;
+      case 'trial-hint':paused=true;status(true);briefing(drill);break;
+      case 'next-trial':if(trialResult?.passed && trialResult.next) practice.next(trialResult.next);break;
+      case 'finish-orders':
+        if(config.campaign) ask('Run your plan?', 'Skip to the result with your orders and waypoints intact. Captains on Auto continue independently. There will be no pauses for damaged ships. The result counts in the campaign.', 'run-confirm','Run plan',{onBack:options});
+        else fastFinish(true);
+        break;
+      case 'run-confirm':fastFinish(true);break;
       case 'delegate': {
         if (config.campaign) ask('Hand over command?', 'Your captains will finish from current positions. Ships already retreating will continue. The result counts in the campaign.', 'delegate-confirm','Delegate',{onBack:options});
-        else delegate();
+        else fastFinish(false);
         break;
       }
-      case 'delegate-confirm': delegate();break;
+      case 'delegate-confirm': fastFinish(false);break;
       case 'reset-battle':case 'rematch': retry();break;
       case 'abandon-patrol':confirmExit(options);break;
       case 'leave-battle': exit?.();break;

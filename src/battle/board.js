@@ -33,6 +33,21 @@ export class Board {
     this.controls();
   }
   home() { this.dirty=true; this.zoom = 1; this.cx = WIDTH/2; this.cy = HEIGHT/2; }
+  frameAction() {
+    const units=this.sim.ships.filter(u=>u.alive);
+    if(!units.length || !this.scale) return;
+    const bounds=key=>{
+      const values=units.map(u=>u[key]);
+      return [Math.min(...values),Math.max(...values)];
+    };
+    const [x1,x2]=bounds('x'),[y1,y2]=bounds('y');
+    const xScale=(this.tall?this.h:this.w)/(x2-x1+330);
+    const yScale=(this.tall?this.w:this.h)/(y2-y1+310);
+    this.zoom=clamp(Math.min(xScale,yScale)/this.base,1,2.1);
+    this.cx=(x1+x2)/2;
+    this.cy=(y1+y2)/2;
+    this.constrain();
+  }
   resize() {
     const box = this.canvas.getBoundingClientRect();
     this.w = box.width; this.h = box.height;

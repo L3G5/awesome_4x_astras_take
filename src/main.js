@@ -8,6 +8,7 @@ import { assertCampaign } from '../work/saves/check.js';
 import { ADMIRALS } from './campaign/catalog.js';
 import { openSkirmish } from './battle/lobby.js';
 import { startPatrol } from './battle/patrol-view.js';
+import { startDrill } from '../work/drills/drills.js';
 import { practiceBattle } from './battle/recording.js';
 import { mountBattle } from './battle/view.js';
 import { mountMap } from './galaxy/view.js';
@@ -16,7 +17,6 @@ let screen, incoming, loading = false, mode = 'title';
 const game = {
   campaign:null,
   get keyboard(){return keyboardFocus;},
-  get touch(){return touch;},
   practice,
   save() {
     if (!game.campaign) return false;
@@ -35,14 +35,15 @@ const game = {
   title:()=>change('title',mountTitle),
   map:()=>ready(()=>change('map',mountMap)),
   battle:(config,finish,exit)=>ready(()=>change('battle',mountBattle,{ config,finish,exit })),
-  sortie:(config,exit)=>config.patrol ? startPatrol(game,exit) : game.battle(config,null,exit),
-  skirmish:()=>{
+  sortie:(config,exit)=>config.trial ? ready(()=>trial(config,exit)) :
+    config.patrol ? startPatrol(game,exit) : game.battle(config,null,exit),
+  skirmish:(previous=null)=>{
     const origin = screen;
     openSkirmish(config=>game.sortie(config,()=>{
       if (origin === screen) return;
-      if (origin?.isMap) game.map();
-      else game.title();
-    }));
+      if (origin?.isMap) return game.map();
+      return game.title();
+    }),null,previous);
   },
 };
 const cached = read('campaign',null);
@@ -97,6 +98,19 @@ function practice(result,tick,returnToReplay) {
     screen=mountBattle(game,{config:round.config,practice,exit:leave});
   }
   retry();
+}
+
+// A trial always begins with an authentic prefix of a recorded battle.
+// Only completion marks persist. The campaign and its undo history stay put.
+function trial(options,exit) {
+  const round=startDrill(options.trial);
+  const play=id=>trial({...options,trial:id},exit);
+  const practice={...round,retry:()=>play(options.trial),next:play};
+  const leave=async()=>{
+    await exit?.();
+    game.skirmish(options);
+  };
+  change('battle',mountBattle,{config:round.config,practice,exit:leave});
 }
 
 function exportGame() {
@@ -165,15 +179,35 @@ document.addEventListener('click',event=>{
 // A second tap can fall on a costly command that just appeared under the
 // same finger. Keep repeated taps within one screen and dialog unaffected.
 let keyboardFocus=false, tap, touch=false, blocked=false;
+const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm']);
+const touchGrace=360, near=24;
+function sameContext() { return tap.screen===screen && tap.panel===$('#panel[open]'); }
+// Let a player see why an immediate second tap above the same spot would
+// be ignored. This also gives assistive controls an explicit disabled state.
+function indicateGuard() {
+  if(!tap || sameContext()) return;
+  const left=touchGrace-(performance.now()-tap.time);
+  if(left<=0) return;
+  const area=$('#panel[open]') || $('#app');
+  for(const node of area.querySelectorAll('button[data-act]:enabled')) {
+    if(!guarded.has(node.dataset.act) || node.hasAttribute('aria-disabled')) continue;
+    const r=node.getBoundingClientRect();
+    if(!r.width || tap.x<r.left-near || tap.x>r.right+near || tap.y<r.top-near || tap.y>r.bottom+near) continue;
+    node.dataset.guarded='';
+    node.setAttribute('aria-disabled','true');
+    setTimeout(()=>{delete node.dataset.guarded;node.removeAttribute('aria-disabled');},left);
+  }
+}
+const overlayChanges=new MutationObserver(indicateGuard);
+for(const root of [$('#app'),$('#overlays')]) overlayChanges.observe(root,{childList:true});
 document.addEventListener('pointerdown',event=>{
   keyboardFocus=false;
   touch=event.pointerType==='touch';
   blocked=false;
-  if(!touch || !tap || performance.now()-tap.time>360 ||
-      Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>24 ||
-      (tap.screen===screen && tap.panel===$('#panel[open]'))) return;
+  if(!touch || !tap || performance.now()-tap.time>touchGrace ||
+      Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>near || sameContext()) return;
   const act=event.target.closest('[data-act]')?.dataset.act;
-  if(!['simulate','withdraw','command-battle','command/retreat','end-turn','end-unpaid','start','import-confirm'].includes(act) &&
+  if(!guarded.has(act) &&
       !(mode==='battle' && event.target.tagName==='CANVAS')) return;
   blocked=true;
   event.preventDefault();
@@ -181,7 +215,7 @@ document.addEventListener('pointerdown',event=>{
 },true);
 document.addEventListener('click',event=>{
   if(!event.detail || !touch) return;
-  if(blocked) {event.preventDefault();event.stopPropagation();return;}
+  if(blocked || event.target.closest('[data-guarded]')) {event.preventDefault();event.stopPropagation();return;}
   if(event.target.closest('button')) tap={x:event.clientX,y:event.clientY,time:performance.now(),screen,panel:$('#panel[open]')};
 },true);
 document.addEventListener('keydown',event=>{

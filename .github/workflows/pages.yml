@@ -18,7 +18,7 @@ jobs:
         browser: [chromium, firefox, webkit]
     env:
       BROWSER: ${{ matrix.browser }}
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,7 +66,7 @@ jobs:
   verify-live:
     runs-on: ubuntu-24.04
     needs: deploy
-    timeout-minutes: 7
+    timeout-minutes: 11
     env:
       GAME_URL: ${{ needs.deploy.outputs.url }}
     steps:

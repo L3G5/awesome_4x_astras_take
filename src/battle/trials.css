@@ -1,0 +1,69 @@
+.vignette.trials:before{background-image:url('/art/trials.webp')}
+.trial-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.trial-tabs button{border:1px solid var(--edge);background:#17283985;border-radius:4px;color:#c0d4e8;padding:10px 12px;display:grid;gap:5px}
+.trial-tabs button:hover{border-color:var(--cyan)}
+.trial-tabs button[aria-pressed=true]{border-color:#ffbf6d91;background:#c9903d1c;color:var(--gold)}
+.trial-tabs small{display:flex;align-items:center;gap:4px;font:500 11px var(--mono);min-height:15px}
+.trial-tabs small:has(.ico){color:var(--green)}
+.trial-tabs b{font-size:15px;font-weight:550}
+.challenge-list .vignette{max-height:207px}
+.challenge-list p{font-size:15px;line-height:1.44}
+.trial-goal,.trial-time{display:flex;gap:7px;align-items:center}
+p.trial-goal{color:var(--gold);font-weight:600}
+p.trial-time{font-size:13px;color:#bacadb}
+.trial-clue{color:var(--cyan);padding:12px;border-left:2px solid var(--cyan);background:#1830438f}
+#mission-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:5px 15px;background:#112131;color:var(--gold);border-bottom:1px solid var(--edge)}
+#mission-bar span{display:flex;align-items:center;gap:7px;margin-right:12px}
+#mission-bar span b{font-size:15px;font-weight:550}
+#mission-bar .btn{min-height:33px;flex:none}
+.on-trial .b-camera{bottom:65px}
+.on-trial .battle-hint{bottom:65px}
+.verdict{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);gap:21px;align-items:center;border-bottom:1px solid var(--edge);margin-bottom:17px;padding-bottom:17px}
+.verdict .stack{gap:8px}
+.verdict h3{display:flex;align-items:center;gap:8px}
+.verdict p{line-height:1.4}
+.verdict .vignette{aspect-ratio:2.32}
+@media(max-width:950px),(max-height:640px){
+ #mission-bar{gap:7px;padding:4px 7px}
+ #mission-bar span{margin:0 auto 0 2px}
+ #mission-bar span b{font-size:13px;line-height:1.18}
+ #mission-bar .btn{padding-inline:7px;min-height:35px}
+}
+@media(max-width:740px){
+ .verdict{grid-template-columns:1fr;gap:12px}
+ .verdict .vignette{max-height:138px}
+ .challenge-list .trial-tabs b{font-size:13px}
+ .trial-tabs button{padding:7px;gap:4px}
+ .trial-tabs small{font-size:10px}
+ #mission-bar{min-height:43px}
+ #mission-bar .btn{font-size:12px}
+ #mission-bar .ico{display:none}
+}
+@media(max-width:550px){
+ .challenge-list .row-label{display:none}
+ .challenge-list .vignette{flex:none}
+ .challenge-list .vignette figcaption{font-size:18px}
+ .trial-tabs button{padding:6px 3px;justify-items:center;text-align:center}
+ .challenge-list p{font-size:13px}
+ .challenge-list{gap:9px}
+ #mission-bar span b{font-size:12px}
+ #mission-bar{gap:4px}
+ #mission-bar .btn{padding-inline:6px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ #mission-bar{padding-block:1px;min-height:33px}
+ #mission-bar .btn{padding-block:3px;min-height:30px}
+ #mission-bar span b{font-size:12px}
+ .on-trial .b-camera{bottom:41px}
+ .on-trial #compact-order{bottom:40px}
+ .verdict{grid-template-columns:27% 1fr;gap:10px}
+ .verdict .stack{gap:3px}
+ .verdict p{font-size:12px}
+ .verdict h3{font-size:16px}
+}
+@media(max-width:365px){
+ .trial-result .panel-foot .ico{display:none}
+ .trial-result .panel-foot{flex-wrap:nowrap;gap:5px}
+ .trial-result .panel-foot .btn{padding-inline:10px}
+ .trial-result .panel-head .eyebrow{letter-spacing:.06em}
+}

@@ -287,16 +287,7 @@ export function mountMap(game) {
       case 'jobs':jobsPanel(s,id);break;
       case 'staff': {
         const dialog=node.closest('dialog');
-        const applied=apply({type:'jobs',world:id,plan:dialog.jobPlan},dialog.returnToList);
-        // When Apply sits directly over End turn, show the same brief
-        // disabled state as after a turn, so a second tap has clear feedback.
-        if(applied && game.touch && event.detail && !inDialog()) {
-          for(const button of $$('.galaxy [data-act="end-turn"]')) {
-            const area=button.getBoundingClientRect();
-            if(area.width && event.clientX>=area.left-24 && event.clientX<=area.right+24 &&
-                event.clientY>=area.top-24 && event.clientY<=area.bottom+24) guardTurn();
-          }
-        }
+        apply({type:'jobs',world:id,plan:dialog.jobPlan},dialog.returnToList);
         break;
       }
       case 'colonies': colonies(s,arg);break;

@@ -82,3 +82,50 @@
  .patrol-intro p.gold{grid-column:1/-1}
  .patrol-intro p{font-size:13px}
 }
+@media(min-width:921px) {
+ .lobby .scenario{padding:11px 13px}
+}
+@media(max-width:920px) {
+ .battle-lobby .scenario:last-child{grid-column:1/-1}
+}
+@media(min-width:651px) and (max-width:920px){
+ .battle-lobby nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .battle-lobby .scenario:last-child{grid-column:span 2}
+}
+@media(max-height:700px) and (max-width:650px){
+ .lobby .panel-head{padding-block:9px}
+ .lobby .battle-lobby nav{margin-bottom:10px}
+ .lobby .scenario{min-height:35px;padding-block:4px}
+ .lobby .scenario:last-child{justify-content:center}
+ .lobby .scenario .ico{display:none}
+ .challenge-list .vignette{max-height:88px}
+ .lobby .panel-foot{padding-block:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .lobby .battle-lobby{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:16px}
+ .lobby .battle-lobby nav{display:flex;flex-direction:column;gap:3px;margin-bottom:0}
+ .lobby .scenario{font-size:12px;padding:5px;justify-content:start;min-height:32px}
+ .lobby .scenario b{font-size:13px}
+ .lobby .scenario:last-child{justify-content:start}
+ .lobby .challenge-list{gap:8px;justify-content:start}
+ .lobby .challenge-list>.row-label,.lobby .challenge-list .vignette{display:none}
+ .lobby .challenge-list p{font-size:13px}
+ .lobby .custom-fleets{grid-template-columns:1fr}
+ .lobby .patrol-intro{display:flex}
+ .lobby .patrol-intro .vignette{max-height:80px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .lobby .panel-head{padding-block:5px}
+ .lobby .panel-head h2{font-size:18px}
+ .lobby .panel-foot{padding-block:6px}
+ .lobby .panel-foot .btn{min-height:36px;padding-block:5px}
+ .lobby .panel-content{padding-block:7px}
+ .lobby .battle-lobby nav{gap:1px}
+ .lobby .scenario{min-height:29px}
+ .lobby .challenge-list{gap:6px}
+ .lobby .challenge-list .vignette{display:grid;height:54px;aspect-ratio:auto}
+ .lobby .challenge-list .vignette figcaption{font-size:16px;padding:20px 12px 8px}
+ .lobby .trial-tabs button{padding-block:5px}
+ .lobby .trial-tabs b{font-size:13px}
+ .lobby p.trial-time{font-size:12px}
+}

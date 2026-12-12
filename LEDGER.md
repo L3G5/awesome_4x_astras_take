@@ -40,7 +40,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Make keyboard and touch command reliable across transitions, with the system motion preference respected.
 - [x] Preserve campaign fleet identities in tactical selection and allow supporting fleets to join.
 - [x] Steer formations from the keyboard and guide focus through the first lesson.
-- [ ] Give each new tactical puzzle a separate mission result, a hint, practice and a retry.
+- [x] Give each new tactical puzzle a separate mission result, a hint, practice and a retry.
 - [x] Compare job management, support, collision and navigation under normal play and edge cases.
 - [ ] Resolve stalled routes in large formations, verify replay compatibility and check placements near rocks.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
@@ -131,3 +131,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 19:30 — Kept support costs and gave Admiral rivals an earlier escort. The [688-campaign rerun](work/support-review/) matched the recorded outcomes. The escorted opening lowered scripted delayed-rush wins from 100 to 82 in 112 Admiral games. Difficulty settings below Admiral retain their opening behavior.
 - 19:31 — [0.12.0 deployed and verified from 3034dd3](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49015506429). All 49 browser checks passed on Chromium, Firefox and WebKit before release and on the public site in Chrome.
 - 19:31 — Tested the five colony journeys with the new forecasts in three local engines. On small Firefox touch layouts, a fast second tap on End turn after Apply could be silently ignored. The brief disabled state is now visible. Three consecutive repeats passed. Eleven job tests exercise both actual economy steps and previews.
+- 19:38 — A rapid Engage tap in one local touch run blocked a subsequent Take command in the same spot. Extended the visible guard to other actions which can appear under a finger. Repeated the affected encounter and payroll steps in all three browsers.
+- 19:43 — [0.13.0 deployed and verified from acc1c9f](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49016709543). Fifty browser journeys passed on Chromium, Firefox, WebKit and again in Chrome on public Pages.
+- 19:44 — New [command trials](work/drills/) start in real battles at a turning point. Trial success has its own requirements. Run plan executes the player's orders through the end of a battle, while Delegate hands the fleet back to Auto. Tested campaign confirmation, queued orders reaching the recording, all three victories, missed goals, replays and returning to the campaign with Undo intact. The new journeys passed locally in all three engines.
+- 19:44 — Asked for a midgame colony workload review in work/colony-review/ and a review of ship stories in work/voyage-review/. Next up are [stalled ships](work/maneuver-review/) and [formation placement](work/placement-review/).
+- 19:47 — All 53 local Chromium journeys passed for the trials build, alongside lint, the rule tests and both compiled simulation checks.

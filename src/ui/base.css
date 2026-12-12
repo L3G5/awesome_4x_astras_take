@@ -143,3 +143,4 @@ kbd{border:1px solid currentColor;border-radius:3px;opacity:.68;padding:2px 5px;
 @media(max-width:540px){.twocol{grid-template-columns:1fr}}
 @media(pointer:coarse){kbd{display:none}.btn.tool{min-height:42px;width:42px}}
 @media(max-height:480px){#panel{--pad:12px}.panel-head{padding-block:9px}.panel-head h2{font-size:21px}.panel-head .eyebrow{display:none}.panel-foot{padding-block:8px}}
+button[data-guarded]{opacity:.72;transition:opacity .12s;cursor:wait}
