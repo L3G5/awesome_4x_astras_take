@@ -46,22 +46,24 @@ const guide = [
  ]],
  ['Battles',[
   ['Plan while paused','You command the blue side. Start with all ships on Auto. Use the fleet button or a wing to select a group, or choose any hull on the map or roster. Drag a box or Shift-click for a custom selection. Orders affect only the highlighted ships.'],
+  ['Arrange a deployment','Before starting, select a ship or group, choose a formation and press Arrange. Place it in the blue zone. Right-drag to set facing. An arranged group returns to Auto, ready for new orders. The reset arrow restores all starting positions and abilities.'],
+  ['Command groups','Open Groups and select ships to command together. Use them once or save a numbered wing. On touch, dragging one highlighted ship moves the whole selection. Tapping a relay marker sends the formation to its center.'],
   ['Steer and attack','Click or tap open space to send the selection there. Right-click also orders a move. Drag with the right button to set facing. Click an enemy to focus fire. Escort follows a friendly ship. Attack move stops at contact. Hold defends a position. Auto delegates movement and abilities.'],
   ['Stay alive','Blue bars are shields. Hull is the solid bar beneath them. Shields start regenerating after six seconds without damage. Asteroids block movement and shots. Rear hits hurt 25% more. Select a ship or group and trigger its ability at the right time.'],
   ['Victory','Eliminate the enemy or meet the score target. A relay takes four uncontested seconds to claim, or eight if the enemy holds it. Each scores a point per second. Ties at the time limit compare remaining hull fractions.'],
   ['Retreat','Retreat sends selected ships back to their starting edge. Ships can still be hit until they escape. Surviving ships fall back to friendly space where available. With no safe fallback, they are lost. Losing a defensive battle can cost you the colony.'],
-  ['Campaign continuity','Take command, watch on Auto or delegate instantly. All three run the same tactical engine. Reopening a saved encounter restarts its deployment. Skirmishes leave your campaign untouched.'],
+  ['Campaign continuity','Take command, watch on Auto or delegate instantly. All three run the same tactical engine. Reopening a saved encounter restarts its deployment. Watch a finished fight in its report, or open Logbook → Battle reports. Use Highlights to inspect a key moment. Skirmishes leave your campaign untouched.'],
  ]],
  ['Ships',null],
  ['Victory',[
   ['Dominion','Hold three of the four original homeworlds at once. A crown marks each one. You can also win as the last empire standing. Losing all colonies and all colony arks ends your campaign.'],
-  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Capture an opponent’s beacon to slow their countdown.'],
+  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Capture an opponent’s beacon to slow their countdown. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
   ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
  ]],
  ['Controls',[
   ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, F to select the next ready fleet and Space to end the turn. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
-  ['Fleet battle','Space pauses. A selects all. 1–6 select wings. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X orders an attack move, H holds, E uses abilities and R regroups. Press Escape for battle options.'],
-  ['On a phone','Tap a ship or use the ship roster if targets overlap. Tap empty space to move. Use two fingers to pan and pinch to zoom. The full map button recenters the view. Landscape gives a wider field.'],
+  ['Fleet battle','Space pauses. D arranges a deployment. A selects all. 1–9 recall groups. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X orders an attack move, H holds, E uses abilities and R regroups. Press Escape for battle options.'],
+  ['On a phone','Tap a ship or use the ship roster if targets overlap. Tap empty space to move. Use two fingers to pan and pinch to zoom. Tap the minimap when zoomed in to move the camera. The full map button recenters the view. Landscape gives a wider field.'],
  ]],
 ];
 export function manual(index = 0,back = null) {

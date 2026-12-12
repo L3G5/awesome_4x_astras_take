@@ -2,17 +2,17 @@ import { $, escape as e, icon, button, tool, price, statusIcon, signed, portrait
 import { wordmark } from '../ui/icons.js';
 import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, isArmed, stats, output, availableRank, known, surveyed, maxOrders, garrison, flight, slots, relation, sensor, power, hostile, health, settleReason, repairAmount, dangerous } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, slots, relation, sensor, power, hostile, health, settleReason, repairAmount, dangerous } from '../campaign/state.js';
 
 const resource = (iconId,name,amount,delta,action)=>`<button class="resource" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
     ${icon(iconId,23)}<span><b>${amount}</b>${delta === null ? '' : `<i class="${delta<0?'red':'green'}">${signed(delta)}</i>`}<small>${name}</small></span>
   </button>`;
 
 export function header(s) {
-  const f = s.factions[0], income = stats(s);
+  const f = s.factions[0], income = forecast(s);
   return `<button class="map-brand" data-act="menu" aria-label="Game menu">${icon('concord',37)}${wordmark}</button>
     <div class="resources">
-      ${resource('credits','Credits',f.credits,income.credits,'economy')}
+      ${resource('credits','Credits',f.credits,income.net,'economy')}
       ${resource('ore','Alloy',f.ore,income.ore,'economy')}
       ${resource('science','Science',f.science,income.science,'research')}
       ${resource('orders','Orders',f.orders+'<em> / '+maxOrders(s,0)+'</em>',null,'economy')}
@@ -184,9 +184,13 @@ export function inspector(s,v) {
     w.harsh && !own && !s.factions[0].tech.includes('bios') ? '<p class="brief">Research Living domes to settle this world.</p>' : '';
   const ordered = current && current.at!==w.id;
   const danger = intel(s,w);
+  const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? '1 order · 15 cr' : '';
+  const brief = action.reason ? e(action.reason) : action.fleet
+    ? `<span class="brief-fleet">${e(action.fleet.name)}</span> · ${cost}`
+    : cost || desc;
   return `<div class="mobile-brief">
     <button class="sheet-title" data-act="expand" aria-expanded="${!!v.expanded}">
-      ${planetArt(w.type)}<span><b>${e(w.name)}</b><small>${desc}</small></span>${icon(v.expanded?'down':'up',17)}</button>
+      ${planetArt(w.type)}<span><b>${e(w.name)}</b><small class="${action.reason?'blocked':''}">${brief}</small></span>${icon(v.expanded?'down':'up',17)}</button>
       ${button(action.id,action.label,action.glyph,'primary',disabled(action.reason))}
     </div>
     <div class="inspector-scroll scroller">

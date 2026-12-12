@@ -208,7 +208,7 @@ export function mountMap(game) {
       case 'study': apply({type:'research',key:arg});break;
       case 'tide': panels.tide(s);break;
       case 'log': panels.logbook(s,arg);break;
-      case 'record': battleReport(s.battles[id],{campaign:s,archived:true});break;
+      case 'record': battleReport(s.battles[id],{campaign:s,archived:true,onBack:()=>s.victory&&id===0?panels.victory(s):panels.logbook(s,'battles')});break;
       case 'victory': panels.victory(s);break;
       case 'diplomacy': panels.diplomacy(s,id);break;
       case 'deal':

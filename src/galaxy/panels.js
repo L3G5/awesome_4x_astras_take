@@ -1,7 +1,7 @@
 import { $, $$, button, icon, tool, panel, hint, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, closePanel, statusIcon, signed, disabled } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
 import { pathsFrom, tideOpen, isGate, nextTide } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, stats, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, garrison, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, garrison, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
 import { standings } from '../campaign/turns.js';
 import { TYPES } from '../../work/helm/helm.js';
@@ -18,16 +18,17 @@ const qty = (n,unit)=>`${n} ${unit}${n===1?'':'s'}`;
 export function prospects(s) {
   const ark = navy(s).find(f=>f.ships.some(u=>u.type==='colony'));
   const choices = [1,2].map(n=>s.worlds[n]).filter(w=>w.owner===-1);
-  panel({ title:'Found a second home',eyebrow:'Expedition · Starting worlds',size:'medium',
+  panel({ title:'Found a second home',eyebrow:'Expedition · Starting worlds',size:'medium site-choices',
     body:`<p class="lead">Both worlds can support your people. Send your ark, then settle for one more order and 15 credits.</p>
       <div class="twocol prospects">${choices.map(w=>{
         const plan=ark && flight(s,ark,w.id);
         return `<section class="box stack">
           ${planetArt(w.type)}<h3>${e(w.name)}</h3><p>${BIOMES[w.type].name} · ${w.ore>w.science?'Rich in alloy':'Rich in science'}</p>
           ${badges(w.ore,w.science)}
+          ${plan?.course?.length>1 ? `<small class="leg-count">${plan.course.length} jumps · First stop ${e(s.worlds[plan.next].name)}</small>` : ''}
           ${button('target/'+w.id+'/'+ark?.id,'Inspect site','move','wide-btn')}
-          ${ark && ark.at!==w.id ? button('jump/'+ark.id+'/'+w.id,'Send ark · 1 order','jump','primary wide-btn',disabled(plan.reason)) : ark ? button('settle/'+ark.id,'Settle','colony','primary') : ''}
-          ${plan?.reason && plan.next!==undefined ? `<small class="gold">${plan.reason}</small>` : ''}
+          ${ark && ark.at!==w.id ? button('jump/'+ark.id+'/'+w.id,plan.course?.length>1?'First jump · 1 order':'Send ark · 1 order','jump','primary wide-btn',disabled(plan.reason)) : ark ? button('settle/'+ark.id,'Settle','colony','primary') : ''}
+          ${plan?.reason && ark.at!==w.id ? `<small class="gold">${plan.reason}</small>` : ''}
         </section>`;
       }).join('')}</div>`,
     foot:back('Return to map') });
@@ -202,9 +203,10 @@ export function colonies(s) {
     foot:button('economy','Economy','credits','ghost push')+back('Return') });
 }
 export function economy(s) {
-  const y=stats(s),f=s.factions[0];
+  const y=forecast(s),f=s.factions[0];
+  const alignment = y.payment ? ' · Beacon alignment −25.' : y.aligning ? '. Network unfunded. Reserve 25 credits to advance alignment.' : '. At zero credits, a deficit forces a ship to retire.';
   const rows=[
-    ['credits','Credits',f.credits, signed(y.credits)+' / turn',`Colonies +${y.credits+y.upkeep-y.partners} · Trade +${y.partners} · Upkeep −${y.upkeep}. ${y.beacons>=3?'Alignment requires 25 more credits each turn.':'At zero credits, a deficit forces a ship to retire.'}`],
+    ['credits','Credits',f.credits, signed(y.net)+' / turn',`Colonies +${y.credits+y.upkeep-y.partners} · Trade +${y.partners} · Upkeep −${y.upkeep}${alignment}`],
     ['ore','Alloy',f.ore,signed(y.ore)+' / turn','Industrial worlds and extractors supply your shipyards.'],
     ['science','Science',f.science,signed(y.science)+' / turn','Stored until you finish a technology. Changing research is free.'],
     ['orders','Orders',f.orders,maxOrders(s,0)+' / turn','Jumps, colonies, projects, ship transfers and diplomacy cost one each. Unused orders expire.'],
@@ -262,16 +264,16 @@ export function logbook(s,tab='history') {
       <p>${FACTIONS[entry.enemy].name} · ${entry.delegated?'Delegated':'Manual'}</p></span>${icon('right',16)}</button>`) :
     s.history.map(entry=>{
       const to=entry.world;
-      const act=Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
+      const act=s.victory?'':Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
       return `<button class="dispatch" ${act?'data-act="'+act+'"':'disabled'}><span class="tiny">${pad(entry.turn)}</span>
         ${icon(symbols[entry.kind]||'journal',16)}<span class="grow">${e(entry.text)}</span>${act?icon('right',16):''}</button>`;
     });
-  panel({title:'Logbook',eyebrow:'Concord archives',size:'medium',
+  panel({title:'Logbook',eyebrow:'Concord archives',size:'medium',onBack:s.victory?()=>victory(s):null,
     body:`<div class="stack"><div class="group">
       ${button('log/history','Dispatches','journal','small grow '+(!report?'chosen':''))}
       ${button('log/battles','Battle reports','battle','small grow '+(report?'chosen':''))}
     </div><div class="dispatch-list">${rows.join('') || '<p>No reports yet.</p>'}</div></div>`,
-    foot:back('Return') });
+    foot:back(s.victory?'Campaign results':'Return') });
 }
 
 export function tide(s) {
@@ -289,7 +291,8 @@ export function victory(s) {
   const ranking = standings(s), ended = s.victory;
   const y=stats(s);
   const title = !ended?'Paths to victory': ended.winner===0?'The Concord prevails':ended.winner===-1?'The Reach falls silent':'The Concord falls';
-  const subtitle = ended ? (ended.winner===-1?'No empire remained.':ended.reason==='Concord defeated'?'Your last settlement and colony ark were lost.':`${FACTIONS[ended.winner].name} achieved ${ended.reason} on turn ${s.turn}.`) : '';
+  const finalAction=s.battles[0];
+  const subtitle = ended ? (ended.winner===-1?'No empire remained.':ended.reason==='Concord defeated'?`On turn ${s.turn}, the Concord lost its last foothold in the Reach.`:`${FACTIONS[ended.winner].name} achieved ${ended.reason} on turn ${s.turn}.`) : '';
   const list=ranking.map(r=>{
     const named = ended || !r.id || relation(s,0,r.id).met;
     const sites = named && !ended ? owned(s,r.id).filter(w=>w.buildings.includes('beacon') || (w.home>=0 && known(s,w.id))) : [];
@@ -302,7 +305,10 @@ export function victory(s) {
   }).join('');
   panel({title,eyebrow:ended ? 'Campaign concluded · '+e(ended.reason) : 'Reach council · Turn '+s.turn+' / '+FINAL_TURN,size:'medium',onBack:ended ? false:null,
     body:`<div class="stack">
-      ${ended ? `<p class="lead">${e(subtitle)}</p>`:''}
+      ${ended ? `<p class="lead">${e(subtitle)}</p>
+        ${finalAction ? `<button class="dispatch" data-act="record/0">${icon('battle',20)}
+          <span class="grow"><b>Last engagement · ${e(finalAction.name)}</b>
+          <p>Turn ${finalAction.turn} · ${finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? (finalAction.ourVictory?' · Colony captured':' · Colony lost'):''}</p></span>${icon('right',16)}</button>`:''}`:''}
       <div class="win-paths">
         <article>${icon('crown',23)}<h4>Dominion · ${y.capitals}/3</h4><p>Hold three of the four original homeworlds.</p></article>
         <article>${icon('beacon',23)}<h4>Alignment · ${s.factions[0].alignment}/5</h4><p>Run three beacons for five turns at 25 credits per turn.</p></article>
@@ -313,7 +319,7 @@ export function victory(s) {
       ${ended ? `<p>${s.factions[0].surveyed.length} systems surveyed · ${s.factions[0].tech.length} technologies · ${s.admiral.xp} admiral XP</p>` :
         '<p>All active beacons are public. Capture one to disrupt alignment. Unfunded or broken networks lose one step per turn.</p>'}
       </div>`,
-    foot:ended ? button('export','Export','download','ghost push')+button('title','Return to title','exit','primary'):back('Return') });
+    foot:ended ? button('log','Logbook','journal','ghost push')+button('export','Export','download','ghost')+button('title','Title','exit','primary'):back('Return') });
 }
 
 export function confrontation(s) {
@@ -332,6 +338,7 @@ export function confrontation(s) {
       <div class="stack battle-intel">
         <p class="lead">${config.desc}</p><p>${ordersText(config)}</p>
         <div class="row tiny">${icon('retreat',16)} ${fallback}</div>
+        ${retreat?'<small class="muted">Withdrawal returns the fleet. The order and jump are already spent.</small>':''}
         ${isLone?'<small class="muted">A lone scout defends this colony. You can delegate these encounters in Settings.</small>':''}
       </div>`,
     foot:`${retreat?button('withdraw','Withdraw','retreat','ghost push'):''}

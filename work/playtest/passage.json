@@ -1,0 +1,279 @@
+{
+  "source": {
+    "src/battle/scenarios.js": "b0b7891ce3a7e6e3",
+    "src/battle/recording.js": "b39d6add21b5ede7",
+    "work/helm/helm.js": "3d04049ec5418141",
+    "work/helm/helm.wasm": "17a3cec8f862b261",
+    "work/saves/check.js": "b0b30e1c7f1bd07b",
+    "work/balance/style.mjs": "6b348a480fa3d8c3",
+    "tests/campaign.test.js": "de99bab9b0b3bce9",
+    "src/campaign/actions.js": "52acfa68b0486507",
+    "src/campaign/atlas.js": "5b55df71716bb5c9",
+    "src/campaign/catalog.js": "769b81d979c4040a",
+    "src/campaign/conflict.js": "429db58c2fef9dc8",
+    "src/campaign/rivals.js": "4bcbfcceb99bb712",
+    "src/campaign/state.js": "91138855a4fff1fb",
+    "src/campaign/turns.js": "a0086260efe783f6"
+  },
+  "examples": [
+    {
+      "name": "Hesper",
+      "level": "calm",
+      "style": "auto",
+      "seed": "KEEL-12",
+      "turn": 20,
+      "world": 6,
+      "owner": 1,
+      "visitors": [
+        [
+          9,
+          2,
+          3
+        ],
+        [
+          12,
+          3,
+          3
+        ]
+      ],
+      "relations": {
+        "1-2": {
+          "status": "peace",
+          "trust": 8,
+          "met": true,
+          "since": 0,
+          "truce": 0,
+          "gift": 0
+        },
+        "1-3": {
+          "status": "trade",
+          "trust": 83,
+          "met": true,
+          "since": 4,
+          "truce": 0,
+          "gift": 6
+        },
+        "2-3": {
+          "status": "war",
+          "trust": -50,
+          "met": true,
+          "since": 19,
+          "truce": 0,
+          "gift": 0
+        }
+      },
+      "log": [
+        {
+          "turn": 19,
+          "text": "Research complete · Deep relay. Choose the next project.",
+          "kind": "research",
+          "world": null
+        },
+        {
+          "turn": 18,
+          "text": "Defeat at Pallas. 0 ships lost.",
+          "kind": "battle",
+          "world": 2
+        },
+        {
+          "turn": 18,
+          "text": "Khar took Pallas from Concord.",
+          "kind": "battle",
+          "world": 2
+        },
+        {
+          "turn": 18,
+          "text": "Victory at Arden. 0 ships lost.",
+          "kind": "battle",
+          "world": 16
+        },
+        {
+          "turn": 18,
+          "text": "Concord took Arden from Khar.",
+          "kind": "battle",
+          "world": 16
+        },
+        {
+          "turn": 18,
+          "text": "Surveyed Arden.",
+          "kind": "survey",
+          "world": 16
+        }
+      ]
+    },
+    {
+      "name": "Morrow",
+      "level": "standard",
+      "style": "invest",
+      "seed": "KEEL-3",
+      "turn": 23,
+      "world": 5,
+      "owner": 0,
+      "visitors": [
+        [
+          6,
+          1,
+          3
+        ],
+        [
+          9,
+          2,
+          3
+        ]
+      ],
+      "relations": {
+        "0-1": {
+          "status": "peace",
+          "trust": 7,
+          "met": true,
+          "since": 21,
+          "truce": 27,
+          "gift": 23,
+          "tradeAfter": 24
+        },
+        "0-2": {
+          "status": "trade",
+          "trust": 37,
+          "met": true,
+          "since": 19,
+          "truce": 25,
+          "gift": 21,
+          "tradeAfter": 18
+        },
+        "1-2": {
+          "status": "war",
+          "trust": -50,
+          "met": true,
+          "since": 22,
+          "truce": 22,
+          "gift": 0
+        }
+      },
+      "log": [
+        {
+          "turn": 21,
+          "text": "Concord and Veyr opened trade and mutual passage.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Concord sent aid to Veyr. Trust rose to 25.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Concord and Veyr agreed to peace and six turns of protected borders.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Khar aligning · 1/5 turns. Capture a beacon to interrupt.",
+          "kind": "warning",
+          "world": 1
+        },
+        {
+          "turn": 21,
+          "text": "Khar lit a beacon on Thalassa. Its position is public.",
+          "kind": "warning",
+          "world": 16
+        },
+        {
+          "turn": 21,
+          "text": "Research complete · Prism arrays. Choose the next project.",
+          "kind": "research",
+          "world": null
+        }
+      ]
+    },
+    {
+      "name": "Nacre",
+      "level": "standard",
+      "style": "voyage",
+      "seed": "KEEL-28",
+      "turn": 23,
+      "world": 17,
+      "owner": 0,
+      "visitors": [
+        [
+          6,
+          1,
+          3
+        ],
+        [
+          12,
+          3,
+          3
+        ]
+      ],
+      "relations": {
+        "0-1": {
+          "status": "peace",
+          "trust": 7,
+          "met": true,
+          "since": 21,
+          "truce": 27,
+          "gift": 23,
+          "tradeAfter": 24
+        },
+        "0-3": {
+          "status": "trade",
+          "trust": 89,
+          "met": true,
+          "since": 6,
+          "truce": 0,
+          "gift": 8
+        },
+        "1-3": {
+          "status": "war",
+          "trust": -50,
+          "met": true,
+          "since": 22,
+          "truce": 22,
+          "gift": 6,
+          "tradeAfter": 24
+        }
+      },
+      "log": [
+        {
+          "turn": 21,
+          "text": "Concord sent aid to Veyr. Trust rose to 25.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Concord and Khar agreed to peace and six turns of protected borders.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Concord and Veyr agreed to peace and six turns of protected borders.",
+          "kind": "diplomacy",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Concord alignment receded to 1/5.",
+          "kind": "warning",
+          "world": null
+        },
+        {
+          "turn": 21,
+          "text": "Choir lit a beacon on Elysian. Its position is public.",
+          "kind": "warning",
+          "world": 20
+        },
+        {
+          "turn": 21,
+          "text": "Khar lit a beacon on Hesper. Its position is public.",
+          "kind": "warning",
+          "world": 15
+        }
+      ]
+    }
+  ]
+}

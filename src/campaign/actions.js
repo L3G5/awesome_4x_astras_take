@@ -41,7 +41,7 @@ export function tradeReason(s,id,other,option) {
 function depart(s,id,other,shared = false) {
   for (const fleet of navy(s,id)) {
     const w = s.worlds[fleet.at];
-    if (w.owner !== other && !(shared && w.owner === -1 && at(s,w.id).some(f=>f.owner === other))) continue;
+    if (w.owner !== other && !(shared && w.owner !== id && at(s,w.id).some(f=>f.owner === other))) continue;
     const home = owned(s,id).sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y) - Math.hypot(b.x-w.x,b.y-w.y))[0];
     const safe = pathsFrom(s,w.id).find(to=>s.worlds[to].owner === -1 && !at(s,to).some(f=>f.owner !== id));
     if (home || safe !== undefined) {
@@ -92,6 +92,8 @@ function diplomacy(s,id,other,option) {
       break;
     }
   }
+  if (id && !other && (option === 'war' || option === 'endTrade') &&
+      partner.alignment && stats(s,other).beacons >= 3) msg += ' ' + FACTIONS[id].short + ' contests your alignment.';
   if (!id || !other || (relation(s,0,id)?.met && relation(s,0,other)?.met)) log(s,msg,'diplomacy');
   return success(msg);
 }

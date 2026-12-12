@@ -158,6 +158,22 @@ export function stats(s,id = PLAYER) {
   return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep,military,beacons,capitals,score };
 }
 
+// Economic resolution takes revenue, finishes projects, then funds the network.
+// Forecast that sequence without running AI or side effects on the live state.
+export function forecast(s,id = PLAYER) {
+  const income=stats(s,id),f=s.factions[id];
+  const finishing=f.research && f.science+income.science>=TECH[f.research].cost ? f.research : null;
+  let beacons=income.beacons;
+  for (const w of owned(s,id)) {
+    const job=w.project;
+    if (!job || job.remaining>output(s,w).work+(finishing==='forge'?3:0)) continue;
+    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon');
+  }
+  const aligning=(has(s,id,'beacon') || finishing==='beacon') && beacons>=3;
+  const payment=aligning && f.credits+income.credits>=25?25:0;
+  return {...income,aligning,payment,net:income.credits-payment};
+}
+
 export function researchOptions(s,id = PLAYER) {
   const f = s.factions[id];
   return Object.entries(TECH).map(([key,tech])=>{
@@ -225,6 +241,7 @@ export function flight(s,f,to) {
 export function garrison(w) {
   if (w.owner === -1) return [];
   const units = w.home !== -1 ? ['frigate','frigate'] : ['scout'];
+  if (w.buildings.includes('beacon')) units.push('frigate','frigate');
   if (w.buildings.includes('bastion')) units.push('frigate','frigate');
   return units;
 }

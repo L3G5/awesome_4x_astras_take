@@ -11,13 +11,16 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Add character choices with strategic and tactical consequences.
 - [x] Finish the first playable interface, art, sound, guidance, saves and recovery.
 - [x] Verify rules, desktop and touch, build for a project subpath and create a new repository with gh.
-- [ ] Deploy the MVP to GitHub Pages and verify it live.
+- [x] Deploy the MVP to GitHub Pages and verify it live.
 
 ## After first deployment
-- [ ] Exercise the public build and compare observed play with the design reviews.
-- [ ] Investigate target cues and edge overlaps on phones, plus keyboard focus and pause controls.
-- [ ] Test alternatives to uncontested beacon races and repeated recaptures.
+- [x] Exercise the public build and compare observed play with the design reviews.
+- [x] Investigate target cues and edge overlaps on phones, plus keyboard focus and pause controls.
+- [x] Test alternatives to uncontested beacon races and repeated recaptures.
 - [ ] Improve controls, clarity, strategic balance and replayability, then verify and redeploy.
+- [x] Let players organize ships before contact, preview a formation and look back at a tactical replay.
+- [ ] Connect admiral and crew stories to persistent places, ships and the end of a campaign.
+- [ ] Recheck mobile command, accessibility, save continuity, critical warnings and economics.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -41,3 +44,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 16:03 — All 28 Node checks and the diplomacy regression passed. Seven Chromium tests passed on the built site at /awesome_4x_astras_take/ including touch and JSON export/import. Created [the new repository](https://github.com/L3G5/awesome_4x_astras_take) with gh and enabled GitHub Pages using Actions. The earlier repository is unchanged.
 - 16:05 — The [first CI run](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/48995280500) passed the rules and build steps. Playwright 1.58.2 rejected Ubuntu 26.04 while installing browser dependencies. Pinned the build runner to Ubuntu 24.04 and kept all tests as release gates.
 - 16:08 — GitHub Actions [published the MVP](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/48995380854) from 4bb58c8. Direct connections from this desktop to the Pages host timed out. Added a post-deployment check from GitHub that validates the public build commit, matches the served WebAssembly to the tested bytes and plays the public site in Chrome.
+- 16:12 — [Public release verification](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/48995807740/job/150701230101) passed on 0.1.0 (04cfde6). The published Helm file matched all 18,371 bytes. Seven Playwright flows passed from GitHub in 46.5 seconds. This desktop's independent connection timed out.
+- 16:15 — Playtest follow-up. Fixed Space on keyboard-focused buttons and Escape opening then closing a pause dialog. Added touch command groups, visible movement and target cues, radar navigation and critical hull alerts. Fixed mobile fleet/cost visibility and a misleading multi-hop ark shortcut. The assigned review teams are testing fixes, new deployment controls in C++ and rival reactions to public beacons.
+- 16:25 — The second release adds an Arrange command with a projected formation, group editing and a replay viewer with a time slider and event navigation. The same C++ placement calculation drives the preview and commit. Deployment and replay tests cover manual input, automation, withdrawals, rewind and mixed control. [Helm review](work/helm-review/README.md) and [galaxy review](work/galaxy-review/README.md) document the bugs found and which fixes were rechecked. All nine build-level browser tests passed.
+- 16:26 — Integrated the border recall fix, guards for beacon sites, defensive fleet priorities and limited second-front challenges. In the [balance review](work/playtest/README.md), 40 of 120 military campaigns on Commander had a streak of at least three rapid captures under the older rules and 13 did under the new ones. Re-ran the 1,024 tactical outcomes and 64 delegation comparisons. Only the two file digests changed.

@@ -119,3 +119,31 @@ button.option-row:not(:disabled):hover,.project-option:not(:disabled):hover,.tec
  .encounter .panel-foot .ico{display:none}
  .encounter .panel-foot{gap:6px}
 }
+@media(max-height:520px) and (orientation:landscape){
+ .site-choices .panel-content{padding-block:9px}
+ .site-choices .lead{font-size:13px}
+ .site-choices .prospects{margin-top:8px;gap:8px}
+ .site-choices .prospects section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.36fr);gap:5px 8px;padding:8px}
+ .site-choices .prospects .planet-art{width:61px;grid-row:1/4;justify-self:center}
+ .site-choices .prospects h3{font-size:17px}
+ .site-choices .prospects section p{font-size:11px;margin:0}
+ .site-choices .prospects .price{justify-self:center}
+ .site-choices .prospects .btn{font-size:12px;gap:2px;padding-inline:4px;min-height:34px;white-space:normal}
+ .site-choices .prospects .btn svg{display:none}
+ .site-choices .prospects small{grid-column:1/-1}
+ .site-choices .panel-foot{display:none}
+}
+.leg-count{color:var(--gold)}
+@media(max-height:520px) and (orientation:landscape) {
+ .site-choices .leg-count{grid-column:1/-1}
+ .encounter .panel-content{display:grid;grid-template-columns:41% auto;gap:16px;align-items:start}
+ .encounter .encounter-grid{display:flex;flex-direction:column;gap:6px;max-width:none;align-items:stretch}
+ .encounter .mini-arena{width:56%;margin:auto}
+ .encounter .lineup{padding-top:4px}
+ .encounter .lineup h4,.encounter .lineup b{font-size:13px}
+ .encounter .lineup p,.encounter .battle-intel .tiny,.encounter .battle-intel small{font-size:11px}
+ .encounter .battle-intel{padding-top:0;margin:0;gap:6px;border:0}
+ .encounter .battle-intel p{font-size:12px}
+ .encounter .battle-intel .lead{font-size:14px}
+ .encounter .encounter-grid .stack{gap:3px}
+}

@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { HZ, initHelm } from '../work/helm/helm.js';
+import { skirmish } from '../src/battle/scenarios.js';
+import { describeBattle, autoConflict } from '../src/campaign/conflict.js';
+import { createCampaign } from '../src/campaign/state.js';
+import { perform } from '../src/campaign/actions.js';
+import { playback, playableTape, recordBattle } from '../src/battle/recording.js';
+
+await initHelm();
+const reload=data=>JSON.parse(JSON.stringify(data));
+const snapshot=s=>({score:s.score.slice(),winner:s.winner,reason:s.reason,time:s.time,
+  ships:s.ships.map(u=>[u.x,u.y,u.heading,u.hp,u.shield,u.order,u.focus,u.alive,u.escaped,u.kills,u.dealt])});
+
+for(const key of ['first','passage','divide','siege']) test('replay '+key+' including partial delegation, rewind and multiple orders at the same tick',()=>{
+  const c=skirmish(key);
+  const live=recordBattle(c);
+  live.order([0,1,2],'move',{x:800,y:280,formation:'wedge',heading:.1});
+  live.order(0,'escort',{target:2});
+  live.order([3,4],'hold');
+  live.step(4.051);
+  live.ability([0,1]);
+  live.order(3,'retreat');
+  live.order(4,'focus',{target:live.ships.length-1});
+  const bookmark=Math.round(live.time*HZ),expected=snapshot(live);
+  live.step(2.134);
+  live.order([0,1],'attackMove',{x:840,y:705,formation:'loose'});
+  live.step(.789);
+  live.resolve();
+  const report=reload(describeBattle(c,live)),stored=structuredClone(report);
+  assert.ok(playableTape(report));
+  const player=playback(report);
+  player.seek(player.ticks);
+  assert.deepEqual(snapshot(player.sim),snapshot(live));
+  player.seek(bookmark);
+  assert.deepEqual(snapshot(player.sim),expected);
+  for (let tick=bookmark;tick<player.ticks;tick+=11) player.seek(tick);
+  player.seek(player.ticks);
+  assert.deepEqual(snapshot(player.sim),snapshot(live));
+  player.seek(0);
+  assert.equal(player.sim.time,0);
+  assert.equal(player.sim.ships[0].order,'escort');
+  assert.deepEqual(report,stored);
+});
+
+test('automatic campaign resolution replays with the admiral’s ship statistics',()=>{
+  const s=createCampaign({leader:2});
+  s.factions[0].tech.push('shield','lances');
+  assert.ok(perform(s,{type:'jump',fleet:1,world:3}).ok);
+  const report=reload(autoConflict(s));
+  const player=playback(report);
+  assert.equal(player.sim.ships[3].speed,154*1.2);
+  player.seek(player.ticks);
+  assert.equal(player.sim.winner,report.winner);
+  assert.deepEqual(player.sim.ships.map(u=>Math.max(0,Math.ceil(u.hp))),report.ships.map(u=>u.hp));
+  assert.deepEqual(player.sim.ships.map(u=>u.kills),report.ships.map(u=>u.kills));
+});
+
+test('old or incomplete records remain readable as reports without offering playback',()=>{
+  const c=skirmish();
+  const sim=recordBattle(c);
+  sim.ability(1);
+  sim.resolve();
+  for(const change of [r=>delete r.replay,r=>r.replay.inputs[0].tick=-2,r=>r.replay.ticks=Infinity,
+    r=>r.replay.inputs.push(null),r=>r.replay.initial[0]=null,r=>r.replay.arena='unknown']) {
+    const result=reload(describeBattle(c,sim));
+    change(result);
+    assert.ok(!playableTape(result));
+  }
+});
+test('a placement preview is non-destructive and replay uses the confirmed deployment',()=>{
+  const config=skirmish('first'),live=recordBattle(config),before=snapshot(live);
+  const options={x:185,y:680,heading:-.45,formation:'wedge'};
+  const fleet=[0,1,2,3,4];
+  const preview=live.preview(fleet,'deploy',options);
+  assert.deepEqual(snapshot(live),before);
+  assert.equal(live.deploy(fleet,options),5);
+  const check=sim=>preview.forEach(p=>{
+    assert.equal(sim.ships[p.id].x,p.x);
+    assert.equal(sim.ships[p.id].y,p.y);
+  });
+  check(live);
+  live.step(5);live.resolve();
+  const viewer=playback(reload(describeBattle(config,live)));
+  check(viewer.sim);viewer.seek(viewer.ticks);
+  assert.deepEqual(snapshot(viewer.sim),snapshot(live));
+});

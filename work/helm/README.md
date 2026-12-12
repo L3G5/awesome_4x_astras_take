@@ -58,7 +58,29 @@ The default AI settings are `[false, true]`. A manual side starts holding. Each 
 
 Group orders accept `formation` set to `line`, `wedge`, `column` or `loose`. An optional `heading` rotates the formation. Slots minimize the sum of squared travel distances. When a tracked ship disappears its escorts or pursuers resume automatic control.
 
-`step(seconds)` returns the number of simulated ticks. It retains fractional ticks across frames. `resolve()` delegates every remaining ship except those already retreating, runs to the end and returns the winner. To fast-forward while keeping current orders, use `step(battle.duration)`.
+`step(seconds)` returns the number of simulated ticks. It retains fractional ticks across frames. To fast-forward while keeping current orders, use `step(battle.duration)`.
+
+`delegate()` hands all active ships on both sides back to the AI except ships already retreating. It returns the number whose orders changed. Time stays paused until the next step. `resolve()` performs this same handoff, runs to the end and returns the winner. To replay a resolution visually, call `delegate()` at the same tick and advance with `step()`.
+
+## Preview and deploy
+
+Before advancing the clock, a player can position individual ships or an entire wing. Reuse the same options and selection for preview and commit.
+
+```js
+const wing = [0, 1];
+const start = { x: 410, y: 220, formation: 'wedge', heading: 0.2 };
+const slots = battle.preview(wing, 'deploy', start);
+if (slots.length) battle.deploy(wing, start);
+const destination = { x: 730, y: 420, formation: 'line' };
+const goals = battle.preview(wing, 'attackMove', destination);
+if (goals.length) battle.order(wing, 'attackMove', destination);
+```
+
+`preview(ids, kind, options)` returns a fresh array of `{ id, x, y, heading }` in selection order. It leaves the encounter unchanged. For `move`, `attackMove` and `regroup`, coordinates match the assigned `tx, ty` immediately after issuing that order. The heading is the formation axis. Ships turn as they travel. For `deploy`, the preview shows exact ship positions and facings after placement. Recompute it if any ships have moved since previewing.
+
+`deploy(ids, options)` requires `x, y` and works until the first simulated tick. It accepts a single side and faces ships toward the other side by default. The exported `DEPLOY_ZONE` is 420. Blue hull centers stay at or left of x = 420 and red centers at or right of x = 1180. The whole formation shifts to fit the board and zone. If a rock or another ship blocks it, the engine tries nearby positions within 120 units. Large groups that cannot keep safe spacing may need to deploy in smaller wings.
+
+Successful deployment resets the selected ships to Auto, preserves their health and ability timers and leaves all other ships in place. The return value is the number deployed. If no legal placement is found, preview returns `[]`, deployment returns `0` and the entire group retains its previous positions and orders. `order(ids, 'deploy', options)` is an alias for deployment.
 
 ## Results and rules
 

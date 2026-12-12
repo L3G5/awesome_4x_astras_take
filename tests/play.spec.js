@@ -97,3 +97,55 @@ test('an exported campaign can be loaded, and standalone battles preserve progre
   await expect(page.locator('dialog')).toHaveCount(0);
   expect(await state(page)).toEqual(save);
 });
+test('keyboard focus cannot spend a turn, and Escape opens and closes a single pause menu',async({page})=>{
+  await choose(page,'new','start');
+  const before=await state(page);
+  await page.keyboard.press('Tab');
+  await page.locator('#map-nav [data-act="research"]').focus();
+  await page.keyboard.press('Space');
+  await expect(act(page,'study/physics')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  expect(await state(page)).toEqual(before);
+  await choose(page,'skirmish','lobby-start','command/hold');
+  await page.keyboard.press('Escape');
+  await expect(act(page,'delegate')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await page.keyboard.press('Space');
+  await expect(page.locator('#pause')).toContainText('Pause');
+});
+
+test.describe('Phone bridge',()=>{
+  test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('deploy a saved group, redirect one ship, replay and rewind a recorded campaign battle',async({page})=>{
+    await choose(page,'new','start',world(page,3),'jump/1/3','command-battle','groups','uncheck');
+    for(const id of [0,1]) await page.locator(`.ship-check input[value="${id}"]`).check();
+    await page.locator('#slot').selectOption('4');
+    await choose(page,'save-wing');
+    await expect(page.locator('.unit-card[aria-pressed="true"]')).toHaveCount(2);
+    await choose(page,'wing/all','groups','pick-wing/4','set-selection','deploy');
+    await expect(page.locator('#compact-order')).toContainText('blue zone');
+    const b=await page.locator('#battle-board').boundingBox();
+    await page.touchscreen.tap(b.x+b.width*.33,b.y+b.height*.85);
+    await expect(act(page,'deploy')).toHaveAttribute('aria-pressed','false');
+    await choose(page,'command/hold','unit/1','command/move');
+    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+    await expect(act(page,'unit/0')).toHaveAttribute('data-order','hold');
+    await expect(act(page,'unit/1')).toHaveAttribute('data-order','move');
+    await choose(page,'pause','battle-menu','delegate','delegate-confirm','view-replay');
+    const resolved=await state(page);
+    expect(resolved.report.replay.inputs.map(i=>i.command)).toEqual(['deploy','hold','move','delegate']);
+    await page.locator('#highlights').selectOption('end');
+    await expect(page.locator('#moment')).toHaveText('Replay complete');
+    await choose(page,'watch-start');
+    await expect(page.locator('#scrubber')).toHaveValue('0');
+    await choose(page,'watch-report');
+    expect(await state(page)).toEqual(resolved);
+    await choose(page,'after');
+    await page.reload();
+    await choose(page,'continue','log','log/battles','record/0','view-replay','watch-report');
+    await expect(act(page,'view-replay')).toBeVisible();
+    expect((await state(page)).report).toBeNull();
+  });
+});

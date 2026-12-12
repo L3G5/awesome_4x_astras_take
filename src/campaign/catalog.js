@@ -63,7 +63,7 @@ export const PROJECTS = {
   market: { name:'Exchange', icon:'credits', credits:20, ore:18, work:14, effect:'+8 credits each turn.' },
   yard: { name:'Shipyard', icon:'industry', credits:25, ore:32, work:20, effect:'Build ships. Repairs rise from 24 to 60 hull per ship each turn.' },
   bastion: { name:'Orbital bastion', icon:'shield', credits:38, ore:42, work:25, requires:'shield', effect:'Two extra frigates defend this world in every invasion.' },
-  beacon: { name:'Tide beacon', icon:'beacon', credits:75, ore:85, work:49, requires:'beacon', effect:'A public victory site. Run three for five turns to win.' },
+  beacon: { name:'Tide beacon', icon:'beacon', credits:75, ore:85, work:49, requires:'beacon', effect:'A public site with two extra frigate guards. Run three for five turns to win.' },
 };
 export const SHIPS = {
   scout: { name:'Scout', design:'Kestrel', credits:14, ore:13, work:9, upkeep:1, power:6, effect:'Fast survey ship. Scout-only fleets have two jumps.' },

@@ -8,7 +8,7 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 ## First flight
 
-**For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
+**For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. Open the admiral portrait when a promotion is available.
 
@@ -18,10 +18,12 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | --- | --- | --- |
 | Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet |
 | Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
-| Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap the wing controls beside the scrolling roster |
+| Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap Groups to build or recall a selection |
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
+
+**Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. Older saves and very long order histories can have reports without a recording.
 
 Autosaves are local to this browser. Export a JSON copy from the campaign menu to move between devices or keep a second campaign. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
 
@@ -46,4 +48,5 @@ The browser suite serves the production build at the project subpath. Set `GAME_
 - [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
 - [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
+- [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

@@ -363,3 +363,14 @@
  .turn-button b{font-size:15px}
  .orbit-list{grid-template-columns:1fr}
 }
+/* Keep production and movement feedback clear of the resource and fleet bars. */
+body[data-screen=map]>#toast{top:auto;bottom:119px;left:calc(50% - 106px);max-width:min(52vw,540px);font-size:13px;padding:10px 14px}
+.sheet-title small:has(.brief-fleet){display:flex;gap:4px;align-items:baseline}
+.brief-fleet{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--cyan)}
+.sheet-title small.blocked{color:var(--gold)}
+@media(max-width:860px){
+ body[data-screen=map]>#toast{bottom:calc(173px + env(safe-area-inset-bottom));left:50%;max-width:86vw;font-size:12px;padding:8px 11px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ body[data-screen=map]>#toast{bottom:72px;left:calc(50% - 91px);max-width:calc(100vw - 352px);font-size:11px;padding:6px 10px}
+}

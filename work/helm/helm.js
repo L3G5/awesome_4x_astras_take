@@ -1,7 +1,7 @@
 // Browser and Node adapter. A compiled module is shared. Every encounter gets
 // its own instance and fixed-size memory, so resolving one cannot mutate another.
 export const HZ = 30;
-export const WIDTH = 1600, HEIGHT = 1000;
+export const WIDTH = 1600, HEIGHT = 1000, DEPLOY_ZONE = 420;
 export const LIMITS = Object.freeze({ ships: 108, rocks: 16, points: 8 });
 
 export const TYPES = {
@@ -146,6 +146,7 @@ export function createBattleSync({
   const control = new Float32Array(buffer, core.pointData(), points.length * 2);
   const fx = new Float32Array(buffer, core.eventData(), 1024 * 10);
   const selected = new Int32Array(buffer, core.selection(), LIMITS.ships);
+  const placements = new Float32Array(buffer, core.previewData(), LIMITS.ships * 4);
   let remainder = 0;
 
   function refresh() {
@@ -190,20 +191,51 @@ export function createBattleSync({
     return n;
   }
 
-  function order(ids, name, options = {}) {
+  function arrange(ids, name, options, peek) {
     const { x, y, heading, target = -1, formation = 'line' } = options;
-    const kind = ORDERS.indexOf(name), layout = FORMATIONS.indexOf(formation);
+    const deploying = name === 'deploy';
+    const kind = deploying ? ORDERS.length : ORDERS.indexOf(name);
+    const layout = FORMATIONS.indexOf(formation);
     if (kind < 0 || layout < 0) throw new TypeError('Unknown order or formation');
-    const move = name === 'move' || name === 'attackMove' ||
+    const move = deploying || name === 'move' || name === 'attackMove' ||
       (name === 'regroup' && (x != null || y != null));
     if (move && !(Number.isFinite(x) && Number.isFinite(y))) return 0;
     if ((name === 'focus' || name === 'escort') &&
         (!Number.isInteger(target) || !ships[target]?.alive)) return 0;
     const oriented = Number.isFinite(heading);
-    const count = core.command(selection(ids), kind,
-      move ? Math.max(0, Math.min(x, WIDTH)) : -1,
-      move ? Math.max(0, Math.min(y, HEIGHT)) : -1,
-      target, layout, oriented ? Math.cos(heading) : 0, oriented ? Math.sin(heading) : 0);
+    const dx = oriented ? Math.cos(heading) : 0, dy = oriented ? Math.sin(heading) : 0;
+    const px = move ? Math.max(0, Math.min(x, WIDTH)) : -1;
+    const py = move ? Math.max(0, Math.min(y, HEIGHT)) : -1;
+    const n = selection(ids);
+    if (peek) return core.preview(n,kind,px,py,layout,dx,dy);
+    const count = deploying ? core.deploy(n,px,py,layout,dx,dy)
+      : core.command(n,kind,px,py,target,layout,dx,dy);
+    if (count) refresh();
+    return count;
+  }
+
+  function order(ids, name, options = {}) {
+    return arrange(ids,name,options,false);
+  }
+
+  function preview(ids, name, options = {}) {
+    if (!['move','attackMove','regroup','deploy'].includes(name)) return [];
+    const count = arrange(ids,name,options,true);
+    const result = [];
+    for (let i = 0; i < count*4; i += 4) {
+      result.push({
+        id: placements[i], x: placements[i+1], y: placements[i+2], heading: placements[i+3],
+      });
+    }
+    return result;
+  }
+
+  function deploy(ids, options = {}) {
+    return arrange(ids,'deploy',options,false);
+  }
+
+  function delegate() {
+    const count = core.delegate();
     if (count) refresh();
     return count;
   }
@@ -242,7 +274,7 @@ export function createBattleSync({
 
   const battle = {
     ships, rocks, points, duration: ticks/HZ, goal: goalTicks/HZ, seed,
-    score: [0, 0], events: [], step, order, ability, resolve,
+    score: [0, 0], events: [], step, order, preview, deploy, delegate, ability, resolve,
   };
   refresh();
   return battle;

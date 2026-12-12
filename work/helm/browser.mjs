@@ -22,7 +22,21 @@ const subpath = 'https://preview.invalid/example-game/';
 const config = skirmish('first');
 const native = await createBattle(config);
 native.resolve();
-const expected = { ships: native.ships, time: native.time, winner: native.winner };
+const ids = [0, 1, 2];
+const start = { x: 420, y: 60, formation: 'wedge', heading: 0.35 };
+const action = { x: 800, y: 500, formation: 'line' };
+const advanced = await createBattle(config);
+const plan = advanced.preview(ids, 'deploy', start);
+assert.equal(plan.length, ids.length);
+assert.equal(advanced.deploy(ids, start), ids.length);
+const goals = advanced.preview(ids, 'attackMove', action);
+advanced.order(ids, 'attackMove', action);
+advanced.step(2);
+advanced.resolve();
+const expected = {
+  ships: native.ships, time: native.time, winner: native.winner, plan, goals,
+  replay: advanced.ships, score: advanced.score, end: advanced.time,
+};
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
@@ -40,12 +54,23 @@ try {
       return route.fulfill({ contentType: 'application/wasm', body: Buffer.from(asset.source) });
     });
     await page.goto(subpath);
-    const actual = await page.evaluate(async ({ entry, config }) => {
+    const actual = await page.evaluate(async ({ entry, config, ids, start, action }) => {
       const { createBattle } = await import('./'+entry);
       const encounter = await createBattle(config);
       encounter.resolve();
-      return { ships: encounter.ships, time: encounter.time, winner: encounter.winner };
-    }, { entry, config });
+      const replay = await createBattle(config);
+      const plan = replay.preview(ids, 'deploy', start);
+      replay.deploy(ids, start);
+      const goals = replay.preview(ids, 'attackMove', action);
+      replay.order(ids, 'attackMove', action);
+      replay.step(2);
+      replay.delegate();
+      replay.step(replay.duration);
+      return {
+        ships: encounter.ships, time: encounter.time, winner: encounter.winner, plan, goals,
+        replay: replay.ships, score: replay.score, end: replay.time,
+      };
+    }, { entry, config, ids, start, action });
     assert.deepEqual(actual, expected);
     assert.equal(requests, 1);
     await page.close();

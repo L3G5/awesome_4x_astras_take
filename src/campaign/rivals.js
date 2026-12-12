@@ -1,4 +1,4 @@
-import { SHIPS, WARDENS, FLEET_CAP } from './catalog.js';
+import { SHIPS, WARDENS, FLEET_CAP, TIDE_TURNS } from './catalog.js';
 import { hash, path, pathsFrom } from './atlas.js';
 import { at, navy, owned, hostile, relation, known, surveyed, route, flight, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
 import { discoveryReason, tradeReason } from './actions.js';
@@ -12,6 +12,30 @@ const plans = [
 const rank = (list,fn) => list.map(item=>[item,fn(item)]).sort((a,b)=>b[1]-a[1])[0]?.[0];
 const ownedArk = f=>f.ships.some(ship=>ship.type === 'colony');
 const jump = (fleet,world)=>({type:'jump',fleet:fleet.id,world});
+
+// An empire already at war may contest a public beacon race. It has to
+// see a viable expedition, account for its treaties and still have time.
+function canChallenge(s,id,other,relationToTarget,beacons) {
+  if (s.level === 'calm' || relationToTarget.trust >= 60 || beacons < 3 ||
+      other.alignment <= s.factions[id].alignment) return false;
+  const delay = Math.max(0,relationToTarget.truce-s.turn,Number(relationToTarget.status === 'trade'));
+  const turns = TIDE_TURNS - other.alignment - delay;
+  if (turns <= 0) return false;
+  const jumps = turns * (has(s,id,'drive') ? 2 : 1);
+  const sites = owned(s,other.id).filter(w=>w.buildings.includes('beacon'));
+  return navy(s,id).some(team=>{
+    // A border closure recalls visiting fleets. Do not plan through that territory.
+    if (s.worlds[team.at].owner === other.id || !isArmed(team) || power(team) < 21 ||
+        team.ships.some(u=>health(u)<.45)) return false;
+    return sites.some(w=>{
+      const lane = route(s,team,w.id);
+      if (!lane?.length || lane.length > jumps || lane.slice(0,-1).some(n=>s.worlds[n].owner === other.id)) return false;
+      const guards = garrison(w).reduce((n,type)=>n+SHIPS[type].power,0);
+      const ships = sensor(s,w.id,id) ? at(s,w.id).filter(f=>f.owner === other.id).reduce((n,f)=>n+power(f),0) : 0;
+      return power(team) >= (guards+ships) * (id === 2 ? .79 : 1.02);
+    });
+  });
+}
 
 function negotiations(s,id,score) {
   const f = s.factions[id];
@@ -27,7 +51,8 @@ function negotiations(s,id,score) {
     }
     const threshold = (id === 2 ? 7 : id === 1 ? 17 : 14) + (s.level === 'calm' ? 5 : s.level === 'fierce' ? -2 : 0);
     const border = owned(s,target).some(w=>pathsFrom(s,w.id).some(n=>s.worlds[n].owner === id));
-    const wantsWar = !fighting.length && s.turn >= threshold && (threat || (r.trust < 40 &&
+    const challenge = fighting.length === 1 && canChallenge(s,id,other,r,status.beacons);
+    const wantsWar = (!fighting.length || challenge) && s.turn >= threshold && (threat || (r.trust < 40 &&
       (score.military > status.military*(id === 2 ? .72 : 1.2) || (border && id === 2))));
     if (wantsWar) {
       const option = r.status === 'trade' ? 'endTrade' : 'war';
@@ -107,12 +132,16 @@ function construction(s,id,worlds,teams,score) {
 
 function taskFleet(s,id,teams,worlds) {
   const f = s.factions[id];
+  // Used only at owned colonies, which can see one jump in every direction.
+  const border = w=>Math.max(0,...pathsFrom(s,w.id).flatMap(j=>at(s,j))
+    .filter(o=>o.owner !== WARDENS && hostile(s,id,o.owner) && isArmed(o)).map(power));
   for (const team of teams.filter(t=>t.moves && isArmed(t)).sort((a,b)=>power(b)-power(a))) {
     const enough = power(team);
     const here = s.worlds[team.at];
     if (here.owner === id && team.ships.some(u=>health(u)<.45)) continue;
     const join = teams.find(o=>o !== team && o.at === team.at && isArmed(o) && o.ships.length+team.ships.length <= FLEET_CAP);
     if (join) return { type:'merge',fleet:team.id,other:join.id };
+    const holding = here.owner === id && border(here);
     const goals = [];
     for (const n of f.known) {
       if (n === team.at) continue;
@@ -123,16 +152,20 @@ function taskFleet(s,id,teams,worlds) {
       const visible = rival || w.vault || opposition.length;
       const weak = team.ships.some(u=>health(u)<.45);
       const ally = teams.find(o=>o.at === n && isArmed(o) && o.ships.length + team.ships.length <= FLEET_CAP && power(o) > enough);
-      const threat = defended && pathsFrom(s,n).some(j=>at(s,j).some(o=>o.owner !== WARDENS && hostile(s,id,o.owner) && isArmed(o)));
-      const guard = defended && (threat || w.buildings.includes('beacon') || w.home === id) && !ships.some(o=>o.owner === id && isArmed(o));
+      const threat = defended && border(w);
+      const local = defended && ships.filter(o=>o.owner === id && isArmed(o)).reduce((n,o)=>n+power(o),0);
+      const guard = defended && (threat > local || !local && (w.buildings.includes('beacon') || w.home === id));
       if (!visible && !ally && !guard && !(weak && defended)) continue;
       const cost = opposition.reduce((v,t)=>v+power(t),0) + (rival ? garrison(w).reduce((v,type)=>v+SHIPS[type].power,0) : 0);
       if (visible && enough < cost*(id === 2 ? .79 : 1.02)) continue;
+      if (rival && enough < 21 && !w.buildings.includes('beacon')) continue;
+      if (holding && !w.buildings.includes('beacon') && !opposition.some(isArmed) && !threat) continue;
       const move = flight(s,team,n);
       if (move.reason) continue;
       if (move.next !== n && move.threat) continue;
       const merit = visible ? (w.buildings.includes('beacon') ? 180 : w.vault ? 85 : rival ? 115 : 58)
-        : weak && defended ? 94 : guard && threat ? 88 : ally ? 45 : 16;
+        : guard && threat ? (w.home >= 0 || w.buildings.includes('beacon') ? 149 : 129)
+        : weak && defended ? 94 : ally ? 45 : 16;
       if (!visible && !weak && here.owner === id && (here.home === id || here.buildings.includes('beacon')) && !ally && !threat) continue;
       goals.push({ n,weight:merit-move.course.length*9+(team.destination === n ? 7 : 0) });
     }

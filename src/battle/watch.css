@@ -1,0 +1,75 @@
+#panel.watch{width:min(1240px,96vw);max-width:96vw;height:94dvh;overflow:hidden;--pad:18px}
+.watch .panel-frame{height:100%;max-height:none}
+.watch .panel-head{padding-block:10px}
+.watch .panel-head h2{font-size:22px}
+.watch .panel-head .eyebrow{font-size:10px;margin-bottom:3px}
+.watch .panel-content{display:grid;grid-template-rows:minmax(0,1fr) auto;flex:1;overflow:hidden;padding:0;scrollbar-gutter:auto}
+.watch-score{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:17px;white-space:nowrap;font-size:14px;pointer-events:none}
+.watch-score .tiny{color:var(--muted)}
+.watch-score b:not(.tiny){font-size:20px;margin-inline:6px;font-variant-numeric:tabular-nums}
+#replay-board{position:absolute;width:100%;height:100%;inset:0;touch-action:none}
+#moment{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:14px;pointer-events:none;
+ background:#06111de8;border:1px solid var(--edge);border-radius:5px;padding:5px 12px;max-width:96%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#moment:empty{display:none}
+#watch-tools{position:absolute;right:12px;bottom:12px;background:#08121ec9;border:1px solid var(--edge);border-radius:4px}
+#watch-tools .btn{display:flex}
+.transport{padding:12px 20px;position:relative;border-top:1px solid var(--line)}
+.transport .row{justify-content:center}
+.watch-info{font-size:13px;gap:6px;color:var(--cyan)}
+.watch-info time{font:500 12px var(--mono);color:var(--muted);flex:none}
+#inspection{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#highlights{width:170px}
+.transport select{height:38px;font-size:14px;padding:5px 10px}
+.watch-track{position:relative;margin:2px auto 7px;display:flex;align-items:center;height:24px}
+.watch-track div{position:absolute;top:1px;left:8px;right:8px;pointer-events:none}
+.watch-track i{position:absolute;display:block;height:5px;border-left:2px solid currentColor}
+.watch-track input{width:100%;margin:0;accent-color:var(--gold);padding:0;background:transparent;border:0;cursor:pointer;height:100%}
+.transport [data-act=watch-toggle]{min-width:100px}
+#panel.watch .panel-frame{position:relative}
+#panel.watch .panel-content{position:static}
+.battle-summary .view-record{margin-left:auto}
+@media(max-width:800px){
+ #panel.watch{width:100vw;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0}
+ .watch .panel-head h2{font-size:18px;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .watch .panel-head{padding:8px 16px}
+ .watch .panel-head .eyebrow{display:block}
+ .watch-score{font-size:11px;left:auto;right:63px;top:16px;transform:none;gap:5px}
+ .watch-score b:not(.tiny){font-size:16px;margin:0 3px}
+ .watch-score .tiny{display:none}
+ .watch .transport{padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+ .transport .row{gap:4px}
+ .transport select{padding:4px;font-size:12px;height:36px}
+ .transport .btn{min-height:37px}
+ #highlights{width:123px}
+ .watch-info{font-size:12px}
+ .watch-info time{font-size:11px}
+ .transport [data-act=watch-toggle]{min-width:72px}
+ #watch-tools{bottom:0;right:6px;display:flex;background:none;border:0}
+ #watch-tools .btn{width:32px;min-height:30px;background:#071420c9}
+}
+@media(max-width:545px){
+ .watch-score{display:none}
+ .watch .panel-head h2{max-width:calc(100vw - 176px)}
+ .watch .panel-head .tool{margin-left:auto}
+ #watch-tools{top:12px;right:56px;bottom:auto}
+ .watch .theatre{position:static;isolation:auto}
+ #replay-board{position:relative;display:block;inset:auto}
+ #moment{top:64px;font-size:12px}
+ #highlights{width:auto;min-width:74px;flex:1}
+ .transport [data-act=watch-report]{font-size:12px;padding-inline:6px}
+ .transport [data-act=watch-report] svg{display:none}
+ .transport [data-act=watch-toggle]{min-width:41px;padding-inline:8px}
+ .transport [data-act=watch-toggle] span{display:none}
+ .transport .tool{width:32px}
+ .battle-summary .view-record{margin-left:0}
+ .watch-track{height:30px}
+}
+@media(max-height:490px){
+ .watch .panel-head{padding-block:2px}
+ .watch-score{top:10px}
+ .watch .panel-head .eyebrow{display:none}
+ .watch .transport{padding-block:4px}
+ .watch-track{height:19px;margin-bottom:2px}
+ .transport .btn,.transport select{min-height:31px;height:31px}
+ .transport .row{gap:5px}
+}

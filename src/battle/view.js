@@ -1,8 +1,10 @@
 import { $, $$, escape as e, button, tool, icon, panel, ask, toast, hint, closePanel, inDialog, sound, shipArt, prefs, timeText } from '../ui/common.js';
 import { FACTIONS, SHIPS } from '../campaign/catalog.js';
-import { createBattleSync, FORMATIONS } from '../../work/helm/helm.js';
+import { recordBattle } from './recording.js';
+import { FORMATIONS, DEPLOY_ZONE } from '../../work/helm/helm.js';
 import { Board } from './board.js';
-import { SQUAD_NAMES, ARENAS, ordersText } from './scenarios.js';
+import { wingName, groupEditor } from './groups.js';
+import { ARENAS, ordersText } from './scenarios.js';
 import { battleReport } from './report.js';
 import { describeBattle } from '../campaign/conflict.js';
 import { openSkirmish } from './lobby.js';
@@ -21,18 +23,17 @@ const commands = [
 const names = Object.fromEntries(commands.map(([key,label])=>[key,label]));
 const prompts = {
   move:'Choose a destination', attackMove:'Set an advance destination', focus:'Choose an enemy to pursue',
-  escort:'Pick the friendly ship to protect',
+  escort:'Pick the friendly ship to protect',deploy:'Place ships inside the blue zone',
 };
 function orderButton([key,label,glyph,shortcut,desc]) {
   return `<button data-act="command/${key}" class="battle-command" title="${desc}${shortcut ? ' ['+shortcut+']':''}" aria-label="${label}">
     ${icon(glyph,20)}<span>${label}</span>${shortcut ? hint(shortcut):''}</button>`;
 }
 const speeds = [.5,1,2,4];
-const wingName = n=>SQUAD_NAMES[n] || 'Wing '+(n+1);
 const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria-pressed="${speed===1}">${speed}×</button>`;
 
 export function mountBattle(game,{ config,finish,exit }) {
-  const sim = createBattleSync(config);
+  const sim = recordBattle(config);
   const ours = sim.ships.filter(u=>u.side === 0);
   const wings = [...new Set(ours.map(u=>u.squad))];
   const all = ()=>ours.filter(u=>u.alive).map(u=>u.id);
@@ -40,7 +41,11 @@ export function mountBattle(game,{ config,finish,exit }) {
   let selected = new Set(all()), paused = true, speed = 1, started = false, over = false, aim = '', formation = 'line', manual = false;
   let feedbackTime = 0, frame, lastFrame = 0, statusAt = 0, lastDraw = 0;
   const warnings = new Set();
+  let distressed = null;
   const groupButton = (id,label,key)=>`<button data-act="wing/${id}" class="wing" aria-pressed="${id==='all'}">${icon(id==='all'?'fleet':'ship',17)}${label} ${hint(key)}</button>`;
+  const wingButtons = ()=>groupButton('all','Fleet','A') +
+    [...groups.keys()].sort((a,b)=>a-b).map(i=>groupButton(i,wingName(i),i+1)).join('')+
+    button('groups','Groups','split','wing-editor');
   $('#app').innerHTML = `<section class="combat">
       <header class="combat-header">
         <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
@@ -50,6 +55,7 @@ export function mountBattle(game,{ config,finish,exit }) {
           <div class="b-team red-team"><b id="red-score"></b><span>${FACTIONS[config.enemy].short}</span></div>
         </div>
         <div class="combat-tools"><div class="speed-switch">${speeds.map(speedButton).join('')}</div>
+        ${button('speed-menu','1× '+icon('down',12),null,'speed-menu','title="Playback speed"')}
         ${button('pause','Begin','play','primary','id="pause" title="Begin battle [Space]"')}${tool('battle-menu','menu','Battle options')}</div>
       </header>
       <div class="theatre">
@@ -57,13 +63,21 @@ export function mountBattle(game,{ config,finish,exit }) {
         <div class="target-text">${icon(sim.goal?'beacon':'battle',17)}
           <span>${sim.goal ? (sim.points.length===1 ? 'Hold the relay' : 'Capture relays') + ' · '+sim.goal+' pts' : 'Defeat the enemy fleet'}</span>
         </div>
+        <div id="deploy-tools">
+          ${button('deploy','Arrange','move','small', 'title="Place selected ships before battle (D)" aria-pressed="false"')}
+          ${tool('reset-placement','reset','Reset deployment and orders','small','hidden')}
+        </div>
         <div class="instant-message" id="battle-notice" role="status"></div>
-        <div class="battle-hint" id="b-hint"></div>
-        <div class="b-camera">${tool('b-zoom-in','plus','Zoom in')+tool('b-home','full','Fit battlefield')+tool('b-zoom-out','minus','Zoom out')}</div>
+        <button hidden aria-live="polite" id="hull-alarm" data-act="distress"></button>
       </div>
       <section class="bridge" aria-label="Fleet orders">
+        <div class="battle-strip">
+          <div id="compact-order" role="status"></div>
+          <div class="battle-hint" id="b-hint"></div>
+          <div class="b-camera">${tool('b-zoom-in','plus','Zoom in')+tool('b-home','full','Fit battlefield')+tool('b-zoom-out','minus','Zoom out')}</div>
+        </div>
         <div class="b-roster">
-          <div class="wings">${groupButton('all','Fleet','A')}${wings.map(i=>groupButton(i,wingName(i),i+1)).join('')}</div>
+          <div class="wings">${wingButtons()}</div>
           <div class="units" role="group" aria-label="Your ships">
             ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${e(u.name)} · ${SHIPS[u.type].name}">
               ${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
@@ -82,7 +96,9 @@ export function mountBattle(game,{ config,finish,exit }) {
     </section>`;
   const unitRows = $$('.unit-card');
   const orderRows = $$('.battle-command');
-  const board = new Board($('#battle-board'),sim,config,{ select,tap,ground });
+  const board = new Board($('#battle-board'),sim,config,{
+    select,tap,ground,preview,aim:()=>aim,selected:id=>selected.has(id),
+  });
   const selection = ()=>Array.from(selected,id=>sim.ships[id]).filter(u=>u?.alive);
   const setText = (sel,value)=>{
     const node = $(sel);
@@ -92,7 +108,14 @@ export function mountBattle(game,{ config,finish,exit }) {
   const toggle = ()=>{
     if (over) return;
     paused = !paused;
-    if (!started && !paused) sound.play('deploy');
+    if (!paused) {
+      distressed=null;
+      $('#hull-alarm').hidden=true;
+    }
+    if (!started && !paused) {
+      if(aim==='deploy') aim='';
+      sound.play('deploy');
+    }
     started = true;
     status(true);
   };
@@ -100,6 +123,10 @@ export function mountBattle(game,{ config,finish,exit }) {
     const box = $('#battle-notice'); box.textContent = message;box.className = 'instant-message show '+kind;
     feedbackTime = performance.now()+2600;
   };
+  function revealCard(id) {
+    const item=unitRows.find(node=>+node.dataset.unit===id);
+    if (item) item.scrollIntoView({block:'nearest',inline:selected.size>1?'start':'nearest'});
+  }
   function select(ids,add = false) {
     if (over) return;
     const newSet = add ? new Set(selected) : new Set();
@@ -110,8 +137,12 @@ export function mountBattle(game,{ config,finish,exit }) {
       else newSet.add(id);
     }
     selected = newSet;
-    aim = '';
-    if (selected.size) sound.play('select');
+    if (aim!=='deploy' || !selected.size) aim = '';
+    if (selected.size) {
+      sound.play('select');
+      const first=ids.find(id=>selected.has(id)) ?? [...selected][0];
+      revealCard(first);
+    }
     status(true);
   }
   function issue(which,options = {}) {
@@ -132,13 +163,31 @@ export function mountBattle(game,{ config,finish,exit }) {
     else if (aim==='focus') announce('Pick a red ship to focus');
     else select([u.id],add);
   }
+  function destination(p,heading) {
+    const relay=sim.points.find(point=>Math.hypot(point.x-p.x,point.y-p.y)*board.scale <= 10);
+    return {x:relay?.x??p.x, y:relay?.y??p.y,heading,formation};
+  }
+  function preview(p,heading) {
+    if (!selected.size || (aim==='deploy' && p.x>DEPLOY_ZONE)) return [];
+    return sim.preview(selected,aim||'move',destination(p,heading));
+  }
   function ground(p,heading) {
     if (over) return;
     if (!selected.size) return announce('Select a ship or the whole fleet first');
     if (aim==='focus'||aim==='escort') return announce(prompts[aim]);
-    issue(aim==='attackMove' ? 'attackMove':'move',{ ...p,heading });
+    const target=destination(p,heading);
+    if(aim==='deploy' && !started) {
+      if(p.x>DEPLOY_ZONE) return announce('Place ships inside the blue zone');
+      if(!sim.deploy(selected,target)) return announce('Too crowded here. Shift the formation or select fewer ships.');
+      manual=true;aim='';
+      sound.play('order');status(true);
+      announce('Formation placed · ships on Auto','good');
+      return;
+    }
+    issue(aim==='attackMove' ? 'attackMove':'move',target);
   }
   function orderMode(which) {
+    if (!selected.size || (which==='deploy'&&started)) return;
     if (prompts[which]) {
       aim = which === aim ? '' : which;
       status(true);
@@ -159,7 +208,33 @@ export function mountBattle(game,{ config,finish,exit }) {
   }
   function changeSpeed(n) {
     speed = n;
+    $('.speed-menu').innerHTML=n+'× '+icon('down',12);
     for (const el of $$('.speed')) orderState(el,+el.dataset.act.split('/')[1]===n);
+  }
+  function pickSpeed() {
+    const wasPlaying=!paused;
+    paused=true;status(true);
+    const back=()=>{closePanel();if(wasPlaying) toggle();};
+    const box=panel({title:'Battle speed',size:'compact',onBack:back,
+      body:`<div class="twocol speed-choices">${speeds.map(n=>button('speed/'+n,n+'×',null,n===speed?'chosen':'')).join('')}</div>`});
+    for(const node of $$('[data-act^="speed/"]',box)) node.onclick=event=>{
+      event.stopPropagation();changeSpeed(+node.dataset.act.split('/')[1]);back();
+    };
+  }
+  function assignGroup(index,ids) {
+    groups.set(index,[...ids]);
+    $('.wings').innerHTML=wingButtons();
+    announce(wingName(index)+' assigned · '+ids.length+(ids.length===1?' ship':' ships'));
+    status(true);
+  }
+  function editGroup() {
+    const wasPlaying=!paused;
+    paused=true;status(true);
+    const back=()=>{closePanel();if(wasPlaying)toggle();};
+    groupEditor({ships:sim.ships,groups,selected,onBack:back,onSelect:(ids,slot)=>{
+      if (slot!==undefined) assignGroup(slot,ids);
+      back();select(ids);board.reveal(sim.ships[ids[0]]);
+    }});
   }
   function status(force=false) {
     const squad = selection(), ship = squad.length===1 ? squad[0] : null;
@@ -175,6 +250,14 @@ export function mountBattle(game,{ config,finish,exit }) {
     const detail = ship ? `${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
     const desc = squad.length ? `<b>${e(title)}</b><span>${detail} · ${order}</span>` : '<b>Select ships</b><span>Choose a fleet or ship</span>';
     if (scope.innerHTML !== desc) scope.innerHTML=desc;
+    const compact = $('#compact-order');
+    const count = squad.length;
+    const brief = !count ? 'Choose a ship or wing'
+      : aim ? `${count} · ${prompts[aim]}`
+      : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}`
+      : `${wingIndex!==undefined && count<friendly?wingName(wingIndex)+' · ':''}${count} ships · ${order}`;
+    if (compact.textContent!==brief) compact.textContent=brief;
+    compact.classList.toggle('targeting',!!aim);
     for (const [i,row] of unitRows.entries()) {
       const u = ours[i];
       orderState(row,selected.has(u.id));
@@ -211,9 +294,14 @@ export function mountBattle(game,{ config,finish,exit }) {
     }
     abilityButton.disabled = !active;
     if (force) {
+      const deploy = $('[data-act="deploy"]');
+      $('#deploy-tools').hidden=started;
+      deploy.disabled=!selected.size;
+      orderState(deploy,aim==='deploy');
+      $('[data-act="reset-placement"]').hidden=!manual;
       const pause = $('#pause');
       pause.innerHTML = icon(paused?'play':'pause',17)+'<span>'+(!started?'Begin':paused?'Resume':'Pause')+'</span>'+hint('Space');
-      pause.title = (paused?'Resume':'Pause')+' battle [Space]';
+      pause.title = (!started?'Begin':paused?'Resume':'Pause')+' battle [Space]';
       pause.classList.toggle('primary',paused);
       $('#formation').innerHTML = icon(formation,18)+`<span>${formation}</span>`+icon('up',14);
       $('#formation').disabled = selected.size<2;
@@ -271,6 +359,16 @@ export function mountBattle(game,{ config,finish,exit }) {
   function click(key,arg,more,event) {
     switch (key) {
       case 'pause':toggle();break;
+      case 'speed-menu':pickSpeed();break;
+      case 'groups':editGroup();break;
+      case 'deploy':orderMode('deploy');break;
+      case 'reset-placement':if(!started)game.battle(config,finish,exit);break;
+      case 'distress':
+        if(distressed?.alive) {
+          select([distressed.id]);board.reveal(distressed);
+        }
+        distressed=null;$('#hull-alarm').hidden=true;
+        break;
       case 'b-zoom-in':board.magnify(1.28);break;
       case 'b-zoom-out':board.magnify(1/1.28);break;
       case 'b-home':board.home();break;
@@ -297,7 +395,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       case 'leave-campaign':
         ask('Return to title?', 'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
         break;
-      case 'another': openSkirmish(spec=>game.battle(spec,null,exit),()=>battleReport(describeBattle(config,sim)));break;
+      case 'another': openSkirmish(spec=>game.battle(spec,null,exit),()=>battleReport(describeBattle(config,sim)),config);break;
     }
   }
   function key(event) {
@@ -311,13 +409,13 @@ export function mountBattle(game,{ config,finish,exit }) {
       if (event.ctrlKey || event.metaKey) {
         event.preventDefault();
         if (selected.size) {
-          groups.set(n,[...selected]);
-          announce('Group '+(n+1)+' assigned · '+selected.size+' ships');
+          assignGroup(n,[...selected]);
         }
       } else if (groups.has(n)) wing(n);
     }
     if (event.ctrlKey || event.metaKey) return;
     if (k === 'e') ability();
+    if (k === 'd') orderMode('deploy');
     if (k === 'home') board.home();
     if (k === '+' || k==='=') board.magnify(1.28);
     if (k === '-') board.magnify(1/1.28);
@@ -356,7 +454,12 @@ export function mountBattle(game,{ config,finish,exit }) {
         const risk = ours.find(u=>u.alive && u.hp/u.maxHp<.3 && !warnings.has(u.id) && u.order!=='retreat');
         if (risk) {
           warnings.add(risk.id);paused=true;changed=true;
-          announce(risk.name+' critically damaged · paused','bad');
+          $('#battle-notice').className='instant-message';feedbackTime=0;
+          distressed=risk;
+          const alarm=$('#hull-alarm');
+          alarm.innerHTML=icon('alert',17)+`<b>${e(risk.name)} · ${Math.ceil(risk.hp)} hull</b> Select ${icon('right',15)}`;
+          alarm.hidden=false;
+          revealCard(risk.id);
           sound.play('warning');
         }
       }

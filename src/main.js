@@ -130,10 +130,15 @@ document.addEventListener('click',event=>{
     default: screen?.click?.(key,arg,more,event,el);
   }
 });
+let keyboardFocus = false;
+document.addEventListener('pointerdown',()=>{keyboardFocus=false;},true);
 document.addEventListener('keydown',event=>{
+  if (event.key === 'Tab') keyboardFocus = true;
   if (inDialog() || event.altKey || event.target.matches('input,textarea,select')) return;
   if (event.key === '?' && mode !== 'battle') { manual();return; }
-  if (event.key === 'Enter' && event.target.closest('button')) return;
+  if (event.target.closest('button') && (event.key === 'Enter' || (event.key === ' ' && keyboardFocus))) return;
+  // Native Escape cancels a modal on this same keystroke if we open it below.
+  if (event.key === 'Escape') event.preventDefault();
   screen?.key?.(event);
 });
 document.addEventListener('pointerover',event=>{

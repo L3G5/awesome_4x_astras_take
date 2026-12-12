@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createBattleSync, initHelm } from '../work/helm/helm.js';
 import { assertCampaign } from '../work/saves/check.js';
-import { createCampaign, availableRank, flight, fleetOf, makeFleet, maxMoves, navy, stats } from '../src/campaign/state.js';
+import { createCampaign, availableRank, flight, fleetOf, makeFleet, maxMoves, navy, stats, relation, forecast } from '../src/campaign/state.js';
 import { perform } from '../src/campaign/actions.js';
 import { autoConflict, encounter, settleConflict } from '../src/campaign/conflict.js';
 import { dismissReport, endTurn, victoryCheck } from '../src/campaign/turns.js';
 import { foldPrice, path, tideOpen } from '../src/campaign/atlas.js';
+import { recordBattle } from '../src/battle/recording.js';
 import { SKIRMISHES, skirmish } from '../src/battle/scenarios.js';
 
 await initHelm();
@@ -76,7 +77,7 @@ test('delegation agrees with an uninterrupted battle and fleet bookkeeping canno
   makeFleet(split,guard.owner,3,guard.ships.splice(1));
   act(split,{type:'jump',fleet:1,world:3});
   const config = encounter(manual);
-  const combat = createBattleSync(config);
+  const combat = recordBattle(config);
   combat.step(combat.duration);
   settleConflict(manual,config,combat);
   autoConflict(s);
@@ -148,4 +149,34 @@ test('three capitals, a funded alignment, and the final turn each end the game',
   l.turn=40;
   victoryCheck(l,true);
   assert.equal(l.victory.reason,'Legacy');
+});
+test('two visiting fleets cannot remain in a shared third-party orbit when their flags go to war',()=>{
+  const s=createCampaign();
+  const visitors=[navy(s,0)[0],navy(s,1)[0]];
+  for(const f of visitors) f.at=14;
+  for(const id of [0,1]) Object.assign(relation(s,id,2),{met:true,status:'trade'});
+  relation(s,0,1).met=true;
+  act(s,{type:'diplomacy',other:1,option:'war'});
+  assert.notEqual(visitors[0].at,visitors[1].at);
+  assert.equal(s.worlds[14].owner,2);
+  assertCampaign(s);
+});
+
+test('beacon upkeep is forecast even when the third beacon completes this turn',()=>{
+  const s=createCampaign(),f=s.factions[0];
+  f.tech.push('beacon');
+  for(const id of [0,1,2]) Object.assign(s.worlds[id],{owner:0,pop:4});
+  for(const id of [0,1]) s.worlds[id].buildings.push('beacon');
+  const w=s.worlds[2];
+  w.project={key:'beacon',credits:75,ore:85,remaining:1};
+  f.credits=25-stats(s).credits;
+  const projected=forecast(s);
+  assert.equal(projected.payment,25);
+  f.credits--;
+  assert.equal(forecast(s).payment,0);
+  f.credits=110;
+  const balance=f.credits+forecast(s).net;
+  assert.ok(endTurn(s));
+  assert.equal(f.credits,balance);
+  assert.equal(f.alignment,1);
 });

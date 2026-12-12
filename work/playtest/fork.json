@@ -1,0 +1,443 @@
+{
+  "source": {
+    "src/battle/scenarios.js": "b0b7891ce3a7e6e3",
+    "src/battle/recording.js": "b39d6add21b5ede7",
+    "work/helm/helm.js": "3d04049ec5418141",
+    "work/helm/helm.wasm": "17a3cec8f862b261",
+    "work/saves/check.js": "b0b30e1c7f1bd07b",
+    "work/balance/style.mjs": "6b348a480fa3d8c3",
+    "tests/campaign.test.js": "de99bab9b0b3bce9",
+    "src/campaign/actions.js": "52acfa68b0486507",
+    "src/campaign/atlas.js": "5b55df71716bb5c9",
+    "src/campaign/catalog.js": "769b81d979c4040a",
+    "src/campaign/conflict.js": "429db58c2fef9dc8",
+    "src/campaign/rivals.js": "4bcbfcceb99bb712",
+    "src/campaign/state.js": "91138855a4fff1fb",
+    "src/campaign/turns.js": "a0086260efe783f6"
+  },
+  "files": {
+    "src/campaign/actions.js": "ac1696942856982b",
+    "src/campaign/catalog.js": "fbb8e4f096f9b63d",
+    "src/campaign/rivals.js": "18ebdbff45cd0bdd",
+    "src/campaign/state.js": "5e69577643a7fe01"
+  },
+  "dev": [
+    "ASTERION",
+    "ODYSSEY",
+    "WATCH",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "TALLIS-1",
+    "TALLIS-2",
+    "TALLIS-3",
+    "TALLIS-4",
+    "TALLIS-5",
+    "TALLIS-6",
+    "TALLIS-7",
+    "TALLIS-8",
+    "TALLIS-9",
+    "TALLIS-10",
+    "TALLIS-11",
+    "TALLIS-12",
+    "TALLIS-13",
+    "TALLIS-14",
+    "TALLIS-15",
+    "TALLIS-16",
+    "TALLIS-17",
+    "TALLIS-18",
+    "HARBOR-1",
+    "HARBOR-2",
+    "HARBOR-3",
+    "HARBOR-4",
+    "HARBOR-5",
+    "HARBOR-6",
+    "HARBOR-7",
+    "HARBOR-8",
+    "HARBOR-9",
+    "HARBOR-10",
+    "HARBOR-11",
+    "HARBOR-12",
+    "HARBOR-13",
+    "HARBOR-14",
+    "HARBOR-15",
+    "HARBOR-16",
+    "HARBOR-17",
+    "HARBOR-18"
+  ],
+  "attacked": 28,
+  "examples": {
+    "diplomacy": {
+      "seed": "WATCH",
+      "turn": 15,
+      "save": "cd87cae9dee42781",
+      "normal": {
+        "attacks": [
+          {
+            "turn": 17,
+            "enemy": 2,
+            "site": "Kestrel",
+            "captured": false
+          },
+          {
+            "turn": 17,
+            "enemy": 3,
+            "site": "Phaedra",
+            "captured": true
+          },
+          {
+            "turn": 18,
+            "enemy": 2,
+            "site": "Kestrel",
+            "captured": false
+          },
+          {
+            "turn": 18,
+            "enemy": 3,
+            "site": "Kestrel",
+            "captured": true
+          }
+        ],
+        "borders": [
+          [
+            16,
+            2,
+            "peace"
+          ],
+          [
+            16,
+            3,
+            "peace"
+          ],
+          [
+            17,
+            2,
+            "war"
+          ],
+          [
+            17,
+            3,
+            "war"
+          ],
+          [
+            18,
+            1,
+            "peace"
+          ],
+          [
+            19,
+            1,
+            "war"
+          ],
+          [
+            19,
+            2,
+            "peace"
+          ],
+          [
+            19,
+            3,
+            "peace"
+          ],
+          [
+            19,
+            2,
+            "trade"
+          ],
+          [
+            20,
+            3,
+            "trade"
+          ],
+          [
+            21,
+            1,
+            "peace"
+          ],
+          [
+            22,
+            1,
+            "trade"
+          ]
+        ],
+        "reason": "Alignment",
+        "winner": 3,
+        "turn": 23
+      },
+      "branches": [
+        {
+          "action": {
+            "type": "diplomacy",
+            "other": 2,
+            "option": "aid"
+          },
+          "from": 45,
+          "to": 70,
+          "attacks": [],
+          "borders": [
+            [
+              16,
+              3,
+              "peace"
+            ],
+            [
+              17,
+              2,
+              "peace"
+            ],
+            [
+              18,
+              1,
+              "peace"
+            ],
+            [
+              18,
+              3,
+              "trade"
+            ]
+          ],
+          "reason": "Alignment",
+          "winner": 0,
+          "turn": 19
+        },
+        {
+          "action": {
+            "type": "jump",
+            "fleet": 1,
+            "world": 1
+          },
+          "destination": "Kestrel",
+          "firstStep": "Kestrel",
+          "attacks": [
+            {
+              "turn": 17,
+              "enemy": 2,
+              "site": "Phaedra",
+              "captured": false
+            },
+            {
+              "turn": 17,
+              "enemy": 3,
+              "site": "Phaedra",
+              "captured": true
+            },
+            {
+              "turn": 18,
+              "enemy": 3,
+              "site": "Solace",
+              "captured": true
+            }
+          ],
+          "borders": [
+            [
+              16,
+              2,
+              "peace"
+            ],
+            [
+              16,
+              3,
+              "peace"
+            ],
+            [
+              17,
+              2,
+              "war"
+            ],
+            [
+              17,
+              3,
+              "war"
+            ],
+            [
+              18,
+              1,
+              "peace"
+            ],
+            [
+              19,
+              1,
+              "war"
+            ],
+            [
+              19,
+              2,
+              "peace"
+            ],
+            [
+              19,
+              3,
+              "peace"
+            ],
+            [
+              19,
+              2,
+              "trade"
+            ],
+            [
+              20,
+              2,
+              "peace"
+            ],
+            [
+              20,
+              3,
+              "trade"
+            ],
+            [
+              21,
+              1,
+              "peace"
+            ],
+            [
+              21,
+              1,
+              "trade"
+            ],
+            [
+              22,
+              2,
+              "trade"
+            ]
+          ],
+          "reason": "Alignment",
+          "winner": 3,
+          "turn": 23
+        },
+        {
+          "action": {
+            "type": "jump",
+            "fleet": 1,
+            "world": 2
+          },
+          "destination": "Phaedra",
+          "firstStep": "Phaedra",
+          "attacks": [
+            {
+              "turn": 17,
+              "enemy": 2,
+              "site": "Kestrel",
+              "captured": false
+            },
+            {
+              "turn": 18,
+              "enemy": 2,
+              "site": "Kestrel",
+              "captured": false
+            }
+          ],
+          "borders": [
+            [
+              16,
+              2,
+              "peace"
+            ],
+            [
+              16,
+              3,
+              "peace"
+            ],
+            [
+              17,
+              2,
+              "war"
+            ],
+            [
+              17,
+              3,
+              "war"
+            ],
+            [
+              18,
+              1,
+              "peace"
+            ]
+          ],
+          "reason": "Alignment",
+          "winner": 0,
+          "turn": 19
+        }
+      ]
+    },
+    "jump": {
+      "seed": "ODYSSEY",
+      "turn": 14,
+      "save": "41f38a9a6f27614b",
+      "normal": {
+        "attacks": [
+          {
+            "turn": 16,
+            "enemy": 2,
+            "site": "Aurelia",
+            "captured": true
+          }
+        ],
+        "borders": [
+          [
+            15,
+            2,
+            "war"
+          ],
+          [
+            17,
+            2,
+            "peace"
+          ],
+          [
+            17,
+            2,
+            "trade"
+          ]
+        ],
+        "reason": "Alignment",
+        "winner": 3,
+        "turn": 23
+      },
+      "branches": [
+        {
+          "action": {
+            "type": "jump",
+            "fleet": 1,
+            "world": 1
+          },
+          "destination": "Aurelia",
+          "firstStep": "Aurelia",
+          "attacks": [
+            {
+              "turn": 16,
+              "enemy": 2,
+              "site": "Aurelia",
+              "captured": false
+            }
+          ],
+          "borders": [
+            [
+              15,
+              2,
+              "war"
+            ],
+            [
+              17,
+              2,
+              "peace"
+            ],
+            [
+              17,
+              2,
+              "trade"
+            ]
+          ],
+          "reason": "Alignment",
+          "winner": 0,
+          "turn": 18
+        }
+      ]
+    }
+  }
+}

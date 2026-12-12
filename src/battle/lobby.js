@@ -21,9 +21,9 @@ export function lineUp(config,side) {
   return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${side ? FACTIONS[config.enemy].short : 'Concord'}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
 }
 
-export function openSkirmish(onStart, onBack = null) {
-  let key = 'first';
-  const custom = { blue:[...SKIRMISHES.divide.blue],red:[...SKIRMISHES.divide.red],enemy:2,arena:'forks' };
+export function openSkirmish(onStart, onBack = null, previous = null) {
+  let key = previous?.scenario || 'first';
+  const custom = previous?.lineup ? structuredClone(previous.lineup) : { blue:[...SKIRMISHES.divide.blue],red:[...SKIRMISHES.divide.red],enemy:2,arena:'forks' };
   const choices = [...Object.entries(SKIRMISHES),['custom',{name:'Custom battle',difficulty:'Build both fleets'}]];
   const fleetPicker = (side)=>`<section class="custom-team"><h4 class="${side==='red' ? 'red':'cyan'}">${side==='red'?'Opponent':'Your fleet'} · ${custom[side].length}/18</h4>
     ${Object.entries(SHIPS).map(([type,ship])=>{
@@ -58,13 +58,20 @@ export function openSkirmish(onStart, onBack = null) {
       if (!target) return;
       event.stopPropagation();
       const [act,arg,kind] = target.dataset.act.split('/');
-      if (act === 'lobby-start') { onStart(config); return; }
+      if (act === 'lobby-start') {
+        config.scenario = key;
+        config.lineup = structuredClone(custom);
+        onStart(config);
+        return;
+      }
       if (act === 'lobby-scenario') key = arg;
       if (act === 'lobby-plus') custom[arg].push(kind);
       if (act === 'lobby-minus') custom[arg].splice(custom[arg].lastIndexOf(kind),1);
       const scroll = $('.panel-content',el).scrollTop;
+      const scrollX = $('.battle-lobby nav',el).scrollLeft;
       render(`[data-act="${target.dataset.act}"]`);
       $('.panel-content').scrollTop = act === 'lobby-scenario' ? 0 : scroll;
+      $('.battle-lobby nav').scrollLeft = scrollX;
     };
     if (!scenario) {
       $('#arena').onchange = event=>{ custom.arena = event.target.value;render('#arena'); };

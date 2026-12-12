@@ -218,3 +218,123 @@
  .b-camera{right:6px;bottom:5px}
  .b-camera .tool{width:32px;min-height:32px}
 }
+/* Use the command strip for targeting on a small screen. Keep controls off
+   the edge of the playfield, especially when portrait rotates the arena. */
+.battle-strip{height:0;position:relative;z-index:1}
+.speed-menu,#compact-order{display:none}
+.wings .wing-editor{grid-row:1/-1;flex-direction:column;min-height:32px;gap:5px;font-size:12px;padding-inline:6px}
+.wings{grid-auto-columns:minmax(80px,auto);scrollbar-color:#517193 #0b1622;max-width:min(38vw,510px)}
+.wings .wing-editor:last-child{min-width:59px}
+.units{scrollbar-color:#517193 #0b1622;scroll-snap-type:x proximity}
+.unit-card{scroll-snap-align:start}
+.wings .wing{min-width:80px}
+.speed-choices .btn{min-height:50px}
+#hull-alarm{position:absolute;top:15%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;
+ background:#260f15ef;color:#ffc0b3;border:1px solid #ff796b99;border-radius:5px;padding:9px 14px;
+ font-size:13px;z-index:2;box-shadow:0 3px 18px #0005;max-width:92%;white-space:nowrap}
+#hull-alarm b{overflow:hidden;text-overflow:ellipsis}
+.ship-check{display:flex;align-items:center;gap:8px;background:#102132;padding:5px 10px;border:1px solid var(--edge);border-radius:5px;cursor:pointer;min-width:0}
+.ship-check:has(input:checked){background:#103143;border-color:#64d7ed94}
+.ship-check input{margin:0}
+.ship-check b,.ship-check small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ship-check small{color:var(--muted);margin-top:2px}
+.ship-check .ship-art{width:44px}
+.group-editor .crew-checks{gap:6px}
+@media(max-width:1170px){
+ .wings{grid-auto-columns:minmax(67px,auto)}
+ .wings .wing{min-width:67px}
+ .wings .wing-editor{font-size:12px}
+}
+@media(max-width:950px),(max-height:640px){
+ .battle-strip{height:37px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--edge);gap:7px;padding:0 6px 0 11px;background:#0a1825}
+ .battle-hint{display:none}
+ .b-camera{position:static;flex-direction:row;background:none;border:none;gap:4px}
+ .b-camera .btn.tool{min-height:33px;width:35px;padding:0}
+ .b-camera .tool+.tool{border-top-color:transparent;border-left-color:var(--edge)}
+ #compact-order{display:block;flex:1;min-width:0;font-size:13px;font-weight:550;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan)}
+ #compact-order.targeting{color:var(--gold)}
+ .wings{grid-auto-columns:minmax(63px,auto);max-width:42vw}
+ .wings .wing{min-width:62px}
+ .wings .wing-editor{gap:2px}
+}
+@media(max-width:740px){
+ .wings{max-height:none;gap:4px;max-width:82px}
+ .wings .wing:not(:first-child){display:none}
+ .wings .wing:first-child,.wings .wing-editor{min-width:66px;min-height:34px;justify-content:center;padding:2px 6px;font-size:12px;flex:1}
+ .wings .wing-editor .ico{display:none}
+ .units{scrollbar-width:thin}
+ .specials button{min-width:0}
+ .specials .ico.i-up{width:12px}
+ .specials b{top:2px;right:4px}
+ .battle-strip{height:36px}
+ .unit-card{min-width:70px;flex:0 0 74px;gap:2px}
+ .unit-card .ship-art{height:22px;width:35px}
+ .unit-card small{display:block;line-height:1.1;font-size:9px}
+ .unit-card .unit-health{margin-top:2px}
+}
+@media(max-width:510px){
+ .combat-header{padding:6px 8px}
+ .speed-switch{display:none}
+ .speed-menu{display:inline-flex;gap:4px;padding:4px 8px;min-height:36px;font-size:13px}
+ .combat-tools #pause{min-width:74px;font-size:12px;padding:5px}
+ .combat-tools #pause span{display:inline}
+ .combat-tools .tool{width:32px}
+ .scoreboard{gap:9px}
+ .b-team b{font-size:20px}
+ .b-time{min-width:62px}
+ .combat-tools{gap:6px}
+ #compact-order{font-size:12px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .unit-card{flex-basis:72px}
+ .wing .ico{display:inline-block;width:14px}
+ .specials button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .specials button .ico:first-child{width:16px;height:16px}
+ .target-text{font-size:11px;top:4px}
+ .b-roster{padding-block:4px}
+ .group-editor .ship-check{padding:5px;gap:6px}
+}
+@media(max-width:359px){
+ .b-camera .btn.tool{width:31px}
+ .battle-strip{padding-left:7px;gap:3px}
+ .combat-tools{gap:3px}
+ .speed-menu{padding-inline:4px}
+ .scoreboard{gap:5px}
+ .b-team b{font-size:17px}
+ #compact-order{font-size:11px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .b-camera{position:absolute;flex-direction:column;bottom:8px;right:5px;gap:0;border:1px solid var(--edge);background:#06111dcc}
+ .b-camera .tool+.tool{border-left:0;border-top-color:var(--edge)}
+ .battle-strip{height:0;border:none;padding:0}
+ #compact-order{position:absolute;bottom:8px;left:max(7px,env(safe-area-inset-left));max-width:19vw;padding:4px;
+  font-size:11px;white-space:normal;border-radius:4px;background:#06111dcc;pointer-events:none}
+ .wings{flex-direction:row;max-width:38vw;flex:0 0 auto;gap:4px}
+ .wings .wing:not(:first-child),.wings .wing .ico,.wings .wing-editor .ico{display:none}
+ .wings .wing:first-child,.wings .wing-editor{font-size:11px;padding:3px;min-width:49px!important;max-width:71px;min-height:31px;justify-content:center}
+ .unit-card{flex-basis:71px;min-width:62px}
+ .unit-card small{display:none}
+ .unit-health{margin-top:3px}
+ .specials button{flex:1}
+ .order-list{gap:3px}
+}
+@media(min-width:741px) and (min-height:541px) {
+ .wings{flex:none;grid-auto-columns:max-content;width:max-content;max-width:min(44vw,580px);gap:5px}
+ .wing kbd{margin-left:2px}
+ .wings .wing{min-width:0}
+ .wings .wing-editor{padding-inline:9px}
+}
+#deploy-tools{position:absolute;right:18px;top:12px;display:flex;gap:6px;align-items:center;z-index:2}
+#deploy-tools button{background:#071525ed;border-color:var(--line);color:var(--cyan)}
+#deploy-tools button[aria-pressed=true]{color:#071525;background:var(--cyan)}
+#deploy-tools:not([hidden])+.instant-message.show{top:50px}
+#battle-notice{max-width:calc(100% - 20px)}
+@media(max-width:740px){
+ #deploy-tools{right:6px;top:4px;gap:4px}
+ #deploy-tools .btn.small{padding:4px 8px;font-size:11px;min-height:30px;gap:4px}
+ #deploy-tools .btn.tool{width:31px}
+ #deploy-tools:not([hidden])+.instant-message.show{top:40px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #deploy-tools{right:auto;left:6px;top:6px;flex-direction:column;align-items:start}
+ #deploy-tools .btn.small{padding-inline:6px}
+ #deploy-tools .btn:not(.tool) .ico{display:none}
+}

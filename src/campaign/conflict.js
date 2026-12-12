@@ -1,4 +1,5 @@
 import { TYPES, createBattleSync } from '../../work/helm/helm.js';
+import { recordBattle, tapeOf } from '../battle/recording.js';
 import { setupBattle } from '../battle/scenarios.js';
 import { FACTIONS, PLAYER, WARDENS } from './catalog.js';
 import { hash, path, pathsFrom } from './atlas.js';
@@ -72,7 +73,7 @@ export function refuge(s,owner,from) {
 
 export function autoConflict(s) {
   const config = encounter(s);
-  const sim = createBattleSync(config);
+  const sim = s.pending.manual ? recordBattle(config) : createBattleSync(config);
   sim.resolve();
   return settleConflict(s,config,sim,true);
 }
@@ -84,7 +85,7 @@ export function describeBattle(config,simulation) {
     before:config.ships[unit.id].hp ?? unit.maxHp,maxHp:unit.maxHp,
     escaped:unit.escaped,kills:unit.kills,damage:Math.round(unit.dealt),
   }));
-  return { ships, winner:simulation.winner,reason:simulation.reason,
+  return { ships, winner:simulation.winner,reason:simulation.reason,replay:tapeOf(simulation),
     score:simulation.score.map(Math.floor),seconds:Math.floor(simulation.time),
     name:config.name,enemy:config.enemy };
 }

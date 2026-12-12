@@ -23,9 +23,9 @@ extern "C" void *memcpy(void *dst, const void *src, unsigned n) {
 namespace helm {
 
 constexpr int HZ = 30, CAPTURE = HZ*4, EVENTS = 1024;
-constexpr float DT = 1.f/HZ;
+constexpr float DT = 1.f/HZ, DEPLOY_ZONE = 420;
 enum Class { Scout, Frigate, Cruiser, Carrier, Colony };
-enum Order { Hold, Move, Focus, Escort, Regroup, Retreat, AttackMove, Auto };
+enum Order { Hold, Move, Focus, Escort, Regroup, Retreat, AttackMove, Auto, Deploy };
 enum Formation { Line, Wedge, Column, Loose };
 enum EventType { Shot, Hit, Destroy, Ability, Escape, Capture };
 enum Reason { Ongoing, Elimination, Withdrawal, Control, Timeout };
@@ -68,7 +68,9 @@ struct UnitView {
           kills, dealt;
 };
 struct PointView { float owner, progress; };
+struct Placement { float id; Vec pos; float heading; };
 static_assert(sizeof(Event) == 10*4 && sizeof(UnitView) == 19*4 && sizeof(PointView) == 2*4);
+static_assert(sizeof(Placement) == 4*4);
 
 Space space;
 Ship fleet[MAX_SHIPS];
@@ -80,11 +82,13 @@ Event events[EVENTS];
 int eventCount;
 UnitView shipsView[MAX_SHIPS];
 PointView pointsView[MAX_POINTS];
+Placement plan[MAX_SHIPS];
 int selected[MAX_SHIPS];
 
 API(shipData) UnitView *shipData() { return shipsView; }
 API(pointData) PointView *pointData() { return pointsView; }
 API(eventData) Event *eventData() { return events; }
+API(previewData) Placement *previewData() { return plan; }
 API(selection) int *selection() { return selected; }
 API(getTime) int getTime() { return clockTicks; }
 API(getScore) int getScore(int side) { return score[side]; }
@@ -222,13 +226,13 @@ static void setOrder(Ship &u, int kind, Vec goalPos, Vec slot, int focus) {
         u.goal = fleet[focus].p;
         if (kind == Focus) u.target = focus;
     } else if (kind == Auto || kind == Hold) u.goal = u.p;
-    else u.goal = space.freePoint(goalPos+slot, u.r);
+    else u.goal = goalPos;
 }
 
 // Minimize total squared travel with the Hungarian algorithm. Greedily
 // swapping ships into the closest free slot can send the last ship all
 // the way across an otherwise tidy line. Row/column 0 are sentinels.
-static void matchSlots(int n, Vec center, const Vec *slots, int *match) {
+static void matchSlots(int n, const int *ids, Vec center, const Vec *slots, int *match) {
     float rowCost[MAX_SHIPS+1]{}, colCost[MAX_SHIPS+1]{};
     int previous[MAX_SHIPS+1];
     for (int row = 1; row <= n; ++row) {
@@ -243,7 +247,7 @@ static void matchSlots(int n, Vec center, const Vec *slots, int *match) {
             float best = INF;
             for (int j = 1; j <= n; ++j) {
                 if (visited[j]) continue;
-                Vec travel = fleet[selected[j-1]].p-center-slots[i-1];
+                Vec travel = fleet[ids[j-1]].p-center-slots[i-1];
                 float cost = travel.normSq() - rowCost[i] - colCost[j];
                 if (cost < delta[j]) {
                     delta[j] = cost;
@@ -267,39 +271,89 @@ static void matchSlots(int n, Vec center, const Vec *slots, int *match) {
     }
 }
 
-// Selection is a deduplicated list of IDs in shared memory.
-API(command) int command(int n, int kind, float x, float y, int focus,
-                         int formation, float dx, float dy) {
+// During deployment only, seek a nearby translation that keeps the whole
+// formation intact. Never push unselected hulls aside, even for one tick.
+static bool deployAt(int count, const int *ids, const bool *moving,
+                     const Vec *slots, Vec at, float heading) {
+    for (int i = 0; i < count; ++i) {
+        const Ship &u = fleet[ids[i]];
+        Vec p = Space::bounds(at + slots[i],u.r);
+        p.x = u.side ? max(p.x,W-DEPLOY_ZONE) : min(p.x,DEPLOY_ZONE);
+        if (!space.clear(p,p,u.r+.01f)) return false;
+        for (int j = 0; j < size; ++j) {
+            const Ship &other = fleet[j];
+            if (!moving[j] && other.alive() &&
+                (other.p-p).normSq() < sq(other.r+u.r+3)) return false;
+        }
+        plan[i] = {float(u.id),p,heading};
+    }
+    return true;
+}
+
+static bool planDeployment(int count, const int *ids, const bool *moving, const Vec *slots,
+                           Vec at, Vec low, Vec high, float heading) {
+    // A compressed or unusually large formation can overlap itself.
+    // Translating cannot solve that, so reject it before searching.
+    for (int i = 0; i < count; ++i)
+        for (int j = 0; j < i; ++j)
+            if ((slots[i]-slots[j]).normSq() < sq(fleet[ids[i]].r+fleet[ids[j]].r+3.01f))
+                return false;
+    if (deployAt(count,ids,moving,slots,at,heading)) return true;
+    for (int distance = 8; distance <= 120; distance += 8) {
+        Vec delta = fleet[ids[0]].forward() * -float(distance);
+        for (int i = 0; i < 16; ++i) {
+            Vec p = at+delta;
+            p = {clamp(p.x,low.x,high.x),clamp(p.y,low.y,high.y)};
+            if (deployAt(count,ids,moving,slots,p,heading)) return true;
+            delta = delta*.92387953f + delta.right()*.38268343f;
+        }
+    }
+    return false;
+}
+
+// Preview and commit share selection filtering, matching, clamping and
+// collision checks. Nothing in the fleet changes until a whole plan is valid.
+static int arrange(int n, int kind, float x, float y, int focus,
+                   int formation, float dx, float dy, bool commit) {
     if (reason || n < 1 || n > MAX_SHIPS) return 0;
+    const bool deploying = kind == Deploy;
+    if (deploying && clockTicks != 0) return 0;
+    if (!commit && !deploying && kind != Move && kind != AttackMove && kind != Regroup) return 0;
     bool targeted = kind == Focus || kind == Escort;
     if (targeted && !valid(focus)) return 0;
+    int ids[MAX_SHIPS];
+    bool moving[MAX_SHIPS]{};
     int count = 0, side = -1;
     float largest = 0;
     Vec center{};
     for (int i = 0; i < n; ++i) {
         int id = selected[i];
-        if (!valid(id)) continue;
-        Ship &u = fleet[id];
+        if (!valid(id) || moving[id]) continue;
+        const Ship &u = fleet[id];
         if (targeted && ((u.side == fleet[focus].side) != (kind == Escort) || id == focus))
             continue;
         if (side < 0) side = u.side;
-        if (u.side != side) continue;
+        if (u.side != side) {
+            if (deploying) return 0;
+            continue;
+        }
         center = center + u.p;
         largest = max(largest,u.r);
-        selected[count++] = id;
+        ids[count++] = id;
+        moving[id] = true;
     }
     if (!count) return 0;
     if (kind == Hold || kind == Auto || kind == Retreat) {
         for (int i = 0; i < count; ++i)
-            setOrder(fleet[selected[i]],kind,{},{},-1);
+            setOrder(fleet[ids[i]],kind,{},{},-1);
         report();
         return count;
     }
     center = center * (1.f/count);
     Vec at = targeted ? fleet[focus].p : (x < 0 ? center : Vec{x,y});
     Vec axis{dx,dy};
-    if (axis.normSq() < .5f) axis = at-center;
-    if (axis.normSq() < .5f) axis = fleet[selected[0]].forward();
+    if (!deploying && axis.normSq() < .5f) axis = at-center;
+    if (axis.normSq() < .5f) axis = fleet[ids[0]].forward();
     axis = axis.unit();
     Vec slots[MAX_SHIPS], offset{};
     for (int i = 0; i < count; ++i) {
@@ -318,21 +372,53 @@ API(command) int command(int n, int kind, float x, float y, int focus,
     }
     // A very large group at a diagonal can be wider than the board.
     // Compress its spacing uniformly so edge slots stay distinct.
-    float fit = min(1,min((W-2*largest)/max(1,hi.x-lo.x),
+    float left = deploying && side ? W-DEPLOY_ZONE : largest;
+    float right = deploying && !side ? DEPLOY_ZONE : W-largest;
+    float fit = min(1,min((deploying ? right-left : W-2*largest)/max(1,hi.x-lo.x),
                           (H-2*largest)/max(1,hi.y-lo.y)));
     if (fit < 1) {
         for (int i = 0; i < count; ++i) slots[i] = slots[i]*fit;
         lo = lo*fit;
         hi = hi*fit;
     }
-    at = {clamp(at.x,largest-lo.x,W-largest-hi.x),
-          clamp(at.y,largest-lo.y,H-largest-hi.y)};
+    const Vec low{left-lo.x,largest-lo.y}, high{right-hi.x,H-largest-hi.y};
+    at = {clamp(at.x,low.x,high.x),clamp(at.y,low.y,high.y)};
     int match[MAX_SHIPS+1]{};
-    matchSlots(count,center,slots,match);
-    for (int j = 1; j <= count; ++j)
-        setOrder(fleet[selected[j-1]],kind,at,slots[match[j]-1],focus);
+    matchSlots(count,ids,center,slots,match);
+    Vec assigned[MAX_SHIPS];
+    for (int i = 0; i < count; ++i) assigned[i] = slots[match[i+1]-1];
+    float heading = axis.angle();
+    if (deploying) {
+        if (!planDeployment(count,ids,moving,assigned,at,low,high,heading)) return 0;
+    } else if (!targeted) {
+        for (int i = 0; i < count; ++i)
+            plan[i] = {float(ids[i]),space.freePoint(at+assigned[i],fleet[ids[i]].r),heading};
+    }
+    if (!commit) return count;
+    for (int i = 0; i < count; ++i) {
+        Ship &u = fleet[ids[i]];
+        if (deploying) {
+            u.p = plan[i].pos;
+            u.facing = axis;
+            u.v = {};
+            setOrder(u,Auto,u.p,{},-1);
+        } else setOrder(u,kind,targeted ? at : plan[i].pos,assigned[i],focus);
+    }
     report();
     return count;
+}
+
+API(command) int command(int n, int kind, float x, float y, int focus,
+                         int formation, float dx, float dy) {
+    return arrange(n,kind,x,y,focus,formation,dx,dy,true);
+}
+
+API(preview) int preview(int n, int kind, float x, float y, int formation, float dx, float dy) {
+    return arrange(n,kind,x,y,-1,formation,dx,dy,false);
+}
+
+API(deploy) int deploy(int n, float x, float y, int formation, float dx, float dy) {
+    return arrange(n,Deploy,x,y,-1,formation,dx,dy,true);
 }
 
 static bool canShoot(const Ship &u, const Ship &v) {
@@ -639,13 +725,23 @@ API(run) int run(int ticks) {
     return clockTicks-start;
 }
 
-API(resolve) void resolve() {
-    if (reason) return;
+API(delegate) int delegate() {
+    if (reason) return 0;
+    int changed = 0;
     for (int i = 0; i < size; ++i) {
         Ship &u = fleet[i];
-        if (u.alive() && u.order != Retreat && u.order != Auto)
+        if (u.alive() && u.order != Retreat && u.order != Auto) {
             setOrder(u,Auto,u.p,{},-1);
+            ++changed;
+        }
     }
+    if (changed) report();
+    return changed;
+}
+
+API(resolve) void resolve() {
+    if (reason) return;
+    delegate();
     run(timeLimit-clockTicks);
     eventCount = 0;
 }
