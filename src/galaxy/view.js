@@ -1,9 +1,9 @@
 import { $, $$, panel, button, escape as e, tool, icon, toast, sound, prefs, closePanel, ask, inDialog } from '../ui/common.js';
 import { endTurn, advanceRivals, dismissReport, victoryCheck } from '../campaign/turns.js';
-import { encounter, settleConflict, autoConflict } from '../campaign/conflict.js';
+import { encounter, settleConflict, autoConflict, sendSupport, withdraw } from '../campaign/conflict.js';
 import { jobsPanel } from './jobs.js';
 import { bestIncomeColony } from '../campaign/employment.js';
-import { owned, forecast, fleetOf, navy, log, known, surveyed, availableRank } from '../campaign/state.js';
+import { owned, forecast, fleetOf, navy, known, surveyed, availableRank } from '../campaign/state.js';
 import { FACTIONS, TECH, FINAL_TURN } from '../campaign/catalog.js';
 import { perform } from '../campaign/actions.js';
 import { battleReport } from '../battle/report.js';
@@ -260,6 +260,17 @@ export function mountMap(game) {
   }
   function click(key,arg,more,event,node) {
     const id=+arg, other=+more;
+    if(key==='command-battle' || key==='simulate') {
+      const support=node?.closest('dialog')?.support;
+      if(support?.length) {
+        if(!sendSupport(s,support)) {
+          panels.confrontation(s);
+          toast('The supporting fleets are no longer available.','error');
+          return;
+        }
+        save();
+      }
+    }
     switch(key) {
       case 'menu': panels.gameMenu(s);break;
       case 'economy': panels.economy(s);break;
@@ -350,11 +361,10 @@ export function mountMap(game) {
         phase(); break;
       }
       case 'withdraw': {
-        const p=s.pending, f=fleetOf(s,p.lead);
-        if (!p || p.attacker!==0 || p.attack.length!==1) return;
-        f.at=p.from; f.destination=null; v.world=p.from;
-        log(s,`${f.name} withdrew from ${s.worlds[p.world].name}.`,'battle',p.world);
-        s.pending=null;closePanel(false);phase();break;
+        const from=s.pending?.from;
+        if(!withdraw(s)) return;
+        v.world=from;
+        closePanel(false);phase();break;
       }
       case 'after':
         closePanel(false);dismissReport(s);phase();break;

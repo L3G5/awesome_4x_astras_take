@@ -109,7 +109,7 @@ function playerFor(result,create) {
     ships:result.ships.map((u,i)=>{
       const {x,y,heading,maxShield,speed,damage}=tape.initial[i];
       const squad=Math.floor(seen[u.side]++ / (size[u.side]>8?4:3));
-      return {type:u.type,owner:u.owner,name:u.name,side:u.side,hp:u.before,maxHp:u.maxHp,squad,post:u.post,
+      return {type:u.type,owner:u.owner,name:u.name,uid:u.uid,fleet:u.fleet,fleetName:u.fleetName,side:u.side,hp:u.before,maxHp:u.maxHp,squad,post:u.post,
         x,y,heading,maxShield,speed,damage};
     }),
   });

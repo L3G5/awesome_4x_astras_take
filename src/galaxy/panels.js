@@ -15,7 +15,7 @@ import { standings } from '../campaign/turns.js';
 import { TYPES } from '../../work/helm/helm.js';
 import { arenaPreview, lineUp } from '../battle/lobby.js';
 import { ordersText } from '../battle/scenarios.js';
-import { encounter, refuge, captureText, commandLabel } from '../campaign/conflict.js';
+import { encounter, refuge, supportOptions, sendSupport, canWithdraw, captureText, commandLabel } from '../campaign/conflict.js';
 import './panels.css';
 
 const back = (title='Back')=>button('close-panel',title,'back','ghost');
@@ -468,27 +468,78 @@ export function victory(s) {
     foot:ended ? button('log','Logbook','journal','ghost push')+button('export','Export','download','ghost')+button('title','Title','exit','primary'):back('Return') });
 }
 
-export function confrontation(s) {
-  const p=s.pending, config=encounter(s);
+function selectSupport(s,staged) {
+  const pool=supportOptions(s);
+  if(!pool?.capacity) return confrontation(s);
+  const p=s.pending,f=s.factions[0];
+  const destination=e(s.worlds[p.world].name);
+  const el=panel({title:'Support from '+e(s.worlds[p.from].name),eyebrow:'Reinforce '+e(fleetOf(s,p.lead).name),
+    size:'support-picker',onBack:()=>confrontation(s,staged),
+    body:`<div class="stack"><p>Jump with ${e(fleetOf(s,p.lead).name)} to ${destination}. Each supporting fleet spends one order and one jump${pool.fee?' plus '+pool.fee+' credits':''}. This replaces its course. Any ship you send can be lost.</p>
+      ${label('Ready fleets',qty(f.orders,'order')+' left')}
+      ${pool.teams.map(team=>{
+        const ark=team.ships.some(u=>u.type==='colony');
+        const course=s.worlds[team.destination];
+        return `<label class="ship-check support-check">
+          <input type="checkbox" value="${team.id}" ${staged.includes(team.id)?'checked':''}>
+          ${shipArt(team.ships[0].type)}
+          <span class="grow"><b>${e(team.name)} · ${qty(team.ships.length,'ship')}</b>
+          <small>${qty(team.moves,'jump')} left${course?' · Bound for '+e(course.name):''}</small>
+          ${ark?'<small class="gold">Carries a colony ark</small>':''}</span>
+        </label>`;
+      }).join('')}
+      <p class="tiny muted">Support costs apply when you take command or delegate.</p>
+    </div>`,
+    foot:`<span class="tiny push" id="support-total" role="status"></span>${button('support-preview','Review fleets','fleet','primary')}`});
+  const boxes=$$('input',el);
+  const ids=()=>boxes.filter(b=>b.checked).map(b=>+b.value);
+  const update=()=>{
+    const n=ids().length;
+    $('#support-total',el).textContent=n?qty(n,'extra order')+(pool.fee?' · '+pool.fee*n+' credits':''):'Lead fleet only';
+    for(const box of boxes) box.disabled=!box.checked && n>=pool.capacity;
+  };
+  el.oninput=update;
+  $('[data-act="support-preview"]',el).onclick=event=>{
+    event.stopPropagation();confrontation(s,ids());
+  };
+  update();
+}
+
+export function confrontation(s,staged=[]) {
+  const p=s.pending, pool=supportOptions(s);
+  const draft=staged.length?structuredClone(s):s;
+  if(staged.length && !sendSupport(draft,staged)) return confrontation(s);
+  const config=encounter(draft);
   const w=s.worlds[p.world], team=p.attacker===0;
   const safe=refuge(s,0,team?p.from:undefined);
   const deployed = config.ships.some(u=>!u.owner && u.fleet);
   const isLone = config.ships.filter(u=>u.fleet===null).length===1 && !p.defend.length;
   const fallback = !deployed ? 'Local guards defend for this battle only.' : safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
   const posture = w.vault ? 'Gate encounter' : p.invasion ? (team?'Invasion':'Colony under attack') : team?'Fleet encounter':'Fleet intercepted';
-  const retreat = team && p.from!==p.world && p.attack.length===1 && safe===p.from;
-  panel({title:`Battle of ${e(w.name)}`,eyebrow:posture+' · Turn '+pad(s.turn),size:'medium encounter',onBack:false,focus:'#panel-title',
+  const retreat=canWithdraw(s);
+  const support=staged.length?qty(staged.length,'extra order')+(pool.fee?' · '+pool.fee*staged.length+' credits':''):'';
+  const teams=p.attack.concat(staged).map(id=>e(fleetOf(s,id).name)).join(' + ');
+  const el=panel({title:`Battle of ${e(w.name)}`,eyebrow:posture+' · Turn '+pad(s.turn),size:'medium encounter',onBack:false,focus:'#panel-title',
     body:`<div class="encounter-grid">${arenaPreview(config)}
       <div class="stack">${lineUp(config,0)}${lineUp(config,1)}</div>
       </div>
       <div class="stack battle-intel">
         <p class="lead">${config.desc}</p><p>${ordersText(config)}</p>
         <div class="row tiny">${icon('retreat',16)} ${fallback}</div>
-        ${retreat?'<small class="muted">Withdraw to return. The order and jump stay spent.</small>':''}
+        ${retreat?`<small class="muted">${p.support?'Withdraw all fleets. Orders and jumps stay spent.':'Withdrawing won’t refund the jump or order.'}</small>`:''}
         ${isLone?'<small class="muted">A lone scout defends this colony. You can delegate these encounters in Settings.</small>':''}
+      ${pool?.capacity?`<div class="support-line">
+        <div><b>${teams}</b><span>${support?support+' to join':'Ready at '+e(s.worlds[p.from].name)}</span></div>
+        ${button('support',support?'Change fleets':'Add support','fleet','small accent')}</div>`:
+        p.support?`<p class="support-line">${teams} · Deployed</p>`:''}
       </div>`,
     foot:`${retreat?button('withdraw','Withdraw','retreat','ghost push'):''}
      ${button('simulate','Delegate','auto')+button('command-battle','Take command','battle','primary')}` });
+  el.support=staged;
+  const option=$('[data-act="support"]',el);
+  if(option) option.onclick=event=>{
+    event.stopPropagation();selectSupport(s,staged);
+  };
 }
 
 export function gameMenu(s) {

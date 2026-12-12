@@ -3,7 +3,7 @@ import { service } from './voyages.js';
 import { recordBattle, tapeOf } from '../battle/recording.js';
 import { setupBattle } from '../battle/scenarios.js';
 import { FACTIONS, PLAYER, WARDENS } from './catalog.js';
-import { hash, path, pathsFrom } from './atlas.js';
+import { hash, path, pathsFrom, foldPrice } from './atlas.js';
 import { at, fleetOf, garrison, owned, hostile, relation, known, has, isLeader, perk, stars, makeFleet, log, gainXP, survey, chart, contact } from './state.js';
 
 // A campaign interrupt contains only stable campaign IDs. The tactical instance
@@ -26,6 +26,51 @@ export function startConflict(s, fleet, from) {
   return true;
 }
 
+// Only an attacking admiral can request a simultaneous jump. A scout or ark
+// can join an invasion led by a warship but cannot initiate it on its own.
+export function supportOptions(s) {
+  const p=s.pending, f=s.factions[PLAYER];
+  if(!p?.manual || p.attacker!==PLAYER || p.support || s.acting!==PLAYER ||
+    s.phase!=='player' || s.victory || s.report || p.attack.length!==1) return null;
+  const fee=foldPrice(s,p.from,p.world,PLAYER);
+  const teams=at(s,p.from).filter(t=>t.owner===PLAYER && t.moves>0);
+  const capacity=Math.min(teams.length,f.orders,fee?Math.floor(f.credits/fee):Infinity);
+  return teams.length && Number.isFinite(fee)?{teams,capacity,fee}:null;
+}
+
+// Revalidate the entire selection before spending a single order. The same
+// command runs on a disposable copy for the preview and once on deployment.
+export function sendSupport(s,ids) {
+  const pool=supportOptions(s);
+  if(!pool || !Array.isArray(ids) || !ids.length || ids.length>pool.capacity ||
+    new Set(ids).size!==ids.length || !ids.every(id=>pool.teams.some(team=>team.id===id))) return false;
+  const p=s.pending,f=s.factions[PLAYER],teams=pool.teams.filter(t=>ids.includes(t.id));
+  f.orders-=teams.length;f.credits-=pool.fee*teams.length;
+  p.support=teams.map(t=>t.id);
+  for(const team of teams) {
+    team.moves--;team.at=p.world;team.destination=null;delete team.recent;
+    p.attack.push(team.id);
+  }
+  log(s,teams.map(t=>t.name).join(', ')+' joined '+fleetOf(s,p.lead).name+' at '+s.worlds[p.world].name+'.','fleet',p.world);
+  return true;
+}
+
+export function canWithdraw(s) {
+  const p=s.pending;
+  return p?.attacker===PLAYER && p.from!==p.world && p.attack.length===1+(p.support?.length||0) &&
+    refuge(s,PLAYER,p.from)===p.from;
+}
+
+export function withdraw(s) {
+  if(!canWithdraw(s)) return false;
+  const p=s.pending, teams=p.attack.map(id=>fleetOf(s,id));
+  for(const team of teams) {
+    team.at=p.from;team.destination=null;delete team.recent;
+  }
+  log(s,teams.map(t=>t.name).join(', ')+' withdrew from '+s.worlds[p.world].name+'.','battle',p.world);
+  s.pending=null;return true;
+}
+
 export function vessel(s,owner,ship,fleet = null,squad = 0) {
   const type = ship.type, base = TYPES[type], rank = stars(ship);
   const armor = 1 + Number(isLeader(s,owner,0))*.15 + Number(has(s,owner,'shield'))*.2;
@@ -34,6 +79,7 @@ export function vessel(s,owner,ship,fleet = null,squad = 0) {
   const bonus = ship.post==='keeper'?45:ship.post==='echo'?25:0;
   return {
     post:ship.post,owner,type,uid:ship.uid,name:ship.name,fleet,hp:ship.hp,rank,squad,
+    fleetName:fleet==null?'Local guard':fleetOf(s,fleet)?.name,
     maxShield:Math.round(base.maxShield*armor)+bonus,speed:base.speed*engines*(ship.post==='echo'?1.3:1),damage:base.damage*damage,
   };
 }
@@ -119,7 +165,7 @@ export function commandLabel(result) {
 }
 export function describeBattle(config,simulation) {
   const ships = simulation.ships.map(unit=>({
-    uid:unit.uid, fleet:unit.fleet, name:unit.name, type:unit.type, side:unit.side,...(unit.post?{post:unit.post}:{}),
+    uid:unit.uid, fleet:unit.fleet, ...(unit.fleetName?{fleetName:unit.fleetName}:{}), name:unit.name, type:unit.type, side:unit.side,...(unit.post?{post:unit.post}:{}),
     owner:unit.owner, hp:unit.hp > 0 ? Math.ceil(unit.hp) : 0,
     before:config.ships[unit.id].hp ?? unit.maxHp,maxHp:unit.maxHp,
     escaped:unit.escaped,kills:unit.kills,damage:Math.round(unit.dealt),
@@ -140,7 +186,7 @@ export function settleConflict(s,config,sim,delegated = false) {
   const fallback = new Map();
   for (const id of [...p.attack,...p.defend]) {
     const f = fleetOf(s,id);
-    fallback.set(id,refuge(s,f.owner,id === p.lead ? p.from : undefined));
+    fallback.set(id,refuge(s,f.owner,id===p.lead || p.support?.includes(id)?p.from:undefined));
   }
   for (const id of [...p.attack,...p.defend]) {
     const f = fleetOf(s,id), lost = p.attack.includes(id) !== attackWins;

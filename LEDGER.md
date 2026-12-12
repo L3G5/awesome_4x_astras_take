@@ -38,7 +38,10 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Give colonies automatic assignments and optional manual control with before and after forecasts.
 - [x] Protect crews and existing buildings in the economic forecasts and handle a stranded last ark.
 - [x] Make keyboard and touch command reliable across transitions, with the system motion preference respected.
-- [ ] Preserve campaign fleet identities in tactical selection and test the new puzzle scenarios.
+- [x] Preserve campaign fleet identities in tactical selection and allow supporting fleets to join.
+- [x] Steer formations from the keyboard and guide focus through the first lesson.
+- [ ] Give each new tactical puzzle a separate mission result, a hint, practice and a retry.
+- [ ] Compare job management, support, collision and navigation under normal play and edge cases.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
 - [ ] Make it easy to start a specific battle from a link and to share a fleet setup.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
@@ -116,3 +119,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 18:52 — [Colony jobs](work/population/) include automatic priorities, an editable draft and explicit assignments. The jobs screen projects yields, the next worker, project time and payroll risk. A science change can delay the technology which affects work that turn. Checked the turn-five fork with a laboratory, a frigate and Orbital works.
 - 18:54 — All 480 integrated-run outcomes and ending turns matched the job prototype. Checked 11,520 assignment combinations and two ways to keep Peregrine in service. The five new or changed population journeys passed on local Chromium, Firefox and WebKit. Growth, job changes, the last ark and the earlier colony comparison are all covered.
 - 18:55 — Rebuilt after adding a growth log and refining mobile labels. Lint, Node, native C++ and WebAssembly checks passed. Started all 45 browser journeys. Recorded the worker illustrations and prompt in [the art notes](docs/art-direction.md).
+- 18:58 — All 45 local Chromium journeys passed for 0.11. Started campaign support and named command groups. Each fleet at the approach can choose to join, spend its own jump and pay its own fare.
+- 19:11 — [0.11.0 from 5d23c90 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49013044705). All 45 journeys passed in Chromium, Firefox, WebKit and on the public site in Chrome.
+- 19:11 — Seven [support tests](tests/support.test.js) passed for withdrawal, stale selections, a low-tide fee, battle resolution, named groups and old saves. On a 740×360 phone the support option first fell below a scroll boundary. Moved it alongside the map. Checked both 740×360 and 320×568 again.
+- 19:14 — Moved Review fleets away from the following Take command button after rapid phone input triggered the double-tap guard. The three changed encounter journeys passed locally on Chromium, Firefox and WebKit.
+- 19:16 — Added keyboard movement, heading and deployment in open space, plus guided focus in Flight school. Follow-up reviews are investigating the new construction and staffing choices, support costs and movement across the four battlefields.
+- 19:20 — WebKit accepted an arrow in the previous orientation just after rotating the window. Read the field size before steering. The open-space test passed three consecutive times on WebKit. All 49 browser journeys passed on local Chromium alongside lint, Node and C++ checks. The jobs review identified two inconsistent arrival estimates while researching Living domes. The next update will bring those into agreement.

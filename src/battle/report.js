@@ -32,11 +32,12 @@ export function battleReport(result,options = {}) {
   const win = result.winner === 0;
   const table = side=>{
     const ships = result.ships.filter(u=>u.side === side);
+    const multi=new Set(ships.map(u=>u.fleet)).size>1;
     return `<div class="outcome-side">
       ${label(`<b class="${side ? 'red' : 'cyan'}">${sideName(result,side)}</b>`,`${lost(ships)} lost / ${ships.length}`)}
       ${ships.map(u=>`<div class="outcome-ship ${u.hp <= 0 ? 'lost':''}">
           ${shipArt(u.type)}
-          <div class="grow"><h4>${e(u.name)}${u.post ? `<span class="gold"> · ${postName(u.post)}</span>` : ''}</h4><small>${u.owner !== (side ? result.enemy : 0) ? FACTIONS[u.owner].short+' · ' : ''}${SHIPS[u.type].name} · ${u.damage} damage · ${u.kills} ${u.kills===1?'kill':'kills'}</small></div>
+          <div class="grow"><h4>${e(u.name)}${u.post ? `<span class="gold"> · ${postName(u.post)}</span>` : ''}</h4><small>${multi && u.fleetName?e(u.fleetName)+' · ':''}${u.owner !== (side ? result.enemy : 0) ? FACTIONS[u.owner].short+' · ' : ''}${SHIPS[u.type].name} · ${u.damage} damage · ${u.kills} ${u.kills===1?'kill':'kills'}</small></div>
           <span class="tiny ${u.hp <= 0 ? 'red' : u.hp < u.before ? 'gold':'cyan'}">${u.stranded ? 'Stranded' : u.escaped ? 'Escaped' : u.hp <= 0 ? 'Lost' : u.hp+' / '+u.maxHp}</span>
         </div>`).join('')}
       </div>`;

@@ -16,12 +16,15 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
+**Send support.** On the first turn, jump First Light to the guarded gate. Select **Add support**, check **Wayfarer** and review the two fleets together. The extra order and jump are spent only when you take command or delegate. Press **1** to send First Light forward and **2** to send Wayfarer around the flank. On a phone, recall each fleet by name in **Groups**. Pick any ship to override just its orders. A colony ark can join too, at the risk of losing your next settlement.
+
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
 | Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet |
 | Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
+| Aim in open space | M, X, D or Q, then arrows to aim and [ or ] to rotate. Hold Shift for precision. Enter confirms | Pick an order and tap its destination |
 | Pick by name | V opens Targets, arrows browse and Enter confirms. Press C first to escort | Tap Targets to select, move, focus or escort |
 | Queue stops | Shift-right-click or Q before the next order. Backspace clears queued stops | Tap Queue for the next point or a final enemy. The × removes future stops |
 | Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap Groups to build or recall a selection |

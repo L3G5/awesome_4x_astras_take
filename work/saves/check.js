@@ -127,6 +127,10 @@ function checkPending(s, world) {
     && (p.attacker === PLAYER || p.defender === PLAYER || foes.some(f => f.owner === PLAYER))
     && sameIds(p.attack, allies) && sameIds(p.defend, foes) && p.attack.includes(p.lead),
     'The pending battle no longer matches the fleets in orbit.')
+  if (p.support!=null) {
+    check(p.attacker===PLAYER && unique(p.support,id=>id!==p.lead && p.attack.includes(id))
+      && p.support.length>0 && p.support.length===p.attack.length-1, 'A supporting fleet is missing.')
+  }
   const count = [...allies, ...foes].reduce((n, f) => n + f.ships.length, invasion ? garrison(site).length : 0)
   check(count <= LIMITS.ships, 'The pending battle exceeds the ship limit.')
 }
@@ -138,7 +142,7 @@ function checkReport(r, world, turn) {
     && flag(r.ourVictory) && flag(r.delegated) && flag(r.captured) && (r.prize === null || text(r.prize))
     && list(r.falls, f => record(f) && world(f.id) && int(f.count, 1)), 'A battle report is incomplete.')
   check(list(r.ships, u => record(u) && key(SHIPS, u.type) && owner(u.owner) && int(u.side, 0, 1)
-    && text(u.name) && (u.fleet === null ? int(u.uid, -LIMITS.ships, -1) : int(u.fleet, 1) && int(u.uid, 1))
+    && text(u.name) && (u.fleetName==null || text(u.fleetName)) && (u.fleet === null ? int(u.uid, -LIMITS.ships, -1) : int(u.fleet, 1) && int(u.uid, 1))
     && int(u.maxHp, 1) && int(u.before, 1, u.maxHp) && int(u.hp, 0, u.maxHp) && flag(u.escaped)
     && int(u.kills) && int(u.damage), 2, LIMITS.ships), 'A battle report has invalid ship data.')
   check(new Set(r.ships.map(u => u.uid)).size === r.ships.length && new Set(r.ships.map(u => u.side)).size === 2,

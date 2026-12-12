@@ -81,6 +81,29 @@ export class Board {
       this.cx = unit.x;this.cy = unit.y;this.constrain();
     }
   }
+  // Keep keyboard positions in battlefield coordinates across rotations and
+  // zoom. World X points up on a portrait display.
+  steer(dx,dy,fine,spin=0) {
+    if(this.drag || this.pinch) return;
+    // An arrow can arrive after CSS layout but before ResizeObserver.
+    if(Math.abs(this.w-this.canvas.clientWidth)>=1 || Math.abs(this.h-this.canvas.clientHeight)>=1) this.resize();
+    const deploying=this.handlers.aim()==='deploy';
+    const step=fine?10:50;
+    const pin=this.pin??{x:deploying?DEPLOY_ZONE/2:this.cx,y:this.cy};
+    pin.x=clamp(pin.x+(this.tall?-dy:dx)*step,20,(deploying?DEPLOY_ZONE:WIDTH)-20);
+    pin.y=clamp(pin.y+(this.tall?dx:dy)*step,20,HEIGHT-20);
+    if(spin) pin.heading=((pin.heading||0)+spin*Math.PI/(fine?36:8))%TAU;
+    this.pin=pin;
+    this.pointer=null;this.hover=null;
+    this.canvas.focus({preventScroll:true});
+    this.reveal(pin);
+    this.dirty=true;
+  }
+  releasePin() {
+    if(!this.pin) return;
+    this.pin=null;this.dirty=true;
+    this.handlers.onRelease?.();
+  }
   hit(pos,touch) {
     let picked = null, nearest = Infinity;
     for (const unit of this.sim.ships.filter(u=>u.alive)) {
@@ -122,6 +145,7 @@ export class Board {
       e.preventDefault(); this.magnify(Math.exp(-e.deltaY*.0014),client(e));
     };
     canvas.onpointerdown = event=>{
+      this.releasePin();
       event.preventDefault();
       const p = client(event), touch = event.pointerType !== 'mouse';
       canvas.setPointerCapture(event.pointerId);
@@ -136,6 +160,7 @@ export class Board {
         shift:event.shiftKey,additive:event.shiftKey || event.ctrlKey || event.metaKey, moved:false };
     };
     canvas.onpointermove = event=>{
+      this.releasePin();
       const p = client(event), old = this.pointers.get(event.pointerId);
       if (!old) {
         this.pointer = event.pointerType==='mouse'?p:null;
@@ -298,6 +323,7 @@ export class Board {
     if(mark) this.pointerMark(mark);
     this.cursor();
     if (this.zoom>1.12) this.radar();
+    if (this.pin) this.pinMark();
   }
   // A small wing needs a consistent mark above bright impacts and body bars.
   // Keep the brackets upright when the phone rotates the play field.
@@ -398,12 +424,12 @@ export class Board {
     if (!this.handlers.preview || d?.radar || d?.panning || this.pinch) return;
     const facing=d?.button===2 && d.moved;
     const gesture=d?.touch && d.moved;
-    if (!facing && !gesture && !['move','attackMove','deploy'].includes(aim)) return;
+    if (!facing && !gesture && !this.pin && !['move','attackMove','deploy'].includes(aim)) return;
     const anchor=facing?d.start:d?.pos || this.pointer;
-    if(!anchor || this.overRadar(anchor)) return;
-    const from=this.point(anchor);
+    if(!this.pin && (!anchor || this.overRadar(anchor))) return;
+    const from=this.pin || this.point(anchor);
     const to=facing && this.point(d.pos);
-    const heading=facing?Math.atan2(to.y-from.y,to.x-from.x):undefined;
+    const heading=facing?Math.atan2(to.y-from.y,to.x-from.x):this.pin?.heading;
     const slots=this.handlers.preview(from,heading);
     const append=(d?.shift || this.handlers.queueing?.()) && aim!=='deploy';
     const color=aim==='attackMove'||append?gold:blue;
@@ -629,6 +655,23 @@ export class Board {
     } else {
       c.strokeStyle = color;
       c.lineWidth=2*k;circle(c,v.x,v.y,17+81*Math.sqrt(t));c.stroke();
+    }
+    c.restore();
+  }
+  pinMark() {
+    const {x,y}=this.screen(this.pin);
+    const c=this.c;
+    c.save();c.translate(x,y);
+    c.strokeStyle='#07131fe6';c.lineWidth=4;
+    c.beginPath();c.arc(0,0,10,0,TAU);
+    for(let i=0;i<4;i++) {
+      c.moveTo(5,0);c.lineTo(17,0);c.rotate(Math.PI/2);
+    }
+    c.stroke();c.lineWidth=1.5;c.strokeStyle=gold;c.stroke();
+    if(this.pin.heading!=null) {
+      c.rotate(this.pin.heading-(this.tall?Math.PI/2:0));
+      c.beginPath();c.moveTo(26,0);c.lineTo(16,-5);c.lineTo(16,5);
+      c.fillStyle=gold;c.fill();
     }
     c.restore();
   }

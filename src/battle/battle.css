@@ -450,3 +450,10 @@ button.target-text:hover{border-color:var(--gold)}
  .practice-compare small{font-size:10px;letter-spacing:0}
  .practice-compare span,.practice-compare p{font-size:12px}
 }
+.wing>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:144px}
+.wing-picker .btn,.crew-checks .ship-check .grow{overflow-wrap:anywhere;min-width:0}
+.group-editor #slot{min-width:0}
+@media (max-width:760px),(max-height:560px){
+ .wings .wing:first-child{max-width:80px}
+ .wings .wing:first-child>span{white-space:normal}
+}

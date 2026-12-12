@@ -3,7 +3,7 @@ import { FACTIONS, SHIPS } from '../campaign/catalog.js';
 
 // A fixed-order list keeps a ship in the same place while aim modes change.
 // It also gives touch and keyboard users an exact alternative to canvas hits.
-export function targetList({sim,aim,selected,queued,onPick,onBack}) {
+export function targetList({sim,aim,selected,queued,suggestion=null,onPick,onBack}) {
   const canOrder=selected.size>0;
   const friends=sim.ships.filter(u=>u.alive && !u.side);
   const foes=sim.ships.filter(u=>u.alive && u.side);
@@ -35,7 +35,9 @@ export function targetList({sim,aim,selected,queued,onPick,onBack}) {
     foot:`<span class="push tiny muted">Use the arrow keys to browse. Enter confirms.</span>${button('close-panel','Back to battle','back','small')}`,
   });
   const items=$$('.mark:enabled',el);
-  items[0]?.focus({preventScroll:true});
+  const suggested=suggestion==null?null:items.find(node=>node.dataset.act==='mark/focus/'+suggestion);
+  (suggested || items[0])?.focus({preventScroll:true});
+  suggested?.scrollIntoView({block:'nearest'});
   el.onkeydown=event=>{
     const jump={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1}[event.key];
     if(!jump || !items.length) return;
