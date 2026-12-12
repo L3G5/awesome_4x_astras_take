@@ -8,12 +8,14 @@ import { assertCampaign } from '../work/saves/check.js';
 import { ADMIRALS } from './campaign/catalog.js';
 import { openSkirmish } from './battle/lobby.js';
 import { startPatrol } from './battle/patrol-view.js';
+import { practiceBattle } from './battle/recording.js';
 import { mountBattle } from './battle/view.js';
 import { mountMap } from './galaxy/view.js';
 
 let screen, incoming, loading = false, mode = 'title';
 const game = {
   campaign:null,
+  practice,
   save() {
     if (!game.campaign) return false;
     const saved = write('campaign',game.campaign);
@@ -67,6 +69,32 @@ function change(name,mount,options) {
   document.body.dataset.screen = name;
   sound.scene(name);
   screen = mount(game,options);
+}
+
+// Rehearsals are a temporary screen. Keep the exact campaign, undo stack,
+// original match or patrol under it and never run their finish callbacks.
+function practice(result,tick,returnToReplay) {
+  const root=$('#app');
+  const prior={screen,mode,scene:sound.current,nodes:[...root.childNodes]};
+  function leave() {
+    closePanel(false);clearToast();
+    screen?.destroy?.();
+    root.replaceChildren(...prior.nodes);
+    screen=prior.screen;
+    document.body.dataset.screen=mode=prior.mode;
+    sound.scene(prior.scene);
+    returnToReplay();
+  }
+  function retry() {
+    const round=practiceBattle(result,tick);
+    closePanel(false);clearToast();
+    if(screen!==prior.screen) screen?.destroy?.();
+    document.body.dataset.screen=mode='battle';
+    sound.scene('battle');
+    const practice={original:result,tick,sim:round.sim,retry};
+    screen=mountBattle(game,{config:round.config,practice,exit:leave});
+  }
+  retry();
 }
 
 function exportGame() {

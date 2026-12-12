@@ -437,3 +437,16 @@ button.target-text:hover{border-color:var(--gold)}
  #deploy-tools:not([hidden])+.instant-message.show.good{top:auto;bottom:4px}
 }
 .mark:disabled{opacity:.45;filter:grayscale(.7)}
+.practice-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:14px}
+.practice-compare section{display:grid;gap:4px;background:#102235;border-left:2px solid #496985;padding:12px 15px}
+.practice-compare section+section{border-color:var(--gold);background:#fdbc6d0f}
+.practice-compare small{font:500 11px var(--mono);letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
+.practice-compare span,.practice-compare p{font-size:13px;color:#c5d4e4}
+.practice-compare p{grid-column:1/-1}
+.practicing .combat-name .eyebrow,.practicing #b-hint strong{color:var(--gold)}
+@media(max-width:620px),(max-height:540px){
+ .practice-compare{gap:7px;margin-bottom:8px}
+ .practice-compare section{padding:9px;gap:4px}
+ .practice-compare small{font-size:10px;letter-spacing:0}
+ .practice-compare span,.practice-compare p{font-size:12px}
+}

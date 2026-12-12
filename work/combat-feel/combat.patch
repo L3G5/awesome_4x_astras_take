@@ -1,0 +1,181 @@
+--- board.js
++++ board.js
+@@ -7,6 +7,7 @@
+ const tint = unit => unit.side ? red : blue;
+ const scaleHull = {scout:3.6,frigate:4.1,cruiser:4.3,carrier:4.4,colony:4};
+ const engines = {scout:[0],frigate:[-.063,.063],cruiser:[-.125,0,.125],carrier:[-.15,0,.15],colony:[-.075,.075],warden:[-.122,0,.122]};
++const lives = {shot:.2,hit:.34,ability:.45};
+ const screenDistance = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+ export class Board {
+@@ -21,6 +22,7 @@
+     this.pointers = new Map();
+     this.rocks = sim.rocks.map((r,i)=>asteroid(i));
+     this.trails = sim.ships.map(()=>[]);
++    this.radii = new Float32Array(sim.ships.length);
+     this.drag = null;
+     this.shake = 0;
+     this.home();
+@@ -198,7 +200,12 @@
+   update(events) {
+     for (const event of events) {
+       if (event.type === 'destroy' && prefs.shake && !prefs.reduced) this.shake = 4;
+-      this.fx.push({ ...event,life:event.type === 'shot' ? .2 : event.type === 'hit' ? .34 : 1.6 });
++      const fx={...event,life:lives[event.type] ?? 1.6};
++      if(event.type==='hit') {
++        const source=this.sim.ships[event.source];
++        fx.angle=Math.atan2(source.y-event.y,source.x-event.x);
++      }
++      this.fx.push(fx);
+     }
+     this.fx = this.fx.filter(f=>f.time + f.life > this.sim.time).slice(-360);
+     for (const unit of this.sim.ships) {
+@@ -210,6 +217,8 @@
+   render(now,selected,aim) {
+     const { c,w,h,dpr,scale:sc } = this;
+     if (!w || !h) return;
++    this.detail=selected.size>0 && selected.size<=6 &&
++      (selected.size===1 || this.sim.ships.some(u=>u.alive && !u.side && !selected.has(u.id)));
+     this.dirty=false;
+     this.now = prefs.reduced ? 0 : now*.001;
+     c.setTransform(dpr,0,0,dpr,0,0);
+@@ -280,12 +289,36 @@
+     if(top?.alive) this.unit(top,k,selected.has(top.id),true);
+     this.plan(aim,k);
+     for (const effect of this.fx) this.effect(effect,k);
++    if (this.detail) this.brackets(selected,k);
+     c.restore();
+     const mark=this.handlers.lesson?.();
+     if(mark) this.pointerMark(mark);
+     this.cursor();
+     if (this.zoom>1.12) this.radar();
+   }
++  // A small wing needs a consistent mark above bright impacts and body bars.
++  // Keep the brackets upright when the phone rotates the play field.
++  brackets(selected,k) {
++    const c=this.c;
++    c.save();
++    c.lineJoin='round';c.lineCap='round';
++    for (const id of selected) {
++      const u=this.sim.ships[id];
++      if(!u?.alive) continue;
++      const x=Math.max(7,this.radii[id]/k+2), h=clamp(x*.41,2.8,10);
++      c.save();c.translate(u.x,u.y);
++      if (this.tall) c.rotate(Math.PI/2);
++      c.scale(k,k);c.beginPath();
++      for(const side of [-1,1]) {
++        c.moveTo(side*(x-2.5),-h-2);c.lineTo(side*x,-h);
++        c.lineTo(side*x,h);c.lineTo(side*(x-2.5),h+2);
++      }
++      c.strokeStyle='#031020';c.lineWidth=4.3;c.stroke();
++      c.strokeStyle=u.side?'#ffe6db':'#caffff';c.lineWidth=2;c.stroke();
++      c.restore();
++    }
++    c.restore();
++  }
+   pointerMark(mark) {
+     const {x,y}=this.screen(mark);
+     const c=this.c;
+@@ -421,7 +454,20 @@
+     c.save();c.globalAlpha = selected ? .84 : .35;
+     c.strokeStyle=color;c.lineWidth=1.4*k;c.setLineDash([6*k,5*k]);c.lineDashOffset=-this.now*14*k;
+     c.beginPath();c.moveTo(u.x,u.y);c.lineTo(dest.x,dest.y);c.stroke();c.setLineDash([]);
+-    circle(c,dest.x,dest.y,(u.focus>=0 ? 14:4)*k);c.stroke();
++    if(selected && this.detail && u.focus<0 && screenDistance(u,dest)>18*k) {
++      // Point into the assigned slot along the route, keeping the same
++      // footprint as the formation preview on compact screens.
++      c.translate(dest.x,dest.y);c.rotate(Math.atan2(dest.y-u.y,dest.x-u.x));
++      const r=clamp(u.r/k*.62,5.7,9)*k;
++      c.lineJoin='round';c.globalAlpha=1;
++      c.beginPath();c.moveTo(r,0);c.lineTo(-.78*r,-.74*r);
++      c.lineTo(-.36*r,0);c.lineTo(-.78*r,.74*r);c.closePath();
++      c.fillStyle='#081626';c.fill();
++      c.lineWidth=3.5*k;c.strokeStyle='#041020';c.stroke();
++      c.lineWidth=1.6*k;c.strokeStyle=color;c.stroke();
++    } else {
++      circle(c,dest.x,dest.y,(u.focus>=0 ? 14:4)*k);c.stroke();
++    }
+     c.restore();
+   }
+   unit(u,k,selected,inspected=false) {
+@@ -441,16 +487,22 @@
+     const d=inspected?nominal:clamp(room*.85,nominal*.68,nominal);
+     const vessel = u.owner===4 && u.type==='frigate' ? 'warden':u.type;
+     const r = d*.55;
++    this.radii[u.id]=r;
+     c.save();c.translate(u.x,u.y);
+     glow(c,0,0,r*1.7,'#030814',.85);
+     if (u.abilityDuration > 0) {
+       const range = ['carrier','colony'].includes(u.type) ? 200 : r*1.06;
+       c.fillStyle=color+'15';c.strokeStyle=gold+'bc';c.lineWidth=k;
+       circle(c,0,0,range);c.fill();c.stroke();
+-      c.strokeStyle=gold+'66';circle(c,0,0,r*1.12+Math.sin(this.now*5)*3);c.stroke();
++      if (range===200) {
++        c.strokeStyle=gold+'66';circle(c,0,0,r*1.12+Math.sin(this.now*5)*3);c.stroke();
++      }
+     }
+     c.save(); c.rotate(u.heading);
+     const lit = selected || u === this.hover;
++    if (selected && this.detail && crowded && !inspected) {
++      c.fillStyle=color+'29';circle(c,0,0,r);c.fill();
++    }
+     if (lit && (!crowded || inspected)) {
+       c.lineWidth=k*1.2;c.strokeStyle=color;
+       c.fillStyle=color+'13';circle(c,0,0,r);c.fill();
+@@ -490,7 +542,7 @@
+       };
+       arc(1.1*Math.PI,u.shield/Math.max(1,u.maxShield),u.side?'#ffd2b1':'#95d1ff');
+       arc(.1*Math.PI,u.hp/u.maxHp,u.hp/u.maxHp<.3?gold:color);
+-      if(selected || u.side) {
++      if((selected && !this.detail) || u.side) {
+         c.fillStyle=color;
+         const y=-(radius+1);
+         if(u.side) {
+@@ -532,10 +584,35 @@
+       c.lineWidth=2.2*k;c.strokeStyle=gradient;
+       c.beginPath();c.moveTo(v.x,v.y);c.lineTo(x,y);c.stroke();
+       c.strokeStyle=color+'35';c.lineWidth=7*k;c.stroke();
+-      glow(c,x,y,13*k,color);
++      glow(c,x,y,8*k,color,.7);
+     } else if (v.type === 'hit') {
+-      glow(c,v.x,v.y,23*k*(1+t),color,.55);
+-      c.strokeStyle=color;c.lineWidth=1.8*k;circle(c,v.x,v.y,(8+17*t)*k);c.stroke();
++      // React on the side of the hull facing the incoming pulse. Avoid
++      // painting an expanding disk over the entire cluster.
++      const radius=clamp(this.radii[v.target]*.78,5*k,21*k);
++      const offset=prefs.reduced?0:5*t*k;
++      c.translate(v.x,v.y);c.rotate(v.angle);
++      glow(c,radius,0,radius*.8+4*k,color,.65);
++      c.strokeStyle=color;c.lineWidth=2*k;
++      c.beginPath();c.arc(0,0,radius+offset,-.87,.87);c.stroke();
++      if(!prefs.reduced) {
++        c.lineWidth=k;c.strokeStyle='#fff2df';c.beginPath();
++        for (const i of [-1,1]) {
++          c.moveTo(radius+offset,i*(k+offset));
++          c.lineTo(radius+offset+2*k,i*(5*k+offset*2));
++        }
++        c.stroke();
++      }
++    } else if (v.type === 'ability') {
++      // A short accent follows the hull. Keep the persistent support radius.
++      const u=this.sim.ships[v.source];
++      if (u.alive) {
++        const radius=this.radii[u.id]+(prefs.reduced ? 5 : 4+12*t)*k;
++        c.strokeStyle=gold;c.lineWidth=2*k;
++        for(let i=0;i<3;i++) {
++          const a=TAU*i/3;
++          c.beginPath();c.arc(u.x,u.y,radius,a-.32,a+.32);c.stroke();
++        }
++      }
+     } else if (v.type === 'destroy') {
+       const r = 96*(1-Math.pow(1-t,4));
+       glow(c,v.x,v.y,15+r,'#ff6629',1-t);glow(c,v.x,v.y,8+r*.53,'#ffe0a3',1-t);
+@@ -547,7 +624,7 @@
+         c.fillRect(v.x+Math.cos(a)*rr,v.y+Math.sin(a)*rr,k*2,k*2);
+       }
+     } else {
+-      c.strokeStyle = v.type === 'ability' ? gold : color;
++      c.strokeStyle = color;
+       c.lineWidth=2*k;circle(c,v.x,v.y,17+81*Math.sqrt(t));c.stroke();
+     }
+     c.restore();

@@ -66,7 +66,7 @@ export function startPatrol(game,exit) {
       won?'Rescue complete':run.outcome==='draw'?'Passage blocked':'Patrol lost';
     const stage=ready?'Briefing':picking || won?'Victory':run.outcome==='draw'?'Draw':'Defeat';
     const back=()=>view(run,previous);
-    const archive=i=>battleReport(run.reports[i],{archived:true,onBack:back});
+    const archive=i=>battleReport(run.reports[i],{archived:true,onBack:back,onPractice:game.practice});
     const latest=run.reports.length-1;
     const foot=ready ?
       button('patrol-back','Change choice','back','ghost push')+
@@ -93,7 +93,7 @@ export function startPatrol(game,exit) {
       sound.play('click');
       if(key==='patrol-choice') view(choose(run,arg),run);
       if(key==='patrol-report') archive(+arg);
-      if(key==='patrol-watch') watchBattle(run.reports[latest],()=>archive(latest));
+      if(key==='patrol-watch') watchBattle(run.reports[latest],()=>archive(latest),game.practice);
       if(key==='patrol-back') view(previous);
       if(key==='patrol-depart') launch(run);
       if(key==='patrol-again') launch(newPatrol());

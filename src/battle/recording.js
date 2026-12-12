@@ -11,14 +11,14 @@ const MAX_BYTES = 72_000;
 const tickOf = sim=>Math.round(sim.time*HZ);
 const selection = ids=>Array.from(new Set(typeof ids==='number'?[ids]:ids));
 
-export function recordBattle(config) {
-  const sim=createBattleSync(config);
+export function recordBattle(config,version=HELM_VERSION) {
+  const sim=createBattleSync(config,version);
   const initial=sim.ships.map((ship,i)=>({
     x:config.ships[i].x, y:config.ships[i].y, heading:config.ships[i].heading ?? (ship.side ? Math.PI : 0),
     maxShield:ship.maxShield, speed:ship.speed, damage:ship.damage,
   }));
   const inputs=[];
-  sessions.set(sim,{version:HELM_VERSION,arena:config.arena,biome:config.biome,seed:config.seed,initial,inputs});
+  sessions.set(sim,{version,arena:config.arena,biome:config.biome,seed:config.seed,initial,inputs});
   let bytes=0;
   function add(command, ids=[], options={}) {
     if(!sessions.has(sim)) return;
@@ -28,7 +28,7 @@ export function recordBattle(config) {
     if (inputs.length>=MAX_INPUTS || bytes>MAX_BYTES) sessions.delete(sim);
     else inputs.push(input);
   }
-  const {order,ability,deploy,resolve}=sim;
+  const {order,ability,deploy,resolve,delegate}=sim;
   sim.order=(ids,command,options)=>{
     const n=order(ids,command,options);
     if(n) add(command,ids,options);
@@ -43,6 +43,12 @@ export function recordBattle(config) {
     const n=deploy(ids,options);
     if(n) add('deploy',ids,options);
     return n;
+  };
+  // A rehearsal can begin after a handoff. Keep that command in its
+  // recording even when the player later takes control of a ship.
+  sim.delegate=()=>{
+    if(!sim.reason) add('delegate');
+    return delegate();
   };
   sim.resolve=()=>{
     if (!sim.reason && inputs.length) add('delegate');
@@ -92,22 +98,25 @@ function execute(sim,i) {
 
 // Rebuild a disposable, deterministic instance to rewind, advancing at most
 // the game's time limit. The saved result never receives live ship objects.
-export function playback(result) {
+function playerFor(result,create) {
   if(!playableTape(result)) throw new Error('Recording unavailable');
   const tape=result.replay;
+  const size=[0,0],seen=[0,0];
+  for(const ship of result.ships) size[ship.side]++;
   const config=setupBattle({
     name:result.name,enemy:result.enemy,arena:tape.arena,seed:tape.seed,biome:tape.biome,
     blue:[],red:[],
     ships:result.ships.map((u,i)=>{
       const {x,y,heading,maxShield,speed,damage}=tape.initial[i];
-      return {type:u.type,owner:u.owner,name:u.name,side:u.side,hp:u.before,maxHp:u.maxHp,
+      const squad=Math.floor(seen[u.side]++ / (size[u.side]>8?4:3));
+      return {type:u.type,owner:u.owner,name:u.name,side:u.side,hp:u.before,maxHp:u.maxHp,squad,post:u.post,
         x,y,heading,maxShield,speed,damage};
     }),
   });
   let sim,index=0,tick=0;
   function seek(to) {
     to=Math.max(0,Math.min(tape.ticks,Math.floor(to)));
-    if (!sim || to<tick) {sim=createBattleSync(config,tape.version);index=0;tick=0;}
+    if (!sim || to<tick) {sim=create(config,tape.version);index=0;tick=0;}
     const events=[];
     const step=end=>{
       const n=end-tick;
@@ -127,4 +136,19 @@ export function playback(result) {
   seek(0);
   return { config,seek,ticks:tape.ticks,get tick(){return tick;},get sim(){return sim;},
     get lastOrder(){return tape.inputs[index-1];} };
+}
+export function playback(result) {
+  return playerFor(result,createBattleSync);
+}
+
+// Reissue precisely the prefix up to the chosen tick. Current commands
+// remain in effect. Later commands and future waypoints belong to the
+// original timeline. A practice record can be replayed independently.
+export function practiceBattle(result,tick) {
+  if(!playableTape(result) || !Number.isInteger(tick) || tick<0 || tick>=result.replay.ticks)
+    throw new Error('Choose a moment before the end of the recording.');
+  const player=playerFor(result,recordBattle);
+  player.seek(tick);
+  if(player.sim.reason) throw new Error('The battle is already over.');
+  return {config:player.config,sim:player.sim,tick};
 }

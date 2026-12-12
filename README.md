@@ -36,6 +36,8 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 
 **Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. The browser loads the original version of the simulator when watching earlier recordings. Older saves and very long order histories can have reports without a recording.
 
+**Practice here** lets you take command at any point before a recording ends. Current orders carry over. Future commands and queued stops are yours to replace. Compare both outcomes, retry the same moment or return to the original replay. Try Split horizon on Auto, then take over at 00:35 and send Tempest to relay C. A practice result never changes the campaign or patrol.
+
 Autosaves are local to this browser. Export a JSON copy from the campaign menu to move between devices or keep a second campaign. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
 
 ## Development
@@ -63,6 +65,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
+- [Following a wing](work/combat-feel/) compares how ships, orders and impacts look in crowded fights on two screen sizes.
 - [Relay behavior](work/tactics-review/) records paired tactical trials on the current and previous simulator, along with effects on The Bell Run.
 - [Chart readability](work/chart-review/) and the [endgame review](work/final-review/) follow the overview through a real turn-17 decision. Exported saves reproduce the branches.
 - The [navigation comparison](work/routes/routing.md), [travel study](work/routes/) and [diplomatic choices](work/treaties/) explain how contact, guard duty and income affect a route.

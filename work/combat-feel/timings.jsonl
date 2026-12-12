@@ -1,0 +1,16 @@
+{"tag":"original","screen":"pc","reduced":false,"revision":"assets/index-Rew3nzr8.js","speed":1,"first":115,"ticks":56,"rate":1.01,"boardHz":60,"frameP95":16.7,"callbackP95":1.6,"callbackMean":1.22}
+{"tag":"original","screen":"pc","reduced":false,"revision":"assets/index-Rew3nzr8.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.7,"callbackP95":2,"callbackMean":1.29}
+{"tag":"candidate","screen":"pc","reduced":false,"revision":"assets/index-BvgKfDo1.js","speed":1,"first":115,"ticks":56,"rate":1,"boardHz":60,"frameP95":16.8,"callbackP95":1.8,"callbackMean":1.22}
+{"tag":"candidate","screen":"pc","reduced":false,"revision":"assets/index-BvgKfDo1.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.8,"callbackP95":2.3,"callbackMean":1.45}
+{"tag":"candidate","screen":"pc","reduced":true,"revision":"assets/index-BvgKfDo1.js","speed":1,"first":115,"ticks":56,"rate":1,"boardHz":60,"frameP95":16.8,"callbackP95":1.6,"callbackMean":1.1}
+{"tag":"candidate","screen":"pc","reduced":true,"revision":"assets/index-BvgKfDo1.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.8,"callbackP95":1.7,"callbackMean":1.11}
+{"tag":"original","screen":"pc","reduced":true,"revision":"assets/index-Rew3nzr8.js","speed":1,"first":115,"ticks":56,"rate":1.01,"boardHz":60,"frameP95":16.7,"callbackP95":1.5,"callbackMean":1.15}
+{"tag":"original","screen":"pc","reduced":true,"revision":"assets/index-Rew3nzr8.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.7,"callbackP95":1.8,"callbackMean":1.17}
+{"tag":"original","screen":"phone","reduced":false,"revision":"assets/index-Rew3nzr8.js","speed":1,"first":115,"ticks":56,"rate":1.01,"boardHz":60,"frameP95":16.8,"callbackP95":1.6,"callbackMean":1.2}
+{"tag":"original","screen":"phone","reduced":false,"revision":"assets/index-Rew3nzr8.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.8,"callbackP95":1.7,"callbackMean":1.15}
+{"tag":"candidate","screen":"phone","reduced":false,"revision":"assets/index-BvgKfDo1.js","speed":1,"first":115,"ticks":56,"rate":1.01,"boardHz":60,"frameP95":16.8,"callbackP95":1.6,"callbackMean":1.19}
+{"tag":"candidate","screen":"phone","reduced":false,"revision":"assets/index-BvgKfDo1.js","speed":4,"first":174,"ticks":222,"rate":4,"boardHz":60,"frameP95":16.7,"callbackP95":1.8,"callbackMean":1.2}
+{"tag":"candidate","screen":"phone","reduced":true,"revision":"assets/index-BvgKfDo1.js","speed":1,"first":115,"ticks":56,"rate":1,"boardHz":60,"frameP95":16.7,"callbackP95":1.6,"callbackMean":1.14}
+{"tag":"candidate","screen":"phone","reduced":true,"revision":"assets/index-BvgKfDo1.js","speed":4,"first":175,"ticks":222,"rate":4,"boardHz":60,"frameP95":16.7,"callbackP95":1.9,"callbackMean":1.13}
+{"tag":"original","screen":"phone","reduced":true,"revision":"assets/index-Rew3nzr8.js","speed":1,"first":115,"ticks":56,"rate":1.01,"boardHz":60,"frameP95":16.8,"callbackP95":1.5,"callbackMean":1.12}
+{"tag":"original","screen":"phone","reduced":true,"revision":"assets/index-Rew3nzr8.js","speed":4,"first":174,"ticks":224,"rate":4,"boardHz":60,"frameP95":16.7,"callbackP95":1.7,"callbackMean":1.12}

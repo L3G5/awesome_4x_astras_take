@@ -32,8 +32,11 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Keep beacons, territorial ownership and contacts legible in a full view of the Reach.
 - [x] Review late decisions, map readability and fleet tactics after the patrol update.
 - [x] Fix idle ships on contested relays while playing back completed fights under their original rules.
-- [ ] Review first campaign decisions, variety between seeds and following large formations under command.
-- [ ] Let an admiral resume a recorded fight at a chosen moment as a separate practice battle.
+- [x] Review first campaign decisions, variety between seeds and following large formations under command.
+- [x] Let an admiral resume a recorded fight at a chosen moment as a separate practice battle.
+- [ ] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
+- [ ] Make it easy to start a specific battle from a link and to share a fleet setup.
+- [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -92,3 +95,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 18:09 — Verified C++ tests and the 18 WebAssembly checks. Desktop and phone Chromium produced the same combat output as Node. The 32 local Chromium journeys included an on-demand legacy replay and quick successive End turn taps. The latter spent one turn across five additional screen layouts.
 - 18:11 — Compared the four first research choices together at 320×568 and after rotation. Full tree restores all the prerequisites. A first-turn withdrawal now points to an idle colony instead of asking a spent fleet to jump again. The new opening and click tests passed on Chromium and WebKit. Rebuilt both simulators in a temporary folder and reproduced the full 13-plan comparison byte for byte.
 - 18:13 — [0.7.0 deployed from d2c3fbb and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49007715897). Thirty journeys passed on Chromium, Firefox and WebKit before release and again on public Pages with Chrome. The new research and withdrawal checks also passed locally in Firefox. Scaled the [two narrow-screen illustrations](work/first-steps/) so both Send ark buttons and the withdrawal cost fit at 320×568.
+- 18:20 — [0.8.0 from c692131 deployed](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49008693811). All 34 browser checks passed on Chromium, Firefox and WebKit and again in Chrome on public Pages.
+- 18:23 — Tested three new replay practice journeys in each browser engine. Taking over Split horizon at 35 seconds and sending Tempest to relay C changed a 52–70 loss to a 70–6 win. A practice retreat on touch preserved the campaign fleet and the patrol route. The [wing review](work/combat-feel/) compares 36-ship battles at the same tick before and after the new markers and directional hits.
+- 18:24 — Added practice for legacy recordings to the compatibility check. [Comparing seeds](work/variety/) found 84 of 96 scripted campaigns could open a useful shortcut, with 11 cases of rivals using the new approach to attack. I will show players the risks before they spend an order.
+- 18:26 — Added a journey for a saved turn-17 fleet using the first simulator. It exposed a return to the chart after practice. Reused the simulator already in memory for the return to the replay. The three reviewers are checking [short command problems](work/drills/), [economic pressure](work/economy/) and [keyboard and touch controls](work/controls/) in isolation.
+- 18:26 — The first-simulator practice round trip now passes in Chromium, Firefox and WebKit. Node, lint, native and WebAssembly checks passed. Started the 37-journey suite again with that fix.

@@ -140,4 +140,4 @@ function play(id, options) {
   try { effects(id, ctx.currentTime, pan, level) } catch { silence() }
 }
 
-export const sound = {unlock, scene:setScene, play, volume}
+export const sound = {unlock, scene:setScene, get current(){return scene}, play, volume}

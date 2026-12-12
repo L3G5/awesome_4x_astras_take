@@ -6,7 +6,7 @@ import { skirmish } from '../src/battle/scenarios.js';
 import { describeBattle, autoConflict } from '../src/campaign/conflict.js';
 import { createCampaign } from '../src/campaign/state.js';
 import { perform } from '../src/campaign/actions.js';
-import { playback, playableTape, recordBattle } from '../src/battle/recording.js';
+import { playback, playableTape, practiceBattle, recordBattle } from '../src/battle/recording.js';
 
 await initHelm();
 const reload=data=>JSON.parse(JSON.stringify(data));
@@ -119,4 +119,65 @@ test('version 1 survives a relay encounter whose winner changes under current ru
   past.seek(past.ticks);
   assert.equal(past.sim.winner,0);
   assert.equal(past.sim.ships[0].kills,3);
+  const practice=practiceBattle(report,4*HZ);
+  practice.sim.step(practice.sim.duration);
+  assert.deepEqual(snapshot(practice.sim),snapshot(past.sim));
+  assert.equal(describeBattle(practice.config,practice.sim).replay.version,1);
+});
+test('practice at 35s can reverse Split horizon without altering either recording',()=>{
+  const config=skirmish('divide');
+  const sim=recordBattle(config);
+  sim.resolve();
+  const original=reload(describeBattle(config,sim)),before=structuredClone(original);
+  assert.equal(original.winner,1);
+  const time=35*HZ;
+  const practice=practiceBattle(original,time);
+  const player=playback(original);
+  player.seek(time);
+  assert.deepEqual(snapshot(practice.sim),snapshot(player.sim));
+  assert.deepEqual(practice.sim.ships.map(u=>u.squad),sim.ships.map(u=>u.squad));
+  assert.equal(practice.sim.order(3,'move',practice.sim.points[2]),1);
+  practice.sim.step(practice.sim.duration);
+  const attempt=reload(describeBattle(practice.config,practice.sim));
+  assert.equal(attempt.winner,0);
+  assert.deepEqual(attempt.score,[70,6]);
+  assert.equal(attempt.replay.inputs[0].tick,time);
+  const ownReplay=playback(attempt);
+  ownReplay.seek(ownReplay.ticks);
+  assert.deepEqual(snapshot(ownReplay.sim),snapshot(practice.sim));
+  player.seek(player.ticks);
+  assert.deepEqual(snapshot(player.sim),snapshot(sim));
+  assert.deepEqual(original,before);
+  for(const bad of [-1,.5,NaN,original.replay.ticks]) assert.throws(()=>practiceBattle(original,bad));
+});
+
+test('practice discards later directions, honors handoff and allows simultaneous changes',()=>{
+  const config=skirmish('passage');
+  const sim=recordBattle(config);
+  sim.deploy([1,2],{x:202,y:430,formation:'column',heading:.7});
+  sim.order([1,2],'move',{x:712,y:294});
+  sim.step(2);
+  sim.ability(1);
+  sim.order(1,'hold');
+  const expected=snapshot(sim);
+  sim.step(2);
+  sim.order(1,'retreat');
+  sim.resolve();
+  const report=reload(describeBattle(config,sim));
+  const before=practiceBattle(report,2*HZ),after=practiceBattle(report,5*HZ);
+  assert.deepEqual(snapshot(before.sim),expected);
+  assert.equal(after.sim.ships[1].order,'retreat');
+  const player=playback(report);
+  player.seek(5*HZ);
+  assert.deepEqual(snapshot(after.sim),snapshot(player.sim));
+  for(const {config,sim,tick} of [before,after]) {
+    sim.order(2,'hold'); sim.step(sim.duration);
+    const result=reload(describeBattle(config,sim)),tape=result.replay;
+    assert.equal(tape.inputs.at(-1).tick,tick);
+    assert.equal(tape.inputs.at(-1).command,'hold');
+    assert.equal(tape.inputs.some(i=>i.command==='delegate'),tick===5*HZ);
+    const rewind=playback(result);
+    rewind.seek(rewind.ticks);
+    assert.deepEqual(snapshot(rewind.sim),snapshot(sim));
+  }
 });

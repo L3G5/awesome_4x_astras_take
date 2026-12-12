@@ -38,8 +38,10 @@ function keyMoments(player,result) {
   return moments;
 }
 
-export async function watchBattle(result,back) {
-  if(result.replay?.version!==HELM_VERSION) {
+export async function watchBattle(result,back,onPractice,restored=null) {
+  // Returning from practice has no report dialog. That path already used
+  // the archived simulator to run the rehearsal and has it in memory.
+  if(restored===null && result.replay?.version!==HELM_VERSION) {
     const report=$('#panel[open]');
     const watch=report?.querySelector('[data-act="view-replay"]');
     if(watch) watch.disabled=true;
@@ -63,12 +65,18 @@ export async function watchBattle(result,back) {
   }
   const {ticks}=player;
   const times=[.5,1,2,4];
-  let speed=1,playing=true,frame,last=0,elapsed=0,selected=new Set(),next=0,board;
-  const leave=()=>{
+  let speed=1,playing=restored===null,frame,last=0,elapsed=0,selected=new Set(),next=0,board;
+  const stop=()=>{
     cancelAnimationFrame(frame);
     board?.destroy();
     document.removeEventListener('visibilitychange',visibility);
-    back();
+  };
+  const leave=()=>{stop();back();};
+  const practice=()=>{
+    if(!onPractice) return;
+    const tick=player.tick;
+    stop();
+    onPractice(result,tick===ticks?0:tick,()=>watchBattle(result,back,onPractice,tick));
   };
   const el=panel({title:e(result.name),eyebrow:'Battle replay',size:'watch',onBack:leave,
     body:`<div class="watch-score">
@@ -81,7 +89,9 @@ export async function watchBattle(result,back) {
       <div id="watch-tools">${tool('watch-fit','full','Fit battlefield')+tool('watch-zoom','plus','Zoom in')+tool('watch-out','minus','Zoom out')}</div>
     </div>
     <div class="transport">
-      <div class="spread watch-info"><span id="inspection"></span><time></time></div>
+      <div class="spread watch-info"><span id="inspection"></span>
+        ${onPractice?button('watch-practice','Practice here','battle','accent small','title="Try new orders at this moment. Your original result is safe."'):''}
+        <time></time></div>
       <div class="watch-track">
         <div>${moments.map(m=>`<i class="${color(m.side)}" style="left:${m.tick/ticks*100}%"></i>`).join('')}</div>
         <input type="range" id="scrubber" min="0" max="${ticks}" value="0" aria-label="Battle replay time">
@@ -106,6 +116,7 @@ export async function watchBattle(result,back) {
   });
   const slider=$in('#scrubber');
   const toggleBtn=$in('[data-act="watch-toggle"]');
+  const takeover=$in('[data-act="watch-practice"]');
   const put=(selector,value)=>{
     const node=$in(selector);
     if(node.textContent!==String(value))node.textContent=value;
@@ -126,6 +137,13 @@ export async function watchBattle(result,back) {
     put('#moment',message);
     $in('#moment').className=recent && player.tick!==ticks?color(recent.side):'gold';
     $in('[data-act="watch-next"]').disabled=player.tick===ticks;
+    if(takeover) {
+      const text=player.tick===ticks?'Practice from start':'Practice here';
+      if(takeover.dataset.label!==text) {
+        takeover.dataset.label=text;
+        takeover.innerHTML=icon('battle',16)+text;
+      }
+    }
     const verb=playing?'Pause':player.tick===ticks?'Restart':'Play';
     if(toggleBtn.dataset.verb!==verb) {
       toggleBtn.innerHTML=icon(playing?'pause':'play',16)+'<span>'+verb+'</span>';
@@ -196,12 +214,14 @@ export async function watchBattle(result,back) {
       case 'watch-zoom':board.magnify(1.3);break;
       case 'watch-out':board.magnify(1/1.3);break;
       case 'watch-report':leave();break;
+      case 'watch-practice':practice();break;
       case 'watch-start':seek(0);break;
       case 'watch-next':playing=false;seek(next<0?ticks:moments[next].tick);break;
       case 'watch-toggle':toggle();break;
     }
   };
   document.addEventListener('visibilitychange',visibility);
+  if(restored!==null) seek(restored);
   display();
   frame=requestAnimationFrame(play);
 }

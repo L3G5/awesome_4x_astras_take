@@ -59,6 +59,7 @@ const guide = [
   ['Stay alive','Blue bars are shields. Hull is the solid bar beneath them. In tight groups, the upper arc shows shields and the lower arc shows hull. Shields start regenerating after six seconds without damage. Asteroids block movement and shots. Rear hits hurt 25% more. Select a ship or group and trigger its ability at the right time.'],
   ['Victory','Eliminate the enemy or meet the score target. A relay takes four uncontested seconds to claim, or eight if the enemy holds it. Each scores a point per second. Ties at the time limit compare remaining hull fractions.'],
   ['Retreat','Retreat sends selected ships back to their starting edge. Ships can still be hit until they escape. Surviving ships fall back to friendly space where available. With no safe fallback, they are lost. Losing a defensive battle can cost you the colony.'],
+  ['Try a different order','Choose Watch replay and drag the slider to a moment before the end. Practice here pauses the fight there. Ships keep their current orders. You take over all future commands, including queued stops. Retry or compare the outcomes, then return to the original replay. The campaign and patrol stay unchanged.'],
   ['Campaign continuity','Take command, watch on Auto or delegate instantly. All three run the same tactical engine. Reopening a saved encounter restarts its deployment. Watch a finished fight in its report, or open Logbook → Battle reports. Use Highlights to inspect a key moment. Skirmishes leave your campaign untouched.'],
  ]],
  ['Ships',null],

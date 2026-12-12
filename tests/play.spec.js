@@ -332,3 +332,92 @@ test.describe('Patrol on a phone',()=>{
     expect(await state(page)).toBeNull();
   });
 });
+async function atSecond(page,seconds) {
+  await page.locator('#scrubber').evaluate((el,v)=>{
+    el.value=String(Math.round(v*30));
+    el.dispatchEvent(new Event('input',{bubbles:true}));
+  },seconds);
+}
+
+test('a player can save Split horizon at 35 seconds and return to the exact losing record',async({page})=>{
+  test.setTimeout(75_000);
+  await page.evaluate(()=>localStorage.setItem('tide.preferences',JSON.stringify({autoPause:false})));
+  await page.reload();
+  await choose(page,'skirmish','lobby-scenario/divide','lobby-start','battle-menu','delegate');
+  await expect(page.locator('#panel-title')).toContainText('Defeat');
+  await choose(page,'view-replay');
+  await atSecond(page,35);
+  await choose(page,'watch-practice');
+  await expect(page.locator('.practicing')).toBeVisible();
+  await expect(page.locator('#clock')).toHaveText('01:35');
+  await expect(page.locator('.unit-card:enabled')).toHaveCount(2);
+  await expect(act(page,'deploy')).toBeHidden();
+  await choose(page,'unit/3','targets','mark/relay/2');
+  await expect(act(page,'unit/3')).toHaveAttribute('data-order','move');
+  await choose(page,'speed/4','pause');
+  const summary=page.locator('.practice-compare');
+  await expect(summary).toContainText('Defeat · 52–70',{timeout:20000});
+  await expect(summary).toContainText('Victory · 70–6');
+  await expect(summary).toContainText('Practice from 00:35');
+  await choose(page,'view-replay');
+  await expect(act(page,'watch-practice')).toHaveCount(0);
+  await page.locator('#highlights').selectOption('end');
+  await expect(page.locator('#left-total')).toHaveText('70');
+  await choose(page,'watch-report','rematch');
+  await expect(page.locator('#clock')).toHaveText('01:35');
+  await expect(act(page,'unit/3')).toHaveAttribute('data-order','auto');
+  await choose(page,'battle-menu','leave-battle');
+  await expect(page.locator('#scrubber')).toHaveValue('1050');
+  await expect(act(page,'watch-toggle')).toHaveAttribute('aria-label','Play replay');
+  await choose(page,'watch-report');
+  await expect(page.locator('#panel-title')).toContainText('Defeat');
+  await choose(page,'rematch');
+  await expect(page.locator('.unit-card:enabled')).toHaveCount(6);
+  await expect(act(page,'deploy')).toBeVisible();
+  expect(await state(page)).toBeNull();
+});
+
+test.describe('Practice on a phone',()=>{
+  test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('a practice retreat never costs the campaign its victory, promotion or fleet',async({page})=>{
+    test.setTimeout(60_000);
+    await choose(page,'new','start',world(page,3),'jump/1/3','simulate');
+    const actual=await state(page);
+    expect(actual.report.ourVictory).toBe(true);
+    await choose(page,'view-replay');
+    await atSecond(page,1.5);
+    await choose(page,'watch-practice');
+    await expect(page.locator('#compact-order')).toContainText('Practice');
+    await choose(page,'command/retreat','battle-menu','delegate');
+    await expect(page.locator('.practice-compare')).toContainText('Victory');
+    await expect(page.locator('.practice-compare')).toContainText('Defeat');
+    await choose(page,'leave-battle');
+    await expect(page.locator('#scrubber')).toHaveValue('45');
+    await choose(page,'watch-report');
+    expect(await state(page)).toEqual(actual);
+    await choose(page,'after');
+    const saved=await state(page);
+    expect(saved.fleets).toEqual(actual.fleets);
+    expect(saved.admiral).toEqual(actual.admiral);
+    expect(saved.battles).toHaveLength(1);
+    expect(saved.worlds[3].vault).toBe(false);
+    await choose(page,'log','log/battles','record/0','view-replay');
+    await page.locator('#highlights').selectOption('end');
+    await expect(act(page,'watch-practice')).toContainText('Practice from start');
+    await choose(page,'watch-practice','battle-menu','leave-battle');
+    await expect(page.locator('#moment')).toHaveText('Replay complete');
+    await choose(page,'watch-report','close-panel','close-panel');
+    await expect(page.locator('.galaxy')).toBeVisible();
+    expect(await state(page)).toEqual(saved);
+  });
+  test('the Bell Run resumes its actual route choice after a practice loss',async({page})=>{
+    await choose(page,'skirmish','lobby-scenario/patrol','lobby-start','battle-menu','delegate','patrol-watch');
+    await atSecond(page,0);
+    await choose(page,'watch-practice','command/retreat','battle-menu','delegate');
+    await expect(page.locator('.practice-compare')).toContainText('Defeat');
+    await choose(page,'leave-battle','watch-report','close-panel','patrol-choice/yard','patrol-depart');
+    await expect(page.locator('.unit-card')).toHaveCount(5);
+    await expect(act(page,'unit/0')).toHaveAttribute('title',/\+6% damage/);
+    expect(await state(page)).toBeNull();
+  });
+});

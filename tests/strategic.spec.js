@@ -252,6 +252,10 @@ test('version 1 replay loads on demand and never changes current combat or the s
   await page.locator('#highlights').selectOption('end');
   await expect(page.locator('#moment')).toHaveText('Replay complete');
   expect(requests).toHaveLength(1);
+  await choose(page,'watch-practice','battle-menu','delegate');
+  await expect(page.locator('.practice-compare')).toContainText('Practice from 00:00');
+  await choose(page,'leave-battle');
+  await expect(page.locator('#moment')).toHaveText('Replay complete');
   await choose(page,'watch-report','view-replay','watch-report');
   expect(requests).toHaveLength(1);
   expect(await state(page)).toEqual(before);

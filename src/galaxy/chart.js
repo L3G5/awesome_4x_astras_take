@@ -247,6 +247,7 @@ export class Chart {
   }
   animate(now) {
     this.frame=requestAnimationFrame(t=>this.animate(t));
+    if (!this.root.isConnected) return;
     if (this.fly) {
       const { start,before,to }=this.fly, t=1-Math.pow(1-clamp((now-start)/410,0,1),3);
       for (const k of ['x','y','z']) this.cam[k]=before[k]+(to[k]-before[k])*t;

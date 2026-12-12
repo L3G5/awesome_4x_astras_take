@@ -76,3 +76,15 @@
 /* The replay covers the screen. Keep its animated canvas out of a full
    viewport blur compositing pass, especially on high-DPI phones. */
 #panel.watch::backdrop{background:#020812eb;backdrop-filter:none}
+.watch-info [data-act="watch-practice"]{margin-left:auto;min-height:32px;flex:none;padding:4px 10px;gap:6px;color:var(--gold);border-color:#ffc17559;background:#ffc1750d}
+.watch-info [data-act="watch-practice"]:hover{background:#ffc17526}
+.watch-info time{margin-left:8px}
+@media(max-width:620px){
+ .watch-info [data-act="watch-practice"]{font-size:12px;min-height:36px;padding:4px 7px}
+ .watch-info time{margin-left:0}
+}
+@media(max-width:375px){.watch-info [data-act="watch-practice"] svg{display:none}}
+@media(max-height:430px){
+ .watch-info [data-act="watch-practice"]{min-height:30px;font-size:12px}
+ .watch .transport{padding-top:3px}
+}

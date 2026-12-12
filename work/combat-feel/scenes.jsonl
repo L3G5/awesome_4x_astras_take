@@ -1,0 +1,8 @@
+{"screen":"pc","scenario":"custom","reduced":false,"original":[27,45,285,137],"candidate":[103,190,367,733],"slots":[[1042,153],[1119,228],[1092,332],[1104,200]],"positions":[[913,143],[848,410],[627,546],[637,279]]}
+{"screen":"pc","scenario":"divide","reduced":false,"original":[127,51,104],"candidate":[294,239,235],"slots":[[1056,187],[1117,226],[1073,311]],"positions":[[929,182],[843,404],[647,553]]}
+{"screen":"pc","scenario":"passage","reduced":false,"original":[59,107,95,83],"candidate":[188,599,218,260],"slots":[[1105,216],[1090,332],[1044,152],[1120,260]],"positions":[[951,224],[613,540],[759,233],[693,323]]}
+{"screen":"pc","scenario":"custom","reduced":true,"original":[26,41,275,137],"candidate":[103,192,372,765],"slots":[[1042,153],[1119,228],[1092,332],[1104,200]],"positions":[[913,143],[848,410],[627,546],[637,279]]}
+{"screen":"phone","scenario":"custom","reduced":false,"original":[24,16,59,40],"candidate":[81,147,171,193],"slots":[[1042,152],[1120,228],[1093,330],[1104,198]],"positions":[[918,143],[848,410],[626,546],[637,279]]}
+{"screen":"phone","scenario":"divide","reduced":false,"original":[87,50,50],"candidate":[254,177,142],"slots":[[1056,185],[1117,224],[1071,308]],"positions":[[929,181],[844,405],[646,553]]}
+{"screen":"phone","scenario":"passage","reduced":false,"original":[29,56,35,33],"candidate":[145,165,128,115],"slots":[[1105,216],[1091,330],[1044,151],[1120,259]],"positions":[[951,224],[613,540],[759,233],[693,322]]}
+{"screen":"phone","scenario":"custom","reduced":true,"original":[24,16,58,40],"candidate":[81,148,180,197],"slots":[[1042,152],[1120,228],[1093,330],[1104,198]],"positions":[[918,143],[848,410],[626,546],[637,279]]}

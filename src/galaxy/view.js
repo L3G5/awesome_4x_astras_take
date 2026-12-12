@@ -51,7 +51,7 @@ export function mountMap(game) {
   const dockItems = ()=>$('.dock-items');
   let keepFocus,turnCooldown;
   const lockTurn=locked=>{
-    for(const node of $$('[data-act="end-turn"]',$('.galaxy'))) node.disabled=locked;
+    for(const node of $$('.galaxy [data-act="end-turn"]')) node.disabled=locked;
   };
   function render(scroll = false) {
     if (!fleetOf(s,v.fleet)) v.fleet=null;
@@ -138,7 +138,7 @@ export function mountMap(game) {
     if (s.report) {
       const won = s.report.ourVictory;
       sound.scene(s.report.winner===-1?'map':won?'victory':'defeat');
-      battleReport(s.report,{campaign:s});
+      battleReport(s.report,{campaign:s,onPractice:game.practice});
     } else if (s.pending) {
       sound.play('alert');panels.confrontation(s);
     } else if (s.victory) {
@@ -259,7 +259,7 @@ export function mountMap(game) {
         }
         panels.logbook(s,arg);break;
       }
-      case 'record': battleReport(s.battles[id],{campaign:s,archived:true,onBack:()=>s.victory&&id===0?panels.victory(s):panels.logbook(s,'battles')});break;
+      case 'record': battleReport(s.battles[id],{campaign:s,archived:true,onPractice:game.practice,onBack:()=>s.victory&&id===0?panels.victory(s):panels.logbook(s,'battles')});break;
       case 'victory': panels.victory(s);break;
       case 'map-key': mapKey(s,v);break;
       case 'diplomacy': panels.diplomacy(s,id);break;

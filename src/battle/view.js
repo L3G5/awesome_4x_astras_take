@@ -37,8 +37,9 @@ function orderButton([key,label,glyph,shortcut,desc]) {
 const speeds = [.5,1,2,4];
 const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria-pressed="${speed===1}">${speed}×</button>`;
 
-export function mountBattle(game,{ config,finish,exit }) {
-  const sim = recordBattle(config);
+export function mountBattle(game,{config,finish,exit,practice=null}) {
+  const sim=practice?.sim ?? recordBattle(config);
+  const retry=()=>practice?practice.retry():game.battle(config,finish,exit);
   const orders=createOrders(sim);
   const lesson=config.lesson?flightSchool(sim):null;
   let cueTarget=null, cueMark=null;
@@ -47,7 +48,7 @@ export function mountBattle(game,{ config,finish,exit }) {
   const wings = [...new Set(ours.map(u=>u.squad))];
   const all = ()=>ours.filter(u=>u.alive).map(u=>u.id);
   const groups = new Map(wings.map(i=>[i,ours.filter(u=>u.squad===i).map(u=>u.id)]));
-  let selected = new Set(all()), paused = true, speed = 1, started = false, over = false, aim = '', formation = 'line', manual = false;
+  let selected = new Set(all()), paused = true, speed = 1, started = !!practice?.tick, over = false, aim = '', formation = 'line', manual = false;
   let feedbackTime = 0, frame, lastFrame = 0, statusAt = 0, lastDraw = 0;
   const warnings = new Set();
   let distressed = null;
@@ -55,9 +56,9 @@ export function mountBattle(game,{ config,finish,exit }) {
   const wingButtons = ()=>groupButton('all','Fleet','A') +
     [...groups.keys()].sort((a,b)=>a-b).map(i=>groupButton(i,wingName(i),i+1)).join('')+
     button('groups','Groups','split','wing-editor');
-  $('#app').innerHTML = `<section class="combat">
+  $('#app').innerHTML = `<section class="combat${practice?' practicing':''}">
       <header class="combat-header">
-        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${practice?'Practice':config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
           <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
@@ -346,7 +347,8 @@ export function mountBattle(game,{ config,finish,exit }) {
       : aim ? `${count} · ${prompts[aim]}`
       : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}${ship.post?' · '+postName(ship.post):''}`
       : `${wingIndex!==undefined && count<friendly?wingName(wingIndex)+' · ':''}${count} ships · ${order}`;
-    if (compact.textContent!==brief) compact.textContent=brief;
+    const statusText=practice?'Practice · '+brief:brief;
+    if (compact.textContent!==statusText) compact.textContent=statusText;
     compact.classList.toggle('targeting',!!aim || queueNext);
     for (const [i,row] of unitRows.entries()) {
       const u = ours[i];
@@ -399,8 +401,8 @@ export function mountBattle(game,{ config,finish,exit }) {
       $('#formation').disabled = selected.size<2;
       $('.combat').classList.toggle('paused',paused);
       const cue = $('#b-hint');
-      const body = queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
-      cue.innerHTML = (paused ? `<strong>${started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
+      const body = queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : practice && !manual ? 'Give new orders here. The original result stays unchanged.' : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+      cue.innerHTML = (paused ? `<strong>${practice?'Practice':started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
       cue.hidden = !paused && !body;
     }
   }
@@ -414,7 +416,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     if (config.campaign) { finish(sim); return; }
     sound.scene(sim.winner === -1 ? 'map' : won ? 'victory':'defeat');
     if (config.patrol) { finish(describeBattle(config,sim));return; }
-    battleReport(describeBattle(config,sim));
+    battleReport(describeBattle(config,sim),practice?{practice}:{onPractice:game.practice});
   }
   function delegate() {
     closePanel();
@@ -423,10 +425,10 @@ export function mountBattle(game,{ config,finish,exit }) {
   function options() {
     if (over) return;
     paused = true; status(true);
-    panel({ title:'Battle paused',eyebrow:e(config.name),size:'compact',
-      body:`<div class="stack"><p>${ordersText(config)}</p>
+    panel({ title:practice?'Practice paused':'Battle paused',eyebrow:e(config.name),size:'compact',
+      body:`<div class="stack">${practice?'<p class="gold">Practice keeps your original result. Future recorded orders have been cleared.</p>':''}<p>${ordersText(config)}</p>
         ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')+button('delegate','Delegate remaining battle','auto')}
-        ${config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+        ${practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
       </div>`,
       foot:button('close-panel','Back to orders','back','primary'),
     });
@@ -459,7 +461,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       case 'deploy':orderMode('deploy');break;
       case 'queue':queue();break;
       case 'clear-queue':clearRoute();break;
-      case 'reset-placement':if(!started)game.battle(config,finish,exit);break;
+      case 'reset-placement':if(!started)retry();break;
       case 'distress':
         if(distressed?.alive) {
           select([distressed.id]);board.reveal(distressed);
@@ -487,13 +489,13 @@ export function mountBattle(game,{ config,finish,exit }) {
         break;
       }
       case 'delegate-confirm': delegate();break;
-      case 'reset-battle':case 'rematch': game.battle(config,finish,exit);break;
+      case 'reset-battle':case 'rematch': retry();break;
       case 'abandon-patrol':confirmExit(options);break;
       case 'leave-battle': exit?.();break;
       case 'leave-campaign':
         ask('Return to title?', 'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
         break;
-      case 'another': openSkirmish(spec=>game.sortie(spec,exit),()=>battleReport(describeBattle(config,sim)),config);break;
+      case 'another': openSkirmish(spec=>game.sortie(spec,exit),()=>battleReport(describeBattle(config,sim),{onPractice:game.practice}),config);break;
     }
   }
   function key(event) {
