@@ -1,18 +1,20 @@
-import { $, $$, button, tool, icon, toast, sound, prefs, panel, closePanel, ask, inDialog, escape as e, read } from '../ui/common.js';
+import { $, $$, tool, icon, toast, sound, prefs, closePanel, ask, inDialog } from '../ui/common.js';
 import { endTurn, advanceRivals, dismissReport, victoryCheck } from '../campaign/turns.js';
 import { encounter, settleConflict, autoConflict } from '../campaign/conflict.js';
-import { at, owned, fleetOf, navy, log, stats, has, known, surveyed, availableRank, isArmed } from '../campaign/state.js';
-import { FACTIONS, TECH, SHIPS, WARDENS, ADMIRALS } from '../campaign/catalog.js';
+import { owned, fleetOf, navy, log, known, surveyed, availableRank } from '../campaign/state.js';
+import { FACTIONS, TECH } from '../campaign/catalog.js';
 import { perform } from '../campaign/actions.js';
 import { battleReport } from '../battle/report.js';
 import { Chart } from './chart.js';
-import { header, navigation, inspector, dock, objective, actionFor } from './hud.js';
+import { header, navigation, inspector, dock, objective } from './hud.js';
+import { debrief } from '../campaign/dispatches.js';
+import { colonies } from './holdings.js';
 import * as panels from './panels.js';
 import './galaxy.css';
 
 const events = {
   jump:'jump', settle:'reward', build:'build', repair:'confirm', diplomacy:'confirm',
-  research:'research', discover:'reward',rank:'reward',
+  research:'research', discover:'reward',rank:'reward',promise:'confirm',appoint:'reward',
 };
 
 export function mountMap(game) {
@@ -28,8 +30,10 @@ export function mountMap(game) {
     <header id="resources"></header>
     <nav aria-label="Campaign views" id="map-nav"></nav>
     <div class="sky">
-      <canvas id="map" aria-hidden="true"></canvas>
-      <div class="world-layer" aria-label="Charted systems"></div>
+      <div class="chart-canvas">
+        <canvas id="map" aria-hidden="true"></canvas>
+        <div class="world-layer" aria-label="Charted systems"></div>
+      </div>
       <div class="chart-objective map-overlay"></div>
       <div class="map-tools map-overlay">
         ${tool('home','home','Focus home (Home)')+tool('zoom-in','plus','Zoom in')+tool('zoom-fit','full','View all systems')+tool('zoom-out','minus','Zoom out')}
@@ -38,7 +42,7 @@ export function mountMap(game) {
     </div>
     <aside aria-label="System inspector" id="inspector"></aside>
     <footer id="empire-dock"></footer></section>`;
-  const chart = new Chart($('.sky'),s,v,selectSystem);
+  const chart = new Chart($('.chart-canvas'),s,v,selectSystem);
   if (!current && v.world!==0) chart.local(v.world,true);
   const compact = matchMedia('(max-width:860px), (max-height:530px)');
   const dockItems = ()=>$('.dock-items');
@@ -109,10 +113,11 @@ export function mountMap(game) {
   function phase() {
     // The campaign may pause repeatedly during one end-turn. Each report is
     // committed before the next rival can act, even when suppressing prompts.
-    let skipped = 0;
     while (s.pending && prefs.autoMinor && s.pending.invasion && !s.pending.defend.length &&
         encounter(s).ships.filter(u=>u.fleet===null).length === 1) {
-      autoConflict(s);dismissReport(s);skipped++;
+      const report=autoConflict(s);
+      report.unattended=true;
+      dismissReport(s);
     }
     if (s.pending || s.report || s.victory) {
       undo.length=0;
@@ -124,7 +129,7 @@ export function mountMap(game) {
     save();
     if (s.report) {
       const won = s.report.ourVictory;
-      sound.scene(won?'victory':'defeat');
+      sound.scene(s.report.winner===-1?'map':won?'victory':'defeat');
       battleReport(s.report,{campaign:s});
     } else if (s.pending) {
       sound.play('alert');panels.confrontation(s);
@@ -133,7 +138,11 @@ export function mountMap(game) {
       panels.victory(s);
     } else {
       sound.scene('map');
-      if (skipped) toast(`${skipped} ${skipped===1?'engagement':'engagements'} delegated. See the Logbook.`);
+      const notice=debrief(s);
+      if(notice?.unread && v.notified!==notice.turn) {
+        v.notified=notice.turn;
+        toast(notice.brief+'. See the Logbook.',notice.lost.length?'error':'info');
+      }
     }
   }
   function apply(action,then) {
@@ -185,7 +194,7 @@ export function mountMap(game) {
     if (!endTurn(s)) return;
     sound.play('turn');
     phase();
-    if (inDialog()) return;
+    if (inDialog() || debrief(s)?.unread) return;
     const outcome = s.history.find(event=>event.turn>=turn && event!==last &&
       ['warning','diplomacy','research','build','gate'].includes(event.kind) && s.history.indexOf(event)<(s.history.indexOf(last)<0?160:s.history.indexOf(last)));
     if (s.turn!==turn) {
@@ -202,12 +211,23 @@ export function mountMap(game) {
       case 'menu': panels.gameMenu(s);break;
       case 'economy': panels.economy(s);break;
       case 'rank': panels.admiral(s);break;
+      case 'voyage':panels.voyage(s);break;
+      case 'promise':apply({type:'promise',choice:id},()=>panels.voyage(s));break;
+      case 'appoint':apply({type:'appoint',target:id},()=>panels.voyage(s));break;
       case 'promote': apply({type:'rank',key:arg});break;
-      case 'colonies': panels.colonies(s);break;
+      case 'colonies': colonies(s,arg);break;
       case 'research': panels.research(s);break;
       case 'study': apply({type:'research',key:arg});break;
       case 'tide': panels.tide(s);break;
-      case 'log': panels.logbook(s,arg);break;
+      case 'log': {
+        const notice=debrief(s);
+        if(notice?.unread && (!arg || arg==='battles')) {
+          notice.minor.forEach(r=>r.read=true);
+          render();save();
+          arg='battles';
+        }
+        panels.logbook(s,arg);break;
+      }
       case 'record': battleReport(s.battles[id],{campaign:s,archived:true,onBack:()=>s.victory&&id===0?panels.victory(s):panels.logbook(s,'battles')});break;
       case 'victory': panels.victory(s);break;
       case 'diplomacy': panels.diplomacy(s,id);break;
@@ -244,11 +264,12 @@ export function mountMap(game) {
       case 'settle':panels.settlement(s,id);break;
       case 'settle-as':apply({type:'settle',fleet:id,charter:more});break;
       case 'signal':panels.discovery(s,id);break;
+      case 'memory':panels.memory(s,id);break;
       case 'resolve':apply({type:'discover',world:id,choice:other});break;
       case 'build':panels.building(s,id,more);break;
-      case 'commission':apply({type:'build',world:id,key:more,replace:node.dataset.replace||null});break;
+      case 'commission':apply({type:'build',world:id,key:more,replace:node.dataset.replace||null},node.closest('dialog')?.returnToList);break;
       case 'project':panels.project(s,id);break;
-      case 'scrap':apply({type:'cancelBuild',world:id});break;
+      case 'scrap':apply({type:'cancelBuild',world:id},node.closest('dialog')?.returnToList);break;
       case 'end-turn':end();break;
       case 'undo':undoLast();break;
       case 'command-battle': {
@@ -261,7 +282,8 @@ export function mountMap(game) {
       }
       case 'simulate': {
         autoConflict(s);closePanel(false);
-        sound.play(s.report.ourVictory?'win':'lose');phase(); break;
+        if (s.report.winner!==-1) sound.play(s.report.ourVictory?'win':'lose');
+        phase(); break;
       }
       case 'withdraw': {
         const p=s.pending, f=fleetOf(s,p.lead);

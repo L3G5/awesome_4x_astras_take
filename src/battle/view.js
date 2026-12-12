@@ -1,10 +1,11 @@
-import { $, $$, escape as e, button, tool, icon, panel, ask, toast, hint, closePanel, inDialog, sound, shipArt, prefs, timeText } from '../ui/common.js';
+import { $, $$, escape as e, button, tool, icon, panel, ask, hint, closePanel, inDialog, sound, shipArt, prefs, timeText } from '../ui/common.js';
 import { FACTIONS, SHIPS } from '../campaign/catalog.js';
+import { postName } from '../campaign/voyages.js';
 import { recordBattle } from './recording.js';
 import { FORMATIONS, DEPLOY_ZONE } from '../../work/helm/helm.js';
 import { Board } from './board.js';
 import { wingName, groupEditor } from './groups.js';
-import { ARENAS, ordersText } from './scenarios.js';
+import { ARENAS, ordersText, sideName } from './scenarios.js';
 import { battleReport } from './report.js';
 import { describeBattle } from '../campaign/conflict.js';
 import { openSkirmish } from './lobby.js';
@@ -50,9 +51,9 @@ export function mountBattle(game,{ config,finish,exit }) {
       <header class="combat-header">
         <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
-          <div class="b-team blue-team"><span>Concord</span><b id="blue-score"></b></div>
+          <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
-          <div class="b-team red-team"><b id="red-score"></b><span>${FACTIONS[config.enemy].short}</span></div>
+          <div class="b-team red-team"><b id="red-score"></b><span>${sideName(config,1)}</span></div>
         </div>
         <div class="combat-tools"><div class="speed-switch">${speeds.map(speedButton).join('')}</div>
         ${button('speed-menu','1× '+icon('down',12),null,'speed-menu','title="Playback speed"')}
@@ -79,8 +80,8 @@ export function mountBattle(game,{ config,finish,exit }) {
         <div class="b-roster">
           <div class="wings">${wingButtons()}</div>
           <div class="units" role="group" aria-label="Your ships">
-            ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${e(u.name)} · ${SHIPS[u.type].name}">
-              ${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
+            ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${FACTIONS[u.owner].short} · ${e(u.name)} · ${SHIPS[u.type].name}">
+              ${u.post?'<i class="ship-post" aria-label="'+postName(u.post)+'">'+icon('star',13)+'</i>':''}${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
               <small>Auto</small></button>`).join('')}
           </div>
         </div>
@@ -247,14 +248,14 @@ export function mountBattle(game,{ config,finish,exit }) {
     const order = squad.every(u=>u.order===squad[0].order) ? names[squad[0]?.order] : 'Mixed orders';
     const wingIndex = [...groups].find(([i,ids])=>ids.filter(id=>sim.ships[id]?.alive).length === squad.length && squad.every(u=>ids.includes(u.id)))?.[0];
     const title = !squad.length ? 'Select ships' : ship ? ship.name : squad.length===friendly ? 'Entire fleet' : wingIndex !== undefined ? wingName(wingIndex) : 'Selection';
-    const detail = ship ? `${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
+    const detail = ship ? `${ship.owner ? FACTIONS[ship.owner].short+' · ' : ''}${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
     const desc = squad.length ? `<b>${e(title)}</b><span>${detail} · ${order}</span>` : '<b>Select ships</b><span>Choose a fleet or ship</span>';
     if (scope.innerHTML !== desc) scope.innerHTML=desc;
     const compact = $('#compact-order');
     const count = squad.length;
     const brief = !count ? 'Choose a ship or wing'
       : aim ? `${count} · ${prompts[aim]}`
-      : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}`
+      : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}${ship.post?' · '+postName(ship.post):''}`
       : `${wingIndex!==undefined && count<friendly?wingName(wingIndex)+' · ':''}${count} ships · ${order}`;
     if (compact.textContent!==brief) compact.textContent=brief;
     compact.classList.toggle('targeting',!!aim);
@@ -269,7 +270,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       const text = u.escaped ? 'Escaped' : u.alive ? names[u.order] : 'Lost';
       const small = $('small',row);
       if (small.textContent !== text) small.textContent = text;
-      row.title = `${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}`;
+      row.title = `${FACTIONS[u.owner].short} · ${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}${u.post?' · '+postName(u.post):''}`;
       row.dataset.order = u.order;
     }
     for (const row of $$('.wing')) {
@@ -307,7 +308,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       $('#formation').disabled = selected.size<2;
       $('.combat').classList.toggle('paused',paused);
       const cue = $('#b-hint');
-      const body = aim ? prompts[aim] : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+      const body = aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
       cue.innerHTML = (paused ? `<strong>${started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
       cue.hidden = !paused && !body;
     }
@@ -317,10 +318,10 @@ export function mountBattle(game,{ config,finish,exit }) {
     over = true;paused = true;
     status(true);
     const won = sim.winner === 0;
-    sound.play(won ? 'win' : 'lose');
+    if (sim.winner !== -1) sound.play(won ? 'win' : 'lose');
     board.render(performance.now(),new Set(),null);
     if (config.campaign) { finish(sim); return; }
-    sound.scene(won ? 'victory':'defeat');
+    sound.scene(sim.winner === -1 ? 'map' : won ? 'victory':'defeat');
     battleReport(describeBattle(config,sim));
   }
   function delegate() {

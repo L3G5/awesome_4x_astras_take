@@ -1,7 +1,9 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { CATALOG, TECH, SHIPS, FACTIONS, TIDE_TURNS, FINAL_TURN } from './catalog.js';
+import { service } from './voyages.js';
+import { captureGoal } from './networks.js';
 import { tideOpen } from './atlas.js';
-import { at, owned, navy, relation, known, log, gainXP, stats, output, launch, makeShip, repairAmount, maxMoves, maxOrders, chart, survey } from './state.js';
+import { owned, navy, relation, log, gainXP, stats, output, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
 import { nextOrder } from './rivals.js';
 import { perform } from './actions.js';
 
@@ -15,6 +17,7 @@ export function victoryCheck(s,end = false) {
     if (f.eliminated) continue;
     if (!owned(s,f.id).length && !navy(s,f.id).some(t=>t.ships.some(u=>u.type === 'colony'))) {
       f.eliminated = true;
+      if (!f.id) for (const team of navy(s)) if (team.ships.some(u=>u.post)) service(s,'disbanded',team.at);
       s.fleets = s.fleets.filter(t=>t.owner !== f.id);
       if (!f.id || relation(s,0,f.id).met) log(s,FACTIONS[f.id].name+' has fallen.','battle');
     }
@@ -64,6 +67,7 @@ function economy(s) {
       const team = navy(s,id).find(t=>t.ships.some(u=>u.type !== 'colony'));
       if (team) {
         const ship = team.ships.find(u=>u.type !== 'colony');
+        if(ship.post) service(s,'retired',team.at);
         team.ships = team.ships.filter(u=>u !== ship);
         s.fleets = s.fleets.filter(t=>t.ships.length);
         if (!id) log(s,`Unpaid crew. ${ship.name} left the fleet. Build an Exchange or establish trade.`,'warning',team.at);
@@ -94,7 +98,7 @@ function economy(s) {
     if (!s.factions[team.owner]) continue;
     const id = team.owner, world = s.worlds[team.at];
     team.moves = maxMoves(s,id,team.ships);
-    const repair = repairAmount(s,id,world);
+    const repair = repairAmount(s,id,world,team);
     for (const u of team.ships) u.hp = Math.min(TYPES[u.type].maxHp,u.hp+repair);
   }
   for (const r of Object.values(s.relations)) if (r.met && r.status !== 'war') r.trust = Math.min(100,r.trust+(r.status === 'trade' ? 3 : 1));
@@ -105,7 +109,7 @@ function economy(s) {
       f.credits -= 25;
       f.alignment++;
       if (f.alignment === 1 || f.alignment === TIDE_TURNS-1) {
-        log(s,`${FACTIONS[f.id].short} aligning · ${f.alignment}/${TIDE_TURNS} turns. ${f.id ? 'Capture a beacon to interrupt.' : 'Protect three beacons.'}`,'warning',beacons[0].id);
+        log(s,`${FACTIONS[f.id].short} aligning · ${f.alignment}/${TIDE_TURNS} turns. ${f.id ? captureGoal(beacons.length-2)+'.' : 'Protect three beacons.'}`,'warning',beacons[0].id);
       }
     } else if (f.alignment) {
       f.alignment = Math.max(0,f.alignment-1);

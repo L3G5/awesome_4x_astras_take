@@ -31,7 +31,8 @@
 .nav-spacer{flex:1}
 .sky{grid-area:sky;position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;background:linear-gradient(165deg,#0711214d,#0a13231f),url('/art/sky.webp') center/cover}
 .sky:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 35px 3px #0107116b}
-.sky.panning,.panning .world-node{cursor:grabbing}
+.chart-canvas{position:absolute;inset:0;overflow:hidden}
+.chart-canvas.panning,.panning .world-node{cursor:grabbing}
 #map,.world-layer{position:absolute;inset:0;width:100%;height:100%}
 .world-layer{pointer-events:none}
 .world-node{
@@ -373,4 +374,35 @@ body[data-screen=map]>#toast{top:auto;bottom:119px;left:calc(50% - 106px);max-wi
 }
 @media(max-height:530px) and (orientation:landscape){
  body[data-screen=map]>#toast{bottom:72px;left:calc(50% - 91px);max-width:calc(100vw - 352px);font-size:11px;padding:6px 10px}
+}
+.node-name,.node-detail{left:calc(50% + var(--caption-shift,0px))}
+.world-node.rim :is(.node-name,.node-detail,.node-stack,.node-threat,.node-signal){display:none}
+@media(max-width:860px) and (min-height:531px), (max-aspect-ratio:1/1) and (max-width:860px){
+ .sky{--ctrls:158px;--ctrl-h:44px}
+ .chart-canvas{top:calc(var(--ctrl-h) + 8px)}
+ .map-tools{width:var(--ctrls);right:6px;bottom:auto;top:6px;left:auto;flex-direction:row;background:#0b1926db}
+ .map-tools .btn.tool{flex:1;width:auto;min-width:0;min-height:calc(var(--ctrl-h) - 2px)}
+ .chart-objective{left:6px;top:6px;max-width:calc(100% - var(--ctrls) - 19px)}
+ .directive{width:100%;min-height:var(--ctrl-h);gap:7px;padding-inline:10px}
+ .directive b{line-height:1.12}
+ .directive svg{flex-shrink:0}
+ .map-tools .btn+.btn{border-top-color:transparent;border-left-color:var(--edge)}
+}
+@media(max-width:365px),(max-height:635px) and (orientation:portrait){
+ .sky{--ctrls:136px;--ctrl-h:38px}
+ .directive{padding-inline:6px;gap:6px}
+ .directive b{font-size:12px}
+ .directive>svg:last-child{display:none}
+}
+@media(max-width:475px){
+ .resources{min-width:0;gap:4px}
+ .resource{flex-shrink:1;min-width:0}
+ .resource i{white-space:nowrap}
+ .resources:has(.four-digits) .resource{gap:2px}
+ .resources:has(.four-digits) .resource b{font-size:14px}
+ .resources:has(.four-digits) .resource i{font-size:9px}
+}
+@media(max-width:405px){
+ .resources:has(.four-digits) .resource:not(:last-child)>.ico{display:none}
+ .resources:has(.four-digits) .resource b{font-size:15px}
 }

@@ -1,0 +1,227 @@
+{
+  "source": {
+    "work/helm/helm.wasm": "fcd3e390ec0504cd",
+    "work/helm/helm.js": "75640ddfad917b54",
+    "work/saves/check.js": "4888c6a1046e3568",
+    "work/balance/style.mjs": "6b348a480fa3d8c3",
+    "work/playtest/players.mjs": "5f0a5c409d647546",
+    "src/battle/scenarios.js": "7d57f98ad20f9057",
+    "src/battle/recording.js": "9b232ec7a0beab96",
+    "src/campaign/actions.js": "41c66a31fe844720",
+    "src/campaign/atlas.js": "5b55df71716bb5c9",
+    "src/campaign/catalog.js": "fbb8e4f096f9b63d",
+    "src/campaign/conflict.js": "cb4f1dab2feab3a2",
+    "src/campaign/networks.js": "229c02f4168e6f9c",
+    "src/campaign/planning.js": "1141da21d4ec5a5f",
+    "src/campaign/rivals.js": "18ebdbff45cd0bdd",
+    "src/campaign/state.js": "312f2cde8c7e41fe",
+    "src/campaign/turns.js": "51c8edb0a778701a",
+    "src/campaign/voyages.js": "91ab8bde92713a95"
+  },
+  "games": 648,
+  "encounters": 4883,
+  "counts": {
+    "stranded": 23,
+    "closedAtTransfer": 19,
+    "defenseDraw": 1,
+    "joint": 6,
+    "foreignDead": 4,
+    "attackDraw": 1,
+    "visitor": 2,
+    "visitorLoss": 1
+  },
+  "examples": {
+    "stranded": {
+      "seed": "SWELL-2",
+      "level": "standard",
+      "style": "march",
+      "turn": 19,
+      "world": 0,
+      "owner": 0,
+      "attacker": 2,
+      "defender": 0,
+      "inv": true,
+      "groups": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "closedAtTransfer": {
+      "seed": "SWELL-5",
+      "level": "standard",
+      "style": "quiet",
+      "turn": 16,
+      "world": 2,
+      "owner": 0,
+      "attacker": 3,
+      "defender": 0,
+      "inv": true,
+      "groups": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      ],
+      "third": [
+        1
+      ]
+    },
+    "defenseDraw": {
+      "seed": "SWELL-8",
+      "level": "fierce",
+      "style": "invest",
+      "turn": 18,
+      "world": 3,
+      "owner": -1,
+      "attacker": 1,
+      "defender": 0,
+      "inv": false,
+      "groups": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "reason": "elimination",
+      "won": false,
+      "xp": 0
+    },
+    "joint": {
+      "seed": "SWELL-12",
+      "level": "fierce",
+      "style": "auto",
+      "turn": 21,
+      "world": 19,
+      "owner": 0,
+      "attacker": 2,
+      "defender": 0,
+      "inv": true,
+      "groups": [
+        [
+          3,
+          0
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    "foreignDead": {
+      "seed": "SWELL-12",
+      "level": "fierce",
+      "style": "auto",
+      "turn": 21,
+      "world": 19,
+      "owner": 0,
+      "attacker": 2,
+      "defender": 0,
+      "inv": true,
+      "groups": [
+        [
+          3,
+          0
+        ],
+        [
+          2
+        ]
+      ],
+      "actual": 0,
+      "log": "Defeat at Nereid. 0 ships lost."
+    },
+    "attackDraw": {
+      "seed": "SWELL-17",
+      "level": "standard",
+      "style": "auto",
+      "turn": 16,
+      "world": 14,
+      "owner": 2,
+      "attacker": 0,
+      "defender": 2,
+      "inv": true,
+      "groups": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "reason": "elimination",
+      "won": false,
+      "xp": 0
+    },
+    "visitor": {
+      "seed": "SWELL-22",
+      "level": "standard",
+      "style": "march",
+      "turn": 19,
+      "world": 20,
+      "owner": 3,
+      "attacker": 2,
+      "defender": 3,
+      "inv": true,
+      "groups": [
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    "visitorLoss": {
+      "seed": "SWELL-22",
+      "level": "standard",
+      "style": "march",
+      "turn": 19,
+      "world": 20,
+      "owner": 3,
+      "attacker": 2,
+      "defender": 3,
+      "inv": true,
+      "groups": [
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          2,
+          2
+        ]
+      ],
+      "falls": [],
+      "desc": "Defend the Choir colony. You command the joint defense.",
+      "log": "Defeat at Nyx. 1 ship lost."
+    }
+  }
+}

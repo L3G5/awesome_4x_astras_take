@@ -1,6 +1,6 @@
 import { SHIPS, WARDENS, FLEET_CAP, TIDE_TURNS } from './catalog.js';
-import { hash, path, pathsFrom } from './atlas.js';
-import { at, navy, owned, hostile, relation, known, surveyed, route, flight, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
+import { hash, pathsFrom } from './atlas.js';
+import { at, navy, owned, hostile, relation, surveyed, route, flight, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
 import { discoveryReason, tradeReason } from './actions.js';
 
 const plans = [

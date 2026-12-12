@@ -10,7 +10,7 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
-**For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. Open the admiral portrait when a promotion is available.
+**For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
 
@@ -22,6 +22,8 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
+
+**Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** shows a route’s destination and next jump, with a link to the right government for a closed border. **Victory** lists public beacons and the number of sites a rival would have to lose to interrupt its alignment.
 
 **Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. Older saves and very long order histories can have reports without a recording.
 
@@ -37,16 +39,18 @@ npm run dev
 ```
 
 ```sh
+npm run lint
 npm test
 npm run build
 npx playwright install chromium
 npm run test:browser
 ```
 
-The browser suite serves the production build at the project subpath. Set `GAME_URL` to test another deployment, including the trailing slash. The [Pages workflow](.github/workflows/pages.yml) builds, tests and publishes `dist/` from `main`.
+The browser suite serves the production build at the project subpath. The release workflow runs Playwright with Chromium, Firefox and WebKit. Use `BROWSER=firefox` or `BROWSER=webkit` locally after installing the corresponding Playwright browser. Set `GAME_URL` to test another deployment, including the trailing slash. The [Pages workflow](.github/workflows/pages.yml) builds, tests and publishes `dist/` from `main`.
 
 - [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
 - [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
+- The [midgame study](work/midgame/) and [conflict review](work/conflict-review/) document repeated orders, tradeoffs and campaign corrections. [Saved checkpoints](tests/fixtures/) reproduce the specific turns used in browser tests.
 - Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

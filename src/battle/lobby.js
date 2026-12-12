@@ -1,5 +1,5 @@
-import { $, button, panel, icon, tool, shipArt, label, clamp } from '../ui/common.js';
-import { ARENAS, SKIRMISHES, skirmish } from './scenarios.js';
+import { $, button, panel, icon, tool, shipArt, label } from '../ui/common.js';
+import { ARENAS, SKIRMISHES, skirmish, sideName } from './scenarios.js';
 import { SHIPS, FACTIONS } from '../campaign/catalog.js';
 import './lobby.css';
 
@@ -18,7 +18,7 @@ export function lineUp(config,side) {
     const count = hulls.filter(u=>u.type === type).length;
     return count ? [count + ' ' + ship.name.toLowerCase() + (count === 1 ? '' : 's')] : [];
   });
-  return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${side ? FACTIONS[config.enemy].short : 'Concord'}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
+  return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${sideName(config,side)}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
 }
 
 export function openSkirmish(onStart, onBack = null, previous = null) {

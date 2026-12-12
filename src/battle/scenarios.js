@@ -1,4 +1,4 @@
-import { SHIP_NAMES, SHIPS } from '../campaign/catalog.js';
+import { SHIP_NAMES, SHIPS, FACTIONS } from '../campaign/catalog.js';
 import { hash } from '../campaign/atlas.js';
 
 const obstacle = ([x,y,r]) => ({ x,y,r });
@@ -75,6 +75,11 @@ export function skirmish(key = 'first', custom = {}) {
   }));
   return setupBattle({ ...spec, name:spec.name || 'Custom battle',
     blue:team(spec.blue,0),red:team(spec.red,1),seed:hash('battle:'+key+':'+JSON.stringify(spec)) });
+}
+
+export function sideName(battle,side) {
+  const owner = side ? battle.enemy : 0;
+  return battle.ships.some(u=>u.side === side && u.owner !== owner) ? 'Coalition' : FACTIONS[owner].short;
 }
 
 export function ordersText(config) {

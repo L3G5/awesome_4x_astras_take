@@ -1,5 +1,5 @@
 import './ui/base.css';
-import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, read, write, applyPreferences, escape as e, icon, button } from './ui/common.js';
+import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, read, write, applyPreferences, escape as e, icon } from './ui/common.js';
 import { settings, manual } from './ui/manual.js';
 import { mountTitle } from './ui/title.js';
 import { createCampaign } from './campaign/state.js';

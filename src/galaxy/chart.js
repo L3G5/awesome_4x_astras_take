@@ -1,12 +1,10 @@
 import { $, icon, planetArt, escape as e, clamp, prefs } from '../ui/common.js';
 import { starLayer, circle, glow, TAU, hull } from '../ui/art.js';
-import { at, sensor, known, surveyed, hostile, fleetOf, route, isArmed } from '../campaign/state.js';
-import { playerNearby } from '../campaign/state.js';
+import { at, sensor, known, surveyed, fleetOf, route } from '../campaign/state.js';
 import { FACTIONS, BIOMES } from '../campaign/catalog.js';
 import { tideOpen, isGate, neighbors } from '../campaign/atlas.js';
 
 const aqua = '#78e9ff', amber = '#ffc175';
-const same = (a,b)=>a.x===b.x && a.y===b.y;
 const dist = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 export class Chart {
@@ -38,14 +36,15 @@ export class Chart {
     this.min = Math.min(this.width/(1910*this.stretch),this.height/1600);
     this.radius = this.width<520 ? 34:47;
     if (!this.view.camera || this.localMode) this.local(this.center ?? 0,true);
-    else this.place();
+    else { this.bound();this.place(); }
   }
   // Fit the choices around a star, reserving room for rings and text.
   local(id,instant=false) {
     this.localMode=true;this.center=id;
     const w=this.s.worlds[id], home = w.home >= 0;
-    const factor = Math.min(this.width/(this.stretch*(home?690:790)),this.height/(home?655:730));
-    const inward = home ? (this.width<550 ? .21 : .32) : 0;
+    const narrow=this.width<550 && this.height>280;
+    const factor = Math.min(this.width/(this.stretch*(home?(narrow?730:690):790)),this.height/(home?655:730));
+    const inward = home ? (narrow ? .25 : .32) : 0;
     this.target(w.x*(1-inward),w.y*(1-inward),clamp(factor,this.min,1.65),instant);
   }
   focus(id) {
@@ -55,7 +54,9 @@ export class Chart {
   }
   contain(id) {
     const p = this.screen(this.s.worlds[id]);
-    if (p.x<80 || p.x>this.width-83 || p.y<88 || p.y>this.height-105) this.focus(id);
+    const edge=Math.min(86,this.height*.27);
+    const tools=p.x>this.width-96 && p.y>this.height-198;
+    if (p.x<76 || p.x>this.width-76 || p.y<edge || p.y>this.height-edge || tools) this.focus(id);
   }
   target(x,y,z,instant=false) {
     const to={x,y,z};
@@ -68,19 +69,24 @@ export class Chart {
     return {x:this.width/2+(p.x-this.cam.x)*this.cam.z*this.stretch,
       y:this.height/2+(p.y-this.cam.y)*this.cam.z};
   }
+  bound() {
+    this.cam.z=clamp(this.cam.z,this.min,2.5);
+    this.cam.x=clamp(this.cam.x,-935,935);
+    this.cam.y=clamp(this.cam.y,-755,755);
+  }
   zoom(factor,point={x:this.width/2,y:this.height/2}) {
     this.localMode=false;this.fly=null;
     const c=this.cam, z=clamp(c.z*factor,this.min,2.5);
     c.x += (point.x-this.width/2)*(1/c.z-1/z)/this.stretch;
     c.y += (point.y-this.height/2)*(1/c.z-1/z);
     c.z=z;
-    this.place();
+    this.bound();this.place();
   }
   pan(dx,dy) {
     this.localMode=false;this.fly=null;
-    this.cam.x=clamp(this.cam.x-dx/(this.stretch*this.cam.z),-935,935);
-    this.cam.y=clamp(this.cam.y-dy/this.cam.z,-755,755);
-    this.place();
+    this.cam.x-=dx/(this.stretch*this.cam.z);
+    this.cam.y-=dy/this.cam.z;
+    this.bound();this.place();
   }
   attach() {
     const box=this.root;
@@ -106,7 +112,7 @@ export class Chart {
       this.pointers.set(event.pointerId,b);
       if (this.pointers.size === 2) {
         const other=[...this.pointers].find(([id])=>id!==event.pointerId)[1];
-        this.zoom(dist(b,other)/Math.max(1,dist(a,other)),other);
+        this.zoom(dist(b,other)/Math.max(1,dist(a,other)),{x:(a.x+other.x)/2,y:(a.y+other.y)/2});
         this.pan((b.x-a.x)/2,(b.y-a.y)/2);
         return;
       }
@@ -188,8 +194,13 @@ export class Chart {
       const r = this.size(w);
       el.style.setProperty('--size',Math.round(r*2)+'px');
       el.style.transform=`translate(${Math.round(p.x)}px,${Math.round(p.y)}px) translate(-50%,-50%)`;
-      const outside = p.x < -85 || p.x>this.width+85 || p.y < -100 || p.y>this.height+85;
-      el.hidden=outside;
+      // A clipped dot should not leave its label hanging over the controls.
+      // Keep labels for visible rim systems inside the chart as the user pans.
+      const margin=Math.min(78,12+4.6*w.name.length+Number(w.home>=0)*10+Number(w.buildings.includes('beacon'))*11);
+      const shift=clamp(p.x,margin,this.width-margin)-p.x;
+      el.style.setProperty('--caption-shift',Math.round(shift)+'px');
+      el.classList.toggle('rim',p.x<2 || p.x>this.width-2 || p.y<6 || p.y>this.height-6);
+      el.hidden=p.x < -r || p.x>this.width+r || p.y < -r || p.y>this.height+r;
     }
   }
   size(w) {

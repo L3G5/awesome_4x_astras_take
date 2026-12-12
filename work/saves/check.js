@@ -2,6 +2,7 @@ import {
   ADMIRALS, BIOMES, CATALOG, CHARTERS, DISCOVERIES, FINAL_TURN, FLEET_CAP,
   LEVELS, NAVY_CAP, PLAYER, PROJECTS, RANKS, SHIPS, TECH, WARDENS,
 } from '../../src/campaign/catalog.js'
+import { VOYAGES, MILESTONES } from '../../src/campaign/voyages.js'
 import { at, garrison, hostile, keyPair } from '../../src/campaign/state.js'
 import { LIMITS, TYPES } from '../helm/helm.js'
 
@@ -131,6 +132,32 @@ function checkReport(r, world, turn) {
     'A battle report has duplicate ships or a missing side.')
 }
 
+// A commissioned ship can be lost. Its name stays in the service record.
+// No other hull or colony may claim its post, including during a transfer.
+function checkVoyage(s,world) {
+  const a=s.admiral, v=a.voyage
+  const ships=s.fleets.flatMap(f=>f.ships)
+  const posts=[...ships,...s.worlds].filter(t=>t.post!=null)
+  if (v==null) {
+    check(!posts.length,'A service post is missing its voyage.')
+    return
+  }
+  check(record(v) && int(v.choice,0,1) && int(v.started,1,s.turn),'The admiral’s promise is invalid.')
+  if (v.completed===null) {
+    check(!posts.length && v.name===null && v.target===null,'An unfinished voyage has a recipient.')
+    return
+  }
+  const route=VOYAGES[a.id].paths[v.choice]
+  check(int(v.completed,v.started,s.turn) && text(v.name) &&
+    (route.kind==='ship'?int(v.target,1,s.serial-1):world(v.target)), 'The voyage recipient is invalid.')
+  check(v.events==null || list(v.events,(event,i)=>record(event) && key(MILESTONES,event.kind)
+    && int(event.turn,i?v.events[i-1].turn:v.completed,s.turn) && world(event.world),0,8),
+  'The voyage service record is invalid.')
+  const target=route.kind==='ship'?ships.find(u=>u.uid===v.target):s.worlds[v.target]
+  check(target ? posts.length===1 && target.post===route.key : !posts.length,
+    'A voyage reward is assigned to the wrong recipient.')
+}
+
 /** Validate a parsed campaign without changing it. Unknown optional fields are preserved. */
 export function assertCampaign(s) {
   check(record(s) && s.version === 1, 'Choose a Broken Tide version 1 save.')
@@ -147,6 +174,7 @@ export function assertCampaign(s) {
   check(record(a) && int(a.id, 0, ADMIRALS.length - 1) && int(a.xp)
     && list(a.perks, (k, i) => a.xp >= RANKS[i].xp && RANKS[i].choices.some(c => c.id === k), 0, RANKS.length)
     && list(a.deeds, d => dated(d) && int(d.amount) && text(d.deed)), 'The admiral record is incomplete.')
+  checkVoyage(s,world)
   check(list(s.history, e => dated(e) && text(e.kind) && text(e.text)), 'The campaign log is incomplete.')
   check(Array.isArray(s.battles), 'The battle archive is missing.')
   for (const battle of s.battles) checkReport(battle, world, s.turn)

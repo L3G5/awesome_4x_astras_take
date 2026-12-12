@@ -1,6 +1,7 @@
-import { $, $$, escape as e, tool, button, panel, ask, closePanel, portrait, pad, prefs, icon, hint } from './common.js';
+import { $, $$, escape as e, tool, button, panel, ask, portrait, pad, prefs, icon } from './common.js';
 import { wordmark } from './icons.js';
 import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
+import { VOYAGES } from '../campaign/voyages.js';
 import './title.css';
 
 function choice(act,name,glyph,hot = false,sub='') {
@@ -72,7 +73,7 @@ export function mountTitle(app) {
       body:`<div class="admirals">${ADMIRALS.map((a,id)=>`<button class="admiral" data-act="leader/${id}" aria-pressed="${setup.leader===id}">
         ${portrait(id)}<span class="admiral-name"><b>${a.name}</b><small>${a.title}</small></span>${setup.leader===id ? icon('check',16):''}
         </button>`).join('')}</div>
-        <div class="leader-brief"><h4>${lead.tag}</h4><p>${lead.description}</p></div>
+        <div class="leader-brief"><h4>${lead.tag}</h4><p>${lead.description}</p><p class="tiny gold">Personal voyage · ${VOYAGES[setup.leader].title}</p></div>
         <div class="campaign-settings"><div><label for="galaxy-seed" class="row-label">Galaxy seed</label>
           <div class="row"><input type="text" value="${e(setup.seed)}" id="galaxy-seed" maxlength="32" spellcheck="false">${tool('random','dice','Random seed')}</div></div>
           <div><label for="difficulty" class="row-label">Difficulty</label>

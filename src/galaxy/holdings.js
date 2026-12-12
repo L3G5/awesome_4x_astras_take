@@ -1,0 +1,63 @@
+import { $, $$, button, icon, panel, escape as e, price, planetArt, statusIcon } from '../ui/common.js';
+import { PROJECTS, SHIPS, CATALOG } from '../campaign/catalog.js';
+import { sitesFor } from '../campaign/planning.js';
+import { slots } from '../campaign/state.js';
+import { building, project } from './panels.js';
+
+const group=(title,catalog,chosen)=>`<optgroup label="${title}">${Object.entries(catalog)
+  .map(([code,item])=>`<option value="${code}" ${chosen===code?'selected':''}>${item.name}</option>`).join('')}</optgroup>`;
+const turns=n=>n+(n===1?' turn':' turns');
+
+function siteRow(s,site) {
+  const {w,yields:y,plan,replacement,eligible}=site;
+  const buildings=w.buildings.map(k=>`<span title="${CATALOG[k].name}" aria-label="${CATALOG[k].name}"
+    class="${k==='beacon'?'gold':k==='yard'?'cyan':''}">${icon(CATALOG[k].icon,15)}</span>`).join('');
+  const tags=`<span class="site-tags">${buildings}<small>${w.buildings.length}/${slots(s,w)}</small></span>`;
+  const title=`<span class="site-title">${e(w.name)} ${w.home!==-1?icon('crown',14):''}</span>`;
+  const income=`<span class="row tiny wrap">${price(y.credits,y.ore)}${statusIcon('science',y.science)}${statusIcon('industry',y.work)}</span>`;
+  let actions;
+  if(w.project) {
+    const duration=turns(Math.ceil(w.project.remaining/y.work));
+    actions=button('project/'+w.id,'<span>'+CATALOG[w.project.key].name+'<small>'+duration+' left</small></span>','clock','small');
+  } else if(!plan) actions=button('build/'+w.id,'Build','plus','small accent');
+  else if(!eligible) actions=`<span class="unavailable">${e(plan.reason)}</span>`;
+  else actions=button('build/'+w.id,'<span>'+turns(plan.turns)+'<small>'+(replacement?'Replace':'Review')+'</small></span>','right','small accent');
+  return `<div class="registry-row site" data-site="${w.id}">
+    <button class="site-world" data-act="goto/${w.id}" title="Locate ${e(w.name)}">${planetArt(w.type)}
+      <span class="site-info">${title}${tags}${income}</span>
+    </button>
+    <div class="site-actions">${actions}</div>
+  </div>`;
+}
+
+export function colonies(s,preferred='',scroll=0) {
+  const key=Object.hasOwn(CATALOG,preferred)?preferred:'';
+  const sites=sitesFor(s,key), open=sites.filter(row=>!row.w.project);
+  const spec=sites[0]?.plan;
+  const controls=sites.length ? `<label class="site-filter">
+    <span>Compare</span><select id="compare" aria-label="Compare construction times">
+      <option value="">All colonies</option>${group('Infrastructure',PROJECTS,key)}${group('Ships',SHIPS,key)}
+    </select>
+    ${spec?price(spec.credits,spec.ore):''}
+  </label>`:'';
+  const summary=spec ? `<p class="site-key">${sites.filter(row=>row.eligible).length} of ${sites.length} available · Fastest first at current production</p>`:'';
+  const el=panel({title:'Colonies',eyebrow:open.length+' idle · '+(sites.length-open.length)+' building',size:'medium colonies',
+    body:`<div class="comparison">${controls}${summary}</div>
+      <div class="registry">${sites.map(site=>siteRow(s,site)).join('')||'<p>Find a safe world and settle your ark.</p>'}</div>`,
+    foot:button('economy','Economy','credits','ghost push')+button('close-panel','Return','back','ghost')});
+  const filter=$('#compare',el);
+  if(filter) filter.onchange=()=>{
+    colonies(s,filter.value);
+    $('#compare')?.focus({preventScroll:true});
+  };
+  const scroller=$('.panel-content',el);
+  scroller.scrollTop=scroll;
+  for(const b of $$('[data-act^="build/"],[data-act^="project/"]',el)) b.onclick=event=>{
+    event.stopPropagation();
+    const [action,id]=b.dataset.act.split('/');
+    const y=scroller.scrollTop;
+    const origin={key,returnToList:()=>colonies(s,key,y)};
+    if(action==='project') project(s,+id,origin);
+    else building(s,+id,Object.hasOwn(SHIPS,key)?'ships':'projects',null,origin);
+  };
+}

@@ -1,4 +1,4 @@
-import { $, $$, panel, tool, button, icon, prefs, sound, applyPreferences, shipArt, hint } from './common.js';
+import { $, $$, panel, button, icon, prefs, sound, applyPreferences, shipArt } from './common.js';
 import { SHIPS } from '../campaign/catalog.js';
 import { TYPES } from '../../work/helm/helm.js';
 import './manual.css';
@@ -34,12 +34,13 @@ const guide = [
   ['Found a colony','Select Haven in the fleet list, then either surveyed neighbor of Solace. Jump there and choose Settle. The ark becomes your first buildings. Pick a Foundry for ships or an Academy for science. Keep 15 credits for the landing.'],
   ['Find your first fight','Send First Light to the guarded gate next to Solace. Command the ships or delegate the battle. The cache rewards are the same. If you prefer a peaceful start, send Wayfarer past a surveyed world to look for a signal.'],
   ['Give your council work','Open Research to choose your first technology. Select Solace, then Build to commission a project. You have four orders per turn. Ending a turn commits your decisions.'],
+  ['Make a promise','Choose Admiral → Personal voyage for a short story about your commander. Pick one of two goals and return there when you meet it. Earlier progress counts. Assign the reward to one ship or world. If the ship is lost, its name stays in the record. Voyages cost no orders.'],
   ['Meet your admiral','Surveys and research earn 1 XP. Settlements, discoveries and victories earn 2 XP. Open your portrait for skills and a service record. Surviving ships gain 6% damage after two engagements and another 6% after five.'],
  ]],
  ['Campaign',[
   ['Plotting a course','Choose a fleet, then a world to preview the route. Use Jump or right-click the world to go there. On a long journey you move one lane at a time. Continue advances your plotted course. Scout groups have two jumps. Most fleets have one.'],
   ['The tide','Every six turns the old gates link for two turns. Survey a gate to chart them. During high tide, travel between gates in a single jump. Foldspace permits a closed crossing for 10 credits.'],
-  ['Economy','Each order funds one jump, landing, building project, diplomatic move, refit, split or merge. Research, discovery decisions and promotions are free. Science carries over. Credits pay upkeep. Running short costs a ship. Alloy pays for ships and infrastructure.'],
+  ['Economy','Each order funds one jump, landing, building project, diplomatic move, refit, split or merge. Research, discoveries, voyages and promotions are free. Science carries over. Credits pay upkeep. Running short costs a ship. Alloy pays for ships and infrastructure.'],
   ['Ports and repair','A larger population adds production and building slots. Each ship repairs 24 hull per turn in a friendly port or 60 with a yard. New warships join a local combat fleet with room. A fleet holds 12 ships. Your empire supports 24 including construction.'],
   ['Neighbors','Chart their territory or meet a ship to open diplomacy. Send aid to raise trust. Trade pays both sides and opens borders. A canceled pact locks new trade for three turns and protects borders for at least one. War makes shared orbits hostile. Win an invasion to take the colony.'],
   ['Sensors','Your colonies and fleets see ships up to one lane away. Charted worlds reveal their flag. Survey to learn their yields. Unknown forces may intercept you outside sensor range.'],
@@ -57,7 +58,7 @@ const guide = [
  ['Ships',null],
  ['Victory',[
   ['Dominion','Hold three of the four original homeworlds at once. A crown marks each one. You can also win as the last empire standing. Losing all colonies and all colony arks ends your campaign.'],
-  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Capture an opponent’s beacon to slow their countdown. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
+  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Reduce a rival to two beacons or fewer to reverse their countdown. Check Victory for public sites, pact restrictions and the number of captures needed. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
   ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
  ]],
  ['Controls',[
@@ -67,7 +68,7 @@ const guide = [
  ]],
 ];
 export function manual(index = 0,back = null) {
-  const [name,sections] = guide[index] || guide[0];
+  const [,sections] = guide[index] || guide[0];
   const ships = Object.entries(SHIPS).map(([key,ship])=>{
     const t = TYPES[key];
     return `<article class="guide-ship">${shipArt(key)}<div><h4>${ship.name} <span class="muted">· ${ship.design}</span></h4>

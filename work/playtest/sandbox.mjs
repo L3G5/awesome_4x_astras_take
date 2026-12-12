@@ -11,7 +11,7 @@ import {proposal} from './proposal.mjs'
 
 const files=['src/battle/scenarios.js','src/battle/recording.js','work/helm/helm.js','work/helm/helm.wasm',
   'work/saves/check.js','work/balance/style.mjs','tests/campaign.test.js',
-  ...['actions','atlas','catalog','conflict','rivals','state','turns'].map(n=>'src/campaign/'+n+'.js')]
+  ...['actions','atlas','catalog','conflict','networks','rivals','state','turns','voyages'].map(n=>'src/campaign/'+n+'.js')]
 const here=fileURLToPath(new URL('.',import.meta.url))
 const load=()=>Object.fromEntries(files.map(f=>[f,readFileSync(join(here,'../..',f),f.endsWith('wasm')?undefined:'utf8')]))
 const live=load()

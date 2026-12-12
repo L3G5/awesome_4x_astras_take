@@ -33,7 +33,11 @@ export const capacityUsed = (s,id) => navalSize(s,id) + owned(s,id).filter(w=>SH
 export const maxMoves = (s,id,ships) => (ships.every(ship=>ship.type === 'scout') ? 2 + Number(perk(s,id,'pilot')) : 1) + Number(has(s,id,'drive'));
 export const maxOrders = (s,id) => 4 + Number(has(s,id,'network')) + Number(perk(s,id,'command'));
 export const slots = (s,w) => 3 + Number(w.pop >= 6) + Number(has(s,w.owner,'forge'));
-export const repairAmount = (s,id,w) => w.owner === id ? (w.buildings.includes('yard') ? 60 : 24) + (isLeader(s,id,0) ? 15 : 0) : perk(s,id,'medic') ? 12 : 0;
+export function repairAmount(s,id,w,team=null) {
+  const base=w.owner===id ? (w.buildings.includes('yard')?60:24) + (isLeader(s,id,0)?15:0) +
+    (w.post==='watch'?20:0) : perk(s,id,'medic')?12:0;
+  return base+(team?.ships.some(u=>u.post==='tender')?12:0);
+}
 
 export function log(s, text, kind = 'news', world = null) {
   s.history.unshift({ turn:s.turn,text,kind,world });
@@ -104,7 +108,7 @@ export function createCampaign({ seed = 'ASTERION', leader = 0, level = 'standar
   const s = {
     version:1,seed,level,turn:1,phase:'player',acting:0,serial:1,nextFleet:1,
     ...galaxy(seed), factions:[],fleets:[],relations:{},history:[],battles:[],
-    admiral:{id:leader,xp:0,perks:[],deeds:[]},pending:null,report:null,victory:null,
+    admiral:{id:leader,xp:0,perks:[],deeds:[],voyage:null},pending:null,report:null,victory:null,
   };
   for (let id=0; id<4; id++) {
     const bonus = (!id && level === 'calm') ? 55 : 0;
@@ -171,7 +175,7 @@ export function forecast(s,id = PLAYER) {
   }
   const aligning=(has(s,id,'beacon') || finishing==='beacon') && beacons>=3;
   const payment=aligning && f.credits+income.credits>=25?25:0;
-  return {...income,aligning,payment,net:income.credits-payment};
+  return {...income,nextBeacons:beacons,aligning,payment,net:income.credits-payment};
 }
 
 export function researchOptions(s,id = PLAYER) {
@@ -243,5 +247,6 @@ export function garrison(w) {
   const units = w.home !== -1 ? ['frigate','frigate'] : ['scout'];
   if (w.buildings.includes('beacon')) units.push('frigate','frigate');
   if (w.buildings.includes('bastion')) units.push('frigate','frigate');
+  if (w.post==='watch') units.push('frigate');
   return units;
 }

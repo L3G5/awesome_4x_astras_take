@@ -1,8 +1,9 @@
 import { TYPES } from '../../work/helm/helm.js';
-import { FACTIONS, TECH, SHIPS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP } from './catalog.js';
+import { FACTIONS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP } from './catalog.js';
 import { pathsFrom } from './atlas.js';
+import { promise, appoint } from './voyages.js';
 import { startConflict } from './conflict.js';
-import { owned, at, navy, fleetOf, launch, has, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
+import { owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
 
 const success = (message,extra = {}) => ({ ok:true, message,...extra });
 const fail = message => ({ ok:false,message });
@@ -144,6 +145,8 @@ export function perform(s,action,id = 0) {
   const c = s.factions[id], w = s.worlds[action.world], fleet = fleetOf(s,action.fleet);
   if (action.fleet !== undefined && fleet?.owner !== id) return fail('Choose one of your fleets');
   switch (action.type) {
+    case 'promise': return id===PLAYER ? promise(s,action.choice) : fail('Admiral unavailable');
+    case 'appoint': return id===PLAYER ? appoint(s,action.target) : fail('Admiral unavailable');
     case 'research': {
       const tech = researchOptions(s,id).find(t=>t.key === action.key);
       if (!tech || tech.done || tech.missing.length || tech.active) return fail('This research is unavailable');
@@ -162,6 +165,7 @@ export function perform(s,action,id = 0) {
       const name = clean(action.name), target = action.uid ? fleet?.ships.find(u=>u.uid === action.uid) : fleet;
       if (!name || !target) return fail('Choose a name first');
       target.name = name;
+      if (target.post && s.admiral.voyage?.target===target.uid) s.admiral.voyage.name=name;
       return success('Renamed to ' + name);
     }
     case 'cancelRoute':

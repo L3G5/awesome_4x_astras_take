@@ -149,3 +149,39 @@ test.describe('Phone bridge',()=>{
     expect((await state(page)).report).toBeNull();
   });
 });
+test.describe('Personal voyages',()=>{
+  test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('a promise follows a renamed ship into its own fleet and survives a reload',async({page})=>{
+    await choose(page,'new','start','rank','voyage','promise/0','close-panel',world(page,3),'jump/1/3','simulate','after');
+    await page.reload();
+    await choose(page,'continue','rank','voyage','appoint/1');
+    await expect(page.locator('dialog[open]')).toContainText('Peregrine · Keeper’s shield');
+    await choose(page,'close-panel','fleets','manage/1','rename/1/1');
+    await page.locator('#new-name').fill('Lamp of Solace');
+    await choose(page,'name/1/1',page.getByRole('checkbox',{name:'Detach Lamp of Solace'}),'detach/1');
+    const campaign=await state(page);
+    const wing=campaign.fleets.find(f=>f.ships.some(u=>u.uid===1));
+    expect(wing.ships).toHaveLength(1);
+    expect(wing.ships[0].post).toBe('keeper');
+    expect(campaign.factions[0].orders).toBe(2);
+    await page.reload();
+    await choose(page,'continue','rank','voyage');
+    await expect(page.locator('dialog[open]')).toContainText('Lamp of Solace · Keeper’s shield');
+    await choose(page,'close-panel','fleets','manage/'+wing.id);
+    await expect(page.locator('.registry')).toContainText('Keeper’s shield');
+  });
+
+  test('a scout resolves a signal, earns a post and revisits the same choice on the map',async({page})=>{
+    await choose(page,'new','leader/2','start','rank','voyage','promise/0','close-panel',
+      'fleet/3',world(page,1),'jump/3/1','expand','inspect/6','jump/3/6','resolve/6/1');
+    expect((await state(page)).worlds[6].heritage.choice).toBe(1);
+    await choose(page,'rank','voyage');
+    await expect(page.locator('dialog[open]')).toContainText('4/5 surveyed');
+    await choose(page,'close-panel','home',world(page,3),'jump/1/3','simulate','after','rank','voyage','appoint/6');
+    const campaign=await state(page);
+    expect(campaign.admiral.voyage.target).toBe(6);
+    expect(campaign.fleets.find(f=>f.id===3).ships[0].post).toBe('echo');
+    await choose(page,'close-panel','fleet/3','expand','memory/6');
+    await expect(page.locator('dialog[open]')).toContainText('Gather the pearls');
+  });
+});

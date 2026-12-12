@@ -2,7 +2,8 @@ import { $, panel, button, tool, timeText, escape as e, icon, sound, toast } fro
 import { Board } from './board.js';
 import { playback } from './recording.js';
 import { HZ } from '../../work/helm/helm.js';
-import { SHIPS, FACTIONS } from '../campaign/catalog.js';
+import { sideName } from './scenarios.js';
+import { SHIPS } from '../campaign/catalog.js';
 import './watch.css';
 
 const verbs={hold:'Hold position',move:'Move',attackMove:'Advance',focus:'Focus',escort:'Escort',regroup:'Regroup',retreat:'Withdraw',auto:'Auto',ability:'Use ability',deploy:'Form up',delegate:'Captains take command'};
@@ -21,7 +22,7 @@ function keyMoments(player,result) {
         const ship=player.sim.ships[target];
         moment.label=ship.name+' lost';moment.side=ship.side;
       } else if (type==='escape') moment.label=player.sim.ships[source].name+' withdrew';
-      else if (type==='capture') moment.label=(side?FACTIONS[result.enemy].short:'Concord')+' took relay '+String.fromCharCode(65+target);
+      else if (type==='capture') moment.label=sideName(result,side)+' took relay '+String.fromCharCode(65+target);
       else if (!first && type==='hit') {first=true;moment.label='First contact';}
       else continue;
       moments.push(moment);
@@ -57,9 +58,9 @@ export function watchBattle(result,back) {
   };
   const el=panel({title:e(result.name),eyebrow:'Battle replay',size:'watch',onBack:leave,
     body:`<div class="watch-score">
-      <span class="cyan">Concord <b id="left-total"></b></span>
+      <span class="cyan">${sideName(result,0)} <b id="left-total"></b></span>
       <b class="tiny">${player.config.goal?'RELAY POINTS':'SHIPS'}</b>
-      <span class="red"><b id="right-total"></b> ${e(FACTIONS[result.enemy].short)}</span>
+      <span class="red"><b id="right-total"></b> ${sideName(result,1)}</span>
     </div>
     <div class="theatre"><canvas id="replay-board" aria-label="Recorded battle. Select a ship to inspect its status."></canvas>
       <div id="moment"></div>

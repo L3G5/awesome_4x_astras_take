@@ -1,13 +1,17 @@
-import { $, $$, button, icon, tool, panel, hint, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, closePanel, statusIcon, signed, disabled } from '../ui/common.js';
+import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
-import { pathsFrom, tideOpen, isGate, nextTide } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, garrison, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { tideOpen, isGate, nextTide } from '../campaign/atlas.js';
+import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
+import { debrief } from '../campaign/dispatches.js';
+import { itinerary } from '../campaign/planning.js';
+import { networks, captureGoal } from '../campaign/networks.js';
 import { standings } from '../campaign/turns.js';
 import { TYPES } from '../../work/helm/helm.js';
-import { arenaPreview,lineUp } from '../battle/lobby.js';
+import { arenaPreview, lineUp } from '../battle/lobby.js';
 import { ordersText } from '../battle/scenarios.js';
-import { encounter, refuge } from '../campaign/conflict.js';
+import { encounter, refuge, captureText } from '../campaign/conflict.js';
 import './panels.css';
 
 const back = (title='Back')=>button('close-panel',title,'back','ghost');
@@ -44,11 +48,28 @@ export function settlement(s,id) {
     foot:`<span class="push row">${statusIcon('credits','15')}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
 }
 
+function vignette(index,sheet='voyages',caption='') {
+  return `<figure class="vignette ${sheet}" style="--tile-x:${index%2*100}%;--tile-y:${Math.floor(index/2)*50}%">
+    ${caption?`<figcaption>${caption}</figcaption>`:''}</figure>`;
+}
+const signalImage=key=>vignette(Object.keys(DISCOVERIES).indexOf(key),'signals');
+
+export function memory(s,id) {
+  const w=s.worlds[id];
+  if(w.heritage?.id!==0)return;
+  const {key,choice}=w.heritage;
+  const event=DISCOVERIES[key], path=event.choices[choice];
+  panel({title:event.name,eyebrow:'Expedition log · '+e(w.name),
+    body:`<div class="stack">${signalImage(key)}<p class="lead">${event.story}</p>
+      <div class="box"><h4 class="gold">${path[0]}</h4><p>${path[1]}</p></div></div>`,
+    foot:back('Close')});
+}
+
 export function discovery(s,id) {
   const w=s.worlds[id], event=DISCOVERIES[w.event];
   if (!event) return;
   panel({title:event.name,eyebrow:`Signal · ${e(w.name)}`,
-    body:`<div class="event-image">${planetArt(w.type)}${icon('signal',45)}</div>
+    body:`<div class="signal-picture">${signalImage(w.event)}</div>
     <p class="lead">${event.story}</p>
     <div class="stack choices">${event.choices.map(([name,effect],i)=>{
       const reason = discoveryReason(s,w,i);
@@ -58,39 +79,46 @@ export function discovery(s,id) {
     foot:`<span class="tiny muted push">+2 XP · No orders required</span>${back('Decide later')}` });
 }
 
-export function building(s,id,tab='projects',replace=null) {
+export function building(s,id,tab='projects',replace=null,origin=null) {
   const w=s.worlds[id], ships=tab==='ships', full=w.buildings.length>=slots(s,w);
-  if (w.project) return project(s,id);
+  if (w.project) return project(s,id,origin);
   const list=ships ? SHIPS : PROJECTS;
   const options=Object.keys(list).map(key=>blueprint(s,w,key,0,ships?null:replace));
   const head=`<div class="spread wrap">
     <div class="group">${button('build/'+id+'/projects','Infrastructure','industry','small '+(!ships?'chosen':''))}
       ${button('build/'+id+'/ships','Ships','ship','small '+(ships?'chosen':''))}</div>
     <span class="tiny muted">${ships?capacityUsed(s,0)+' / '+NAVY_CAP+' ships':w.buildings.length+' / '+slots(s,w)+' slots'}</span></div>`;
-  const el=panel({title:`Build at ${e(w.name)}`,eyebrow:'Construction · 1 order',size:'medium construction',
+  const el=panel({title:`Build at ${e(w.name)}`,eyebrow:'Construction · 1 order',size:'medium construction',onBack:origin?.returnToList,
     body:`${head}
       ${ships && !w.buildings.includes('yard') ? '<p class="gold reason">Build a shipyard here first.</p>':''}
       ${full&&!ships ? `<label class="row replace">Replace
         <select id="replace"><option value="">Choose a building</option>
         ${w.buildings.map(k=>`<option value="${k}" ${replace===k?'selected':''}>${CATALOG[k].name}</option>`).join('')}</select>
         </label>` : ''}
-      <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option" data-replace="${replace||''}" ${disabled(plan.reason)}>
+      <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option ${plan.key===origin?.key?'recommended':''}" data-replace="${replace||''}" ${disabled(plan.reason)}>
         <span class="project-title">${ships ? shipArt(plan.key) : icon(plan.icon,21)}<b>${plan.name}</b></span>
         <p>${plan.effect}</p>
         <span class="spread">${price(plan.credits,plan.ore)}<span class="tiny">${qty(plan.turns,'turn')}</span></span>
         ${plan.reason ? `<small class="project-reason">${plan.reason}</small>`:''}</button>`).join('')}</div>`,
-    foot:`<div class="row push">${price(s.factions[0].credits,s.factions[0].ore)}${statusIcon('orders',s.factions[0].orders+' left')}</div>${back('Close')}` });
-  if ($('#replace',el)) $('#replace',el).onchange=event=>building(s,id,tab,event.target.value || null);
+    foot:`<div class="row push">${price(s.factions[0].credits,s.factions[0].ore)}${statusIcon('orders',s.factions[0].orders+' left')}</div>${back(origin?'Colonies':'Close')}` });
+  if ($('#replace',el)) $('#replace',el).onchange=event=>building(s,id,tab,event.target.value || null,origin);
+  if(origin) {
+    el.returnToList=origin.returnToList;
+    for(const b of $$('[data-act^="build/"]',el)) b.onclick=event=>{
+      event.stopPropagation();building(s,id,b.dataset.act.split('/')[2],null,origin);
+    };
+  }
 }
-export function project(s,id) {
+export function project(s,id,origin=null) {
   const w=s.worlds[id], q=w.project, item=CATALOG[q.key], y=output(s,w);
-  panel({title:item.name,eyebrow:`In progress · ${e(w.name)}`,size:'compact',
+  const el=panel({title:item.name,eyebrow:`In progress · ${e(w.name)}`,size:'compact',onBack:origin?.returnToList,
     body:`<div class="stack"><p class="lead">${item.effect}</p>
       ${label(qty(Math.ceil(q.remaining/y.work),'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
       ${bar(item.work-q.remaining,item.work)}
       ${q.replace ? `<p>Will replace ${CATALOG[q.replace].name}.</p>`:''}
       <p>Cancel to recover ${Math.floor(q.credits*.8)} credits and ${Math.floor(q.ore*.8)} alloy. Work and orders are spent.</p></div>`,
-    foot:button('scrap/'+id,'Cancel project','close','danger push')+button('close-panel','Keep building') });
+    foot:button('scrap/'+id,'Cancel project','close','danger push')+button('close-panel',origin?'Colonies':'Keep building') });
+  if(origin) el.returnToList=origin.returnToList;
 }
 
 export function research(s) {
@@ -116,6 +144,67 @@ export function research(s) {
     foot:`<p class="push">Switching is free. Each project completes at the start of a turn.</p>${back('Close')}` });
 }
 
+function voyageLinks(s,key) {
+  if(key==='keeper') {
+    const site=s.worlds.find(w=>known(s,w.id) && w.vault);
+    return site?button('goto/'+site.id,'Find '+e(site.name),'gate','accent') : button('fleets','Explore the Reach','fleet','accent');
+  }
+  if(key==='echo') {
+    const signal=s.worlds.find(w=>w.event && surveyed(s,w.id) && w.owner<=0);
+    return signal?button('goto/'+signal.id,'Signal at '+e(signal.name),'signal','accent') : button('fleets','Survey with a scout','fleet','accent');
+  }
+  if(key==='watch' && !has(s,0,'shield')) return button('research','Research Deflector fields','science','accent');
+  if(key==='reply' && !has(s,0,'physics')) return button('research','Study Resonance theory','science','accent');
+  if((key==='harbor'||key==='tender') && !owned(s).some(w=>w.home!==0)) return button('fleets','Send an ark','colony','accent');
+  const project={watch:'bastion',tender:'yard',reply:'lab'}[key];
+  return project ? button('colonies/'+project,'Compare sites · '+PROJECTS[project].name,'industry','accent') : button('colonies','Visit colonies','orbit','accent');
+}
+
+function career(s,short=false) {
+  const events=s.admiral.voyage?.events;
+  if(!events?.length) return '';
+  return `<div class="service-events">${(short?events.slice(-1):events).map(evt=>
+    `<p><span class="tiny">T${pad(evt.turn)}</span> ${MILESTONES[evt.kind]} · ${e(s.worlds[evt.world].name)}</p>`).join('')}</div>`;
+}
+
+function voyageCard(s) {
+  const {story,route,complete,ready,name,lost,progress,total}=voyageStatus(s);
+  const detail=complete?route.post+' · '+e(name)+(lost?' · Lost':''):ready?'Objective met · Choose a recipient':route ? progress+' / '+total+' · '+route.task : 'Choose a promise for this campaign';
+  return `<button class="voyage-card" data-act="voyage">${icon(complete?'star':'book',23)}
+      <span class="grow"><span class="tiny gold">Personal voyage</span><b>${story.title}</b><small>${detail}</small></span>${icon('right',18)}</button>`;
+}
+
+export function voyage(s) {
+  const {story,v,route,progress,total,caption,ready,complete,lost,name}=voyageStatus(s);
+  const targets=candidates(s);
+  const goal=path=>`<b>${path.name}</b><p>${path.task}</p><span class="tiny gold">${path.post}</span><p>${path.reward}</p>`;
+  const intro=`<div class="voyage-voice">${portrait(s.admiral.id)}<p>${story.opening}</p></div>`;
+  const finished=complete?`<div class="box stack">
+    <h3 class="gold">${e(name)} · ${route.post}</h3><p>${route.reward}</p>
+    ${lost?`<p class="red">${route.kind==='ship'?'The ship has left the fleet. Its crew’s service is recorded here.':'The colony is no longer part of the Concord.'}</p>`:''}
+    <p class="quote">${route.coda}</p>${career(s)}</div>`:'';
+  const targetRows=targets.map(item=>`<button class="option-row" data-act="appoint/${item.id}">
+      ${route.kind==='ship'?shipArt(item.type):planetArt(item.type)}
+      <div class="grow"><h4>${e(item.name)}</h4><p>${e(item.detail)}</p></div>${icon('right',16)}</button>`).join('');
+  const assignment=ready?`<p class="lead">${route.story}</p><div class="box">
+      <h4 class="gold">${route.post}</h4><p>${route.reward}</p></div>
+      ${label('Choose a '+(route.kind==='ship'?'ship':'colony'),'Permanent')}
+      <div class="voyage-targets">${targetRows || `<p>${route.kind==='ship'?'Build a scout or warship to take the post.':'Claim an eligible colony first.'}</p>`}</div>`:'';
+  const active=v && !complete && !ready ? `<div class="box stack">
+      ${goal(route)}${bar(progress,total,'var(--gold)')}${label(caption,progress+' / '+total)}
+      ${voyageLinks(s,route.key)}
+    </div><p>Return here after you meet the objective. Past accomplishments count.</p>`:'';
+  const choices=!v?`<p>Your choice sets one optional objective for this campaign.</p>
+    <div class="twocol">${story.paths.map((path,i)=>`<button class="story-choice" data-act="promise/${i}">
+      ${goal(path)}
+      <span class="row cyan">Choose this path ${icon('arrow',16)}</span></button>`).join('')}</div>`:'';
+  const note=complete?'Fulfilled on turn '+v.completed:v?'Promised on turn '+v.started:'No orders required';
+  panel({title:story.title,eyebrow:'Personal voyage · '+story.voice,size:'medium voyage',
+    body:`<div class="stack">${vignette(s.admiral.id,'voyages',route?.name || '')}
+      ${!ready && !complete ? intro : ''}${choices}${active}${assignment}${finished}</div>`,
+    foot:`<span class="tiny muted push">${note}</span>${button('rank','Admiral','command','ghost')}${back('Close')}`});
+}
+
 export function admiral(s) {
   const a=s.admiral, spec=ADMIRALS[a.id],rank=RANKS[a.perks.length], eligible=availableRank(s);
   const picked = RANKS.flatMap(r=>r.choices).filter(c=>a.perks.includes(c.id));
@@ -128,6 +217,7 @@ export function admiral(s) {
         <div class="twocol">${rank.choices.map(c=>`<button class="option-row" data-act="promote/${c.id}" ${eligible?'':'disabled'}>
           <div class="grow"><h4>${c.name}</h4><p>${c.description}</p></div>${icon(eligible?'right':'lock',16)}</button>`).join('')}</div>`:''}
       ${picked.map(c=>`<p><b class="cyan">${c.name}</b> · ${c.description}</p>`).join('')}
+      ${voyageCard(s)}
       ${label('Service record')}<div class="deeds">
       ${a.deeds.slice(0,14).map(d=>`<p class="row"><span class="tiny">${pad(d.turn)}</span><span class="grow">${e(d.deed)}</span><span class="tiny gold">+${d.amount} XP</span></p>`).join('')||'<p>Your first voyage awaits.</p>'}
       </div></div>`,
@@ -138,10 +228,14 @@ export function roster(s,arriving=null) {
   panel({title:dest ? 'Send a fleet' : 'Fleet registry',eyebrow:dest?e(dest.name):`Concord navy · ${capacityUsed(s,0)} / ${NAVY_CAP} hulls`,size:'medium',
     body:`<div class="registry">${navy(s).map(f=>{
       const forecast=dest ? flight(s,f,dest.id) : null;
+      const course=!dest && itinerary(s,f.id);
+      const route=course ? `<p class="cyan">To ${e(course.dest.name)}${course.next && course.next!==course.dest ? ' · Next '+e(course.next.name):''}</p>
+          ${course.border!=null ? button('diplomacy/'+course.border,'Closed border · '+FACTIONS[course.border].short,'diplomacy','small ghost route-alert') :
+            course.preview.reason?`<p class="gold">${course.preview.reason}</p>`:''}`:'';
       return `<div class="registry-row">
         ${shipArt(f.ships[0].type)}
         <div class="grow"><h4>${e(f.name)}</h4><p>${e(s.worlds[f.at].name)} · ${qty(f.ships.length,'ship')} · ${qty(f.moves,'jump')}</p>
-        ${forecast ? `<p class="gold">${forecast.reason || qty(forecast.course.length,'jump')+' away'}</p>`:''}</div>
+        ${forecast ? `<p class="gold">${forecast.reason || qty(forecast.course.length,'jump')+' away'}</p>`:route}</div>
         ${dest?'':button('manage/'+f.id,'Manage',null,'small')}
         ${button(dest?'target/'+arriving+'/'+f.id:'fleet/'+f.id,dest?'Select':'Locate','move','small accent')}
       </div>`;
@@ -153,7 +247,7 @@ export function manage(s,id) {
   const f=fleetOf(s,id), w=s.worlds[f.at], orders=s.factions[0].orders;
   const others=at(s,f.at).filter(o=>o.id!==id && !o.owner);
   const repaired = f.ships.every(u=>health(u)>=1);
-  const amount = repairAmount(s,0,w);
+  const amount = repairAmount(s,0,w,f);
   const repair = w.owner!==0?'Return to a friendly port':repaired?'Fully repaired':!orders?'No orders left':s.factions[0].ore<15?'Requires 15 alloy':'';
   const el=panel({title:`${e(f.name)} ${tool('rename/'+id,'edit','Rename fleet','small')}`,
     eyebrow:`${e(w.name)} · ${qty(f.moves,'jump')} · ${Math.round(power(f))} power`,size:'medium fleet-manager',
@@ -165,7 +259,7 @@ export function manage(s,id) {
         <input type="checkbox" value="${u.uid}" aria-label="Detach ${e(u.name)}" ${f.ships.length===1?'disabled':''}>
         ${shipArt(u.type)}
         <div class="grow"><h4>${e(u.name)} <span class="gold">${'★'.repeat(stars(u))}</span> ${tool('rename/'+id+'/'+u.uid,'edit','Rename '+u.name,'small')}</h4>
-          <p>${SHIPS[u.type].name} · ${qty(u.veterancy,'battle')} · ${qty(u.kills,'kill')}</p></div>
+          <p>${SHIPS[u.type].name} · ${qty(u.veterancy,'battle')} · ${qty(u.kills,'kill')}</p>${u.post?`<small class="gold">${icon('star',13)} ${postName(u.post)}</small>`:''}</div>
         <div class="health"><span>${u.hp} / ${TYPES[u.type].maxHp}</span>${bar(u.hp,TYPES[u.type].maxHp,health(u)<.4?'var(--red)':'var(--cyan)')}</div>
       </div>`).join('')}</div>
       ${others.length ? label('Combine fleets')+others.map(o=>`<div class="spread"><p>${e(o.name)} · ${qty(o.ships.length,'ship')}</p>
@@ -188,20 +282,6 @@ export function rename(s,id,uid) {
   input.onkeydown = event=>{ if(event.key==='Enter') $('[data-act^="name/"]',el).click(); };
 }
 
-export function colonies(s) {
-  panel({title:'Colonies',eyebrow:'Concord holdings',size:'medium',
-    body:`<div class="registry">${owned(s).map(w=>{
-      const y=output(s,w);
-      return `<div class="registry-row">
-        ${planetArt(w.type)}
-        <button class="grow" data-act="goto/${w.id}"><h4>${e(w.name)} ${w.home!==-1?icon('crown',15):''}</h4>
-        <span class="row tiny wrap">${price(y.credits,y.ore)}${statusIcon('science',y.science)}${statusIcon('industry',y.work)}</span></button>
-        ${w.project?button('project/'+w.id,CATALOG[w.project.key].name+' · '+Math.ceil(w.project.remaining/y.work),'clock','small'):button('build/'+w.id,'Build','plus','small accent')}
-        ${tool('goto/'+w.id,'move','Go to '+w.name,'small')}
-      </div>`;
-    }).join('')||'<p>Find a safe world and settle your ark.</p>'}</div>`,
-    foot:button('economy','Economy','credits','ghost push')+back('Return') });
-}
 export function economy(s) {
   const y=forecast(s),f=s.factions[0];
   const alignment = y.payment ? ' · Beacon alignment −25.' : y.aligning ? '. Network unfunded. Reserve 25 credits to advance alignment.' : '. At zero credits, a deficit forces a ship to retire.';
@@ -228,7 +308,11 @@ export function diplomacy(s,other = null) {
     </button>`).join('')}</div>`;
   let body = '<p class="lead">No contact yet. Chart an inhabited world or approach a foreign ship to open a channel.</p>';
   if (target) {
-    const id=target.id,r=relation(s,0,id), spec=FACTIONS[id], y=stats(s,id), f=s.factions[0];
+    const id=target.id,r=relation(s,0,id), spec=FACTIONS[id], y=stats(s,id);
+    const network=networks(s).find(a=>a.id===id);
+    const finish=network?.ready ? s.turn+network.turns-1 : Infinity;
+    const peaceRisk=finish<Math.min(s.turn+6,FINAL_TURN+1) ?
+      `<small class="gold pact-warning">If funded, ${spec.short} could win ${finish===FINAL_TURN?'at the end of turn '+finish:'as turn '+(finish+1)+' begins'}. Peace would prevent an attack until turn ${s.turn+6}.</small>`:'';
     const deals = {
       aid:['Send aid','25 credits to gain 25 trust. Available every other turn.','credits'],
       trade:['Open trade','15 credits now. Both gain at least 7 credits per turn and open their borders.','trade'],
@@ -241,30 +325,31 @@ export function diplomacy(s,other = null) {
       ${portrait(id+2)}
       <div class="stack"><h3 style="color:${spec.color}">${spec.name}</h3><h4>${spec.leader}</h4><p>${spec.style}</p></div></div>
       <div class="row wrap"><span class="tag">Trust ${r.trust}</span> · <span class="tag">${y.colonies} colonies</span> · <span class="tag">${y.military} power</span>
-      ${r.truce>s.turn?`<span class="tag gold">Truce until ${r.truce}</span>`:''}</div>
+      ${r.truce>s.turn?`<span class="tag gold">Truce until ${r.truce}</span>`:''}
+      ${network?`<button class="tag gold" data-act="victory">${icon('beacon',15)} ${network.progress}/${TIDE_TURNS} aligned ${icon('right',13)}</button>`:''}</div>
       ${target.eliminated?'<p>This government has fallen.</p>' : acts.map(act=>{
         const reason=tradeReason(s,0,id,act), [title,text,ico]=deals[act];
         return `<button data-act="deal/${id}/${act}" class="option-row" ${disabled(reason)}>${icon(ico,20)}
-        <div class="grow"><h4 class="${act==='war'?'red':''}">${title}</h4><p>${text}</p>${reason ? `<small class="gold">${reason}</small>`:''}</div>${icon('right',16)}</button>`;
+        <div class="grow"><h4 class="${act==='war'?'red':''}">${title}</h4><p>${text}</p>${act==='peace'?peaceRisk:''}${reason ? `<small class="gold">${reason}</small>`:''}</div>${icon('right',16)}</button>`;
       }).join('')}`;
   }
   panel({title:'Diplomacy',eyebrow:'Foreign affairs · 1 order per action',size:'medium',body:`<div class="stack">${nav}${body}</div>`,
     foot:`<span class="row push">${statusIcon('credits',s.factions[0].credits)}${statusIcon('orders',qty(s.factions[0].orders,'order'))}</span>${back('Close')}` });
 }
 const symbols = {
-  story:'book',news:'journal',diplomacy:'diplomacy',event:'signal',survey:'new',
+  story:'book',voyage:'star',news:'journal',diplomacy:'diplomacy',event:'signal',survey:'new',
   build:'industry',colony:'colony',research:'science',rank:'orders',warning:'alert',
   battle:'battle',gate:'gate',victory:'crown',
 };
 export function logbook(s,tab='history') {
-  const report = tab==='battles';
+  const report = tab==='battles', notice=debrief(s);
   const rows = report ? s.battles.map((entry,i)=>
     `<button class="dispatch" data-act="record/${i}"><span class="tiny">${pad(entry.turn)}</span>${icon('battle',16)}
-      <span class="grow"><b class="${entry.ourVictory?'cyan':'red'}">${entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
-      <p>${FACTIONS[entry.enemy].name} · ${entry.delegated?'Delegated':'Manual'}</p></span>${icon('right',16)}</button>`) :
+      <span class="grow"><b class="${entry.winner===-1?'muted':entry.ourVictory?'cyan':'red'}">${entry.winner===-1?'Draw':entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
+      <p>${FACTIONS[entry.enemy].name} · ${entry.unattended?'Delegated in Settings':entry.delegated?'Delegated':'Manual'}${entry.captured?' · '+captureText(entry):''}</p></span>${icon('right',16)}</button>`) :
     s.history.map(entry=>{
       const to=entry.world;
-      const act=s.victory?'':Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
+      const act=s.victory?'':Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='voyage'?'voyage':entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
       return `<button class="dispatch" ${act?'data-act="'+act+'"':'disabled'}><span class="tiny">${pad(entry.turn)}</span>
         ${icon(symbols[entry.kind]||'journal',16)}<span class="grow">${e(entry.text)}</span>${act?icon('right',16):''}</button>`;
     });
@@ -272,7 +357,7 @@ export function logbook(s,tab='history') {
     body:`<div class="stack"><div class="group">
       ${button('log/history','Dispatches','journal','small grow '+(!report?'chosen':''))}
       ${button('log/battles','Battle reports','battle','small grow '+(report?'chosen':''))}
-    </div><div class="dispatch-list">${rows.join('') || '<p>No reports yet.</p>'}</div></div>`,
+    </div>${report && notice?`<p class="lead">${e(notice.brief)} · Turn ${notice.turn}</p>`:''}<div class="dispatch-list">${rows.join('') || '<p>No reports yet.</p>'}</div></div>`,
     foot:back(s.victory?'Campaign results':'Return') });
 }
 
@@ -287,15 +372,52 @@ export function tide(s) {
     foot:back('Return') });
 }
 
+function raceBoard(s) {
+  const active=networks(s);
+  if (!active.length) return '';
+  const rows=active.map(net=>{
+    const {id,ours,sites,progress,ready,turns,missing,captures,shortfall,pact,projection}=net;
+    const timing=turns===1?'Could finish this turn.':qty(turns,'funded turn')+' to go.';
+    let text;
+    if(ours) {
+      text=projection.colonies<3?'Settle or retake '+(3-projection.colonies)+(projection.colonies===2?' more colony':' more colonies')+' to support three beacons.':
+        missing?'Rebuild '+qty(missing,'beacon')+' to stop losing progress.':
+        shortfall?'Find '+shortfall+' more credits by turn end for the 25-credit payment.':
+        ready?'25 credits reserved in the forecast. '+timing:'Research the Asterion protocol to start alignment.';
+      if(projection.nextBeacons!==sites.length) text+=' Forecast · '+qty(projection.nextBeacons,'site')+' at turn end.';
+    } else if(!ready) text='Network interrupted. They need '+qty(missing,'more beacon')+' to resume.';
+    else {
+      text=timing+' '+captureGoal(captures)+'.';
+      if(pact.status==='trade') text+=' Trade requires a truce of at least one turn after cancellation.';
+      if(pact.truce>s.turn) text+=' Truce until turn '+pact.truce+'.';
+    }
+    const tint=ours?'var(--cyan)':ready?'var(--red)':'var(--muted)';
+    return `<article class="network" style="--tint:${tint}" data-network="${id}">
+      <div class="spread"><h4>${FACTIONS[id].short} · ${qty(sites.length,'beacon')}</h4><b class="tiny">${progress} / ${TIDE_TURNS}</b></div>
+      <div class="network-steps" aria-hidden="true">${Array.from({length:TIDE_TURNS},(_,i)=>'<i class="'+(i<progress?'lit':'')+'"></i>').join('')}</div>
+      <p>${text}</p>
+      <div class="row wrap">${sites.map(w=>button('goto/'+w.id,e(w.name),'beacon','small')).join('')}
+        ${ours ? missing?projection.colonies<3 ? button('fleets','Fleets','fleet','small') : button('colonies/beacon','Compare colonies','orbit','small'):shortfall?button('economy','Economy','credits','small'):!ready?button('research','Research','science','small'):'' :
+          pact.met ? button('diplomacy/'+id,pact.status==='war'?'At war':pact.status==='trade'?'Trade pact':'Diplomacy','diplomacy','small ghost'):''}
+      </div></article>`;
+  }).join('');
+  return `<section class="network-board">${label('Beacon race','Public sites')}${rows}</section>`;
+}
+
 export function victory(s) {
   const ranking = standings(s), ended = s.victory;
   const y=stats(s);
   const title = !ended?'Paths to victory': ended.winner===0?'The Concord prevails':ended.winner===-1?'The Reach falls silent':'The Concord falls';
-  const finalAction=s.battles[0];
+  const finalAction=s.battles[0], notice=debrief(s);
+  const memoir=voyageStatus(s);
+  const epilogue=ended && memoir.complete ? `<article class="box"><h4 class="gold">${memoir.story.title} · ${e(memoir.name)}</h4>
+    <p>${memoir.route.coda}</p>${career(s,true)}</article>` : '';
+  const endingArt=ended ? vignette(ended.reason==='Dominion'?3:ended.reason==='Alignment'?4:5,'voyages',
+    ended.winner===-1?'Turn '+ended.turn:FACTIONS[ended.winner].name+' · Turn '+ended.turn):'';
   const subtitle = ended ? (ended.winner===-1?'No empire remained.':ended.reason==='Concord defeated'?`On turn ${s.turn}, the Concord lost its last foothold in the Reach.`:`${FACTIONS[ended.winner].name} achieved ${ended.reason} on turn ${s.turn}.`) : '';
   const list=ranking.map(r=>{
     const named = ended || !r.id || relation(s,0,r.id).met;
-    const sites = named && !ended ? owned(s,r.id).filter(w=>w.buildings.includes('beacon') || (w.home>=0 && known(s,w.id))) : [];
+    const sites = named && !ended ? owned(s,r.id).filter(w=>w.home>=0 && known(s,w.id) || (!r.alignment && r.beacons<3 && w.buildings.includes('beacon'))) : [];
     return `<div class="ranking-row">
       <div class="row">${icon(named?FACTIONS[r.id].crest:'signal',21)}
       <div class="grow">
@@ -305,19 +427,20 @@ export function victory(s) {
   }).join('');
   panel({title,eyebrow:ended ? 'Campaign concluded · '+e(ended.reason) : 'Reach council · Turn '+s.turn+' / '+FINAL_TURN,size:'medium',onBack:ended ? false:null,
     body:`<div class="stack">
-      ${ended ? `<p class="lead">${e(subtitle)}</p>
+      ${ended ? `${endingArt}<p class="lead">${e(subtitle)}</p>${notice?button('log/battles',e(notice.brief)+' · Battle reports','journal','accent'):''}${epilogue}
         ${finalAction ? `<button class="dispatch" data-act="record/0">${icon('battle',20)}
           <span class="grow"><b>Last engagement · ${e(finalAction.name)}</b>
-          <p>Turn ${finalAction.turn} · ${finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? (finalAction.ourVictory?' · Colony captured':' · Colony lost'):''}</p></span>${icon('right',16)}</button>`:''}`:''}
+          <p>Turn ${finalAction.turn} · ${finalAction.winner===-1?'Draw against ':finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? ' · '+captureText(finalAction):''}</p></span>${icon('right',16)}</button>`:''}`:''}
+      ${ended?'':raceBoard(s)}
       <div class="win-paths">
         <article>${icon('crown',23)}<h4>Dominion · ${y.capitals}/3</h4><p>Hold three of the four original homeworlds.</p></article>
-        <article>${icon('beacon',23)}<h4>Alignment · ${s.factions[0].alignment}/5</h4><p>Run three beacons for five turns at 25 credits per turn.</p></article>
+        <article>${icon('beacon',23)}<h4>Alignment · ${s.factions[0].alignment}/5</h4><p>Run three beacons for five turns at 25 credits per turn.</p>${!ended && y.beacons<3 ? has(s,0,'beacon') ? button('colonies/beacon','Compare sites','industry','small ghost') : button('research','Research','science','small ghost'):''}</article>
         <article>${icon('star',23)}<h4>Legacy · ${y.score}</h4><p>Lead the standings when turn ${FINAL_TURN} ends.</p></article>
       </div>
       ${label('Standings','Legacy')}
       <div>${list}</div>
       ${ended ? `<p>${s.factions[0].surveyed.length} systems surveyed · ${s.factions[0].tech.length} technologies · ${s.admiral.xp} admiral XP</p>` :
-        '<p>All active beacons are public. Capture one to disrupt alignment. Unfunded or broken networks lose one step per turn.</p>'}
+        '<p>All beacons are public. A network with fewer than three sites or too little funding loses one step per turn. If several empires finish together, the higher legacy score wins.</p>'}
       </div>`,
     foot:ended ? button('log','Logbook','journal','ghost push')+button('export','Export','download','ghost')+button('title','Title','exit','primary'):back('Return') });
 }
@@ -326,9 +449,9 @@ export function confrontation(s) {
   const p=s.pending, config=encounter(s);
   const w=s.worlds[p.world], team=p.attacker===0;
   const safe=refuge(s,0,team?p.from:undefined);
-  const count = config.ships.filter(u=>!u.side).length;
+  const deployed = config.ships.some(u=>!u.owner && u.fleet);
   const isLone = config.ships.filter(u=>u.fleet===null).length===1 && !p.defend.length;
-  const fallback = safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
+  const fallback = !deployed ? 'Local guards defend for this battle only.' : safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
   const posture = w.vault ? 'Gate encounter' : p.invasion ? (team?'Invasion':'Colony under attack') : team?'Fleet encounter':'Fleet intercepted';
   const retreat = team && p.from!==p.world && p.attack.length===1 && safe===p.from;
   panel({title:`Battle of ${e(w.name)}`,eyebrow:posture+' · Turn '+pad(s.turn),size:'medium encounter',onBack:false,

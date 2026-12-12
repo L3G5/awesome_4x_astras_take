@@ -1,0 +1,241 @@
+--- a/src/battle/scenarios.js
++++ b/src/battle/scenarios.js
+@@ -1,3 +1,3 @@
+-import { SHIP_NAMES, SHIPS } from '../campaign/catalog.js';
++import { SHIP_NAMES, SHIPS, FACTIONS } from '../campaign/catalog.js';
+ import { hash } from '../campaign/atlas.js';
+
+@@ -78,4 +78,9 @@
+ }
+
++export function sideName(battle,side) {
++  const owner = side ? battle.enemy : 0;
++  return battle.ships.some(u=>u.side === side && u.owner !== owner) ? 'Coalition' : FACTIONS[owner].short;
++}
++
+ export function ordersText(config) {
+   return config.goal ? `Each held relay earns 1 point per second. Reach ${config.goal} points or eliminate the opposing fleet. At timeout, score wins, then surviving hull percentage.` :
+--- a/src/campaign/conflict.js
++++ b/src/campaign/conflict.js
+@@ -59,4 +59,5 @@
+     enemy:reverse ? p.attacker : p.defender, attackSide:reverse ? 1 : 0,
+     desc: world.vault ? 'Break the Warden watch and recover the gate cache.' :
++      p.invasion && reverse && p.defender !== PLAYER ? 'Defend the ' + FACTIONS[p.defender].short + ' colony. You command the joint defense.' :
+       p.invasion ? (reverse ? 'Hold orbit to keep your colony.' : 'Win control of the orbit to capture this colony.') :
+       'The losing fleet falls back. Surviving ships carry their damage home.' });
+@@ -80,4 +81,12 @@
+ }
+
++// The defenders' temporary guards identify the former owner even in old reports.
++export function captureText(result) {
++  if (!result.captured) return '';
++  if (result.winner === 0) return 'Colony captured';
++  const owner = result.ships.find(u=>u.fleet === null)?.owner;
++  return owner ? FACTIONS[owner].short + ' lost the colony' : 'Colony lost';
++}
++
+ export function describeBattle(config,simulation) {
+   const ships = simulation.ships.map(unit=>({
+@@ -97,5 +106,6 @@
+   const attackWins = result.winner === config.attackSide;
+   const winner = attackWins ? p.attacker : p.defender;
+-  const ourVictory = p.manual && (attackWins === (p.attacker === PLAYER));
++  // A draw leaves the defender in place. Only a blue win earns campaign XP.
++  const ourVictory = p.manual && result.winner === 0;
+   const outcome = { ...result, world:w.id, turn:s.turn, ourVictory, delegated,falls:[],prize:null, captured:false };
+   const fallback = new Map();
+@@ -137,4 +147,8 @@
+     if (p.manual || known(s,w.id)) log(s,`${FACTIONS[winner].short} took ${w.name} from ${FACTIONS[before].short}.`,'battle',w.id);
+   }
++  if (result.winner === -1 && w.vault && p.defender === WARDENS && !at(s,w.id).some(f=>f.owner === WARDENS)) {
++    w.vault = false;
++    if (p.manual || known(s,w.id)) log(s,'The gate cache at '+w.name+' was lost with the Warden watch.','battle',w.id);
++  }
+   if (attackWins && w.vault && p.defender === WARDENS) {
+     w.vault = false;
+@@ -147,6 +161,6 @@
+   if (p.manual) {
+     if (ourVictory) gainXP(s,2,`Won at ${w.name}`,w.id);
+-    const n = result.ships.filter(u=>!u.side && !u.hp && u.fleet).length;
+-    log(s,`${ourVictory ? 'Victory' : 'Defeat'} at ${w.name}. ${n} ${n === 1 ? 'ship' : 'ships'} lost.`,'battle',w.id);
++    const n = result.ships.filter(u=>u.owner === PLAYER && !u.hp && u.fleet).length;
++    log(s,`${result.winner === -1 ? 'Draw' : ourVictory ? 'Victory' : 'Defeat'} at ${w.name}. ${n} ${n === 1 ? 'ship' : 'ships'} lost.`,'battle',w.id);
+     s.report = outcome;
+     s.battles.unshift(outcome);
+--- a/src/battle/lobby.js
++++ b/src/battle/lobby.js
+@@ -1,4 +1,4 @@
+ import { $, button, panel, icon, tool, shipArt, label, clamp } from '../ui/common.js';
+-import { ARENAS, SKIRMISHES, skirmish } from './scenarios.js';
++import { ARENAS, SKIRMISHES, skirmish, sideName } from './scenarios.js';
+ import { SHIPS, FACTIONS } from '../campaign/catalog.js';
+ import './lobby.css';
+@@ -19,5 +19,5 @@
+     return count ? [count + ' ' + ship.name.toLowerCase() + (count === 1 ? '' : 's')] : [];
+   });
+-  return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${side ? FACTIONS[config.enemy].short : 'Concord'}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
++  return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${sideName(config,side)}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
+ }
+
+--- a/src/battle/report.js
++++ b/src/battle/report.js
+@@ -1,3 +1,5 @@
+ import { $, panel, button, icon, timeText, escape as e, shipArt, label, statusIcon } from '../ui/common.js';
++import { sideName } from './scenarios.js';
++import { captureText } from '../campaign/conflict.js';
+ import { playableTape } from './recording.js';
+ import { watchBattle } from './watch.js';
+@@ -8,14 +10,14 @@
+ export function battleReport(result,options = {}) {
+   const { campaign=null, archived=false, onBack=null }=options;
+-  const ours = result.ships.filter(u=>!u.side);
++  const ours = result.ships.filter(u=>!u.side && (!campaign || (!u.owner && u.fleet)));
+   const lost = group=>group.filter(u=>u.hp <= 0).length;
+-  const win = result.ourVictory ?? (result.winner === 0);
++  const win = result.winner === 0;
+   const table = side=>{
+     const ships = result.ships.filter(u=>u.side === side);
+     return `<div class="outcome-side">
+-      ${label(`<b class="${side ? 'red' : 'cyan'}">${side ? e(FACTIONS[result.enemy].short) : 'Concord'}</b>`,`${lost(ships)} lost / ${ships.length}`)}
++      ${label(`<b class="${side ? 'red' : 'cyan'}">${sideName(result,side)}</b>`,`${lost(ships)} lost / ${ships.length}`)}
+       ${ships.map(u=>`<div class="outcome-ship ${u.hp <= 0 ? 'lost':''}">
+           ${shipArt(u.type)}
+-          <div class="grow"><h4>${e(u.name)}${u.post ? `<span class="gold"> · ${postName(u.post)}</span>` : ''}</h4><small>${SHIPS[u.type].name} · ${u.damage} damage · ${u.kills} ${u.kills===1?'kill':'kills'}</small></div>
++          <div class="grow"><h4>${e(u.name)}${u.post ? `<span class="gold"> · ${postName(u.post)}</span>` : ''}</h4><small>${u.owner !== (side ? result.enemy : 0) ? FACTIONS[u.owner].short+' · ' : ''}${SHIPS[u.type].name} · ${u.damage} damage · ${u.kills} ${u.kills===1?'kill':'kills'}</small></div>
+           <span class="tiny ${u.hp <= 0 ? 'red' : u.hp < u.before ? 'gold':'cyan'}">${u.stranded ? 'Stranded' : u.escaped ? 'Escaped' : u.hp <= 0 ? 'Lost' : u.hp+' / '+u.maxHp}</span>
+         </div>`).join('')}
+@@ -24,5 +26,5 @@
+   const falls = campaign && result.falls?.length ? result.falls.map(f=>`${f.count} fell back to ${e(campaign.worlds[f.id].name)}.`).join(' ') : '';
+   const detail = [
+-    result.captured ? (win ? 'Colony captured.' : 'Colony lost.') : '',
++    result.captured ? captureText(result)+'.' : '',
+     falls,
+     e(result.prize),
+@@ -36,5 +38,5 @@
+         ${statusIcon('clock',timeText(result.seconds))}
+         ${result.score.some(Boolean) ? statusIcon('beacon',result.score.join(' — ')+' points') : ''}
+-        ${statusIcon('fleet',`${ours.filter(u=>u.hp>0).length} of ${ours.length} survived`)}
++        ${statusIcon('fleet',ours.length ? `${ours.filter(u=>u.hp>0).length} of ${ours.length} ${campaign?'Concord ':''}ships survived` : 'Local defense')}
+         ${playableTape(result) ? button('view-replay','Watch replay','play','view-record small accent'):''}
+       </div>
+--- a/src/battle/view.js
++++ b/src/battle/view.js
+@@ -6,5 +6,5 @@
+ import { Board } from './board.js';
+ import { wingName, groupEditor } from './groups.js';
+-import { ARENAS, ordersText } from './scenarios.js';
++import { ARENAS, ordersText, sideName } from './scenarios.js';
+ import { battleReport } from './report.js';
+ import { describeBattle } from '../campaign/conflict.js';
+@@ -52,7 +52,7 @@
+         <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+         <div class="scoreboard">
+-          <div class="b-team blue-team"><span>Concord</span><b id="blue-score"></b></div>
++          <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
+           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
+-          <div class="b-team red-team"><b id="red-score"></b><span>${FACTIONS[config.enemy].short}</span></div>
++          <div class="b-team red-team"><b id="red-score"></b><span>${sideName(config,1)}</span></div>
+         </div>
+         <div class="combat-tools"><div class="speed-switch">${speeds.map(speedButton).join('')}</div>
+@@ -81,5 +81,5 @@
+           <div class="wings">${wingButtons()}</div>
+           <div class="units" role="group" aria-label="Your ships">
+-            ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${e(u.name)} · ${SHIPS[u.type].name}">
++            ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${FACTIONS[u.owner].short} · ${e(u.name)} · ${SHIPS[u.type].name}">
+               ${u.post?'<i class="ship-post" aria-label="'+postName(u.post)+'">'+icon('star',13)+'</i>':''}${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
+               <small>Auto</small></button>`).join('')}
+@@ -249,5 +249,5 @@
+     const wingIndex = [...groups].find(([i,ids])=>ids.filter(id=>sim.ships[id]?.alive).length === squad.length && squad.every(u=>ids.includes(u.id)))?.[0];
+     const title = !squad.length ? 'Select ships' : ship ? ship.name : squad.length===friendly ? 'Entire fleet' : wingIndex !== undefined ? wingName(wingIndex) : 'Selection';
+-    const detail = ship ? `${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
++    const detail = ship ? `${ship.owner ? FACTIONS[ship.owner].short+' · ' : ''}${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
+     const desc = squad.length ? `<b>${e(title)}</b><span>${detail} · ${order}</span>` : '<b>Select ships</b><span>Choose a fleet or ship</span>';
+     if (scope.innerHTML !== desc) scope.innerHTML=desc;
+@@ -319,8 +319,8 @@
+     status(true);
+     const won = sim.winner === 0;
+-    sound.play(won ? 'win' : 'lose');
++    if (sim.winner !== -1) sound.play(won ? 'win' : 'lose');
+     board.render(performance.now(),new Set(),null);
+     if (config.campaign) { finish(sim); return; }
+-    sound.scene(won ? 'victory':'defeat');
++    sound.scene(sim.winner === -1 ? 'map' : won ? 'victory':'defeat');
+     battleReport(describeBattle(config,sim));
+   }
+--- a/src/battle/watch.js
++++ b/src/battle/watch.js
+@@ -3,5 +3,6 @@
+ import { playback } from './recording.js';
+ import { HZ } from '../../work/helm/helm.js';
+-import { SHIPS, FACTIONS } from '../campaign/catalog.js';
++import { sideName } from './scenarios.js';
++import { SHIPS } from '../campaign/catalog.js';
+ import './watch.css';
+
+@@ -22,5 +23,5 @@
+         moment.label=ship.name+' lost';moment.side=ship.side;
+       } else if (type==='escape') moment.label=player.sim.ships[source].name+' withdrew';
+-      else if (type==='capture') moment.label=(side?FACTIONS[result.enemy].short:'Concord')+' took relay '+String.fromCharCode(65+target);
++      else if (type==='capture') moment.label=sideName(result,side)+' took relay '+String.fromCharCode(65+target);
+       else if (!first && type==='hit') {first=true;moment.label='First contact';}
+       else continue;
+@@ -58,7 +59,7 @@
+   const el=panel({title:e(result.name),eyebrow:'Battle replay',size:'watch',onBack:leave,
+     body:`<div class="watch-score">
+-      <span class="cyan">Concord <b id="left-total"></b></span>
++      <span class="cyan">${sideName(result,0)} <b id="left-total"></b></span>
+       <b class="tiny">${player.config.goal?'RELAY POINTS':'SHIPS'}</b>
+-      <span class="red"><b id="right-total"></b> ${e(FACTIONS[result.enemy].short)}</span>
++      <span class="red"><b id="right-total"></b> ${sideName(result,1)}</span>
+     </div>
+     <div class="theatre"><canvas id="replay-board" aria-label="Recorded battle. Select a ship to inspect its status."></canvas>
+--- a/src/galaxy/view.js
++++ b/src/galaxy/view.js
+@@ -125,5 +125,5 @@
+     if (s.report) {
+       const won = s.report.ourVictory;
+-      sound.scene(won?'victory':'defeat');
++      sound.scene(s.report.winner===-1?'map':won?'victory':'defeat');
+       battleReport(s.report,{campaign:s});
+     } else if (s.pending) {
+@@ -266,5 +266,6 @@
+       case 'simulate': {
+         autoConflict(s);closePanel(false);
+-        sound.play(s.report.ourVictory?'win':'lose');phase(); break;
++        if (s.report.winner!==-1) sound.play(s.report.ourVictory?'win':'lose');
++        phase(); break;
+       }
+       case 'withdraw': {
+--- a/src/galaxy/panels.js
++++ b/src/galaxy/panels.js
+@@ -10,5 +10,5 @@
+ import { arenaPreview,lineUp } from '../battle/lobby.js';
+ import { ordersText } from '../battle/scenarios.js';
+-import { encounter, refuge } from '../campaign/conflict.js';
++import { encounter, refuge, captureText } from '../campaign/conflict.js';
+ import './panels.css';
+
+@@ -318,5 +318,5 @@
+   const rows = report ? s.battles.map((entry,i)=>
+     `<button class="dispatch" data-act="record/${i}"><span class="tiny">${pad(entry.turn)}</span>${icon('battle',16)}
+-      <span class="grow"><b class="${entry.ourVictory?'cyan':'red'}">${entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
++      <span class="grow"><b class="${entry.winner===-1?'muted':entry.ourVictory?'cyan':'red'}">${entry.winner===-1?'Draw':entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
+       <p>${FACTIONS[entry.enemy].name} · ${entry.delegated?'Delegated':'Manual'}</p></span>${icon('right',16)}</button>`) :
+     s.history.map(entry=>{
+@@ -402,5 +402,5 @@
+         ${finalAction ? `<button class="dispatch" data-act="record/0">${icon('battle',20)}
+           <span class="grow"><b>Last engagement · ${e(finalAction.name)}</b>
+-          <p>Turn ${finalAction.turn} · ${finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? (finalAction.ourVictory?' · Colony captured':' · Colony lost'):''}</p></span>${icon('right',16)}</button>`:''}`:''}
++          <p>Turn ${finalAction.turn} · ${finalAction.winner===-1?'Draw against ':finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? ' · '+captureText(finalAction):''}</p></span>${icon('right',16)}</button>`:''}`:''}
+       ${ended?'':raceBoard(s)}
+       <div class="win-paths">
+@@ -421,7 +421,7 @@
+   const w=s.worlds[p.world], team=p.attacker===0;
+   const safe=refuge(s,0,team?p.from:undefined);
+-  const count = config.ships.filter(u=>!u.side).length;
++  const deployed = config.ships.some(u=>!u.owner && u.fleet);
+   const isLone = config.ships.filter(u=>u.fleet===null).length===1 && !p.defend.length;
+-  const fallback = safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
++  const fallback = !deployed ? 'Local guards defend for this battle only.' : safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
+   const posture = w.vault ? 'Gate encounter' : p.invasion ? (team?'Invasion':'Colony under attack') : team?'Fleet encounter':'Fleet intercepted';
+   const retreat = team && p.from!==p.world && p.attack.length===1 && safe===p.from;

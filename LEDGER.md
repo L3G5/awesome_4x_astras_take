@@ -17,10 +17,14 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Exercise the public build and compare observed play with the design reviews.
 - [x] Investigate target cues and edge overlaps on phones, plus keyboard focus and pause controls.
 - [x] Test alternatives to uncontested beacon races and repeated recaptures.
-- [ ] Improve controls, clarity, strategic balance and replayability, then verify and redeploy.
+- [x] Improve controls, clarity, strategic balance and replayability, then verify and redeploy.
 - [x] Let players organize ships before contact, preview a formation and look back at a tactical replay.
-- [ ] Connect admiral and crew stories to persistent places, ships and the end of a campaign.
+- [x] Connect admiral and crew stories to persistent places, ships and the end of a campaign.
 - [ ] Recheck mobile command, accessibility, save continuity, critical warnings and economics.
+- [x] Test third-party campaigns and strategic decisions after the opening.
+- [ ] Add multi-step tactical orders for fleet and individual command.
+- [x] Verify a colony comparison, itinerary, pact warnings and voyage records across saves.
+- [ ] Give players a hands-on way to learn tactical command.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -48,3 +52,13 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 16:15 — Playtest follow-up. Fixed Space on keyboard-focused buttons and Escape opening then closing a pause dialog. Added touch command groups, visible movement and target cues, radar navigation and critical hull alerts. Fixed mobile fleet/cost visibility and a misleading multi-hop ark shortcut. The assigned review teams are testing fixes, new deployment controls in C++ and rival reactions to public beacons.
 - 16:25 — The second release adds an Arrange command with a projected formation, group editing and a replay viewer with a time slider and event navigation. The same C++ placement calculation drives the preview and commit. Deployment and replay tests cover manual input, automation, withdrawals, rewind and mixed control. [Helm review](work/helm-review/README.md) and [galaxy review](work/galaxy-review/README.md) document the bugs found and which fixes were rechecked. All nine build-level browser tests passed.
 - 16:26 — Integrated the border recall fix, guards for beacon sites, defensive fleet priorities and limited second-front challenges. In the [balance review](work/playtest/README.md), 40 of 120 military campaigns on Commander had a streak of at least three rapid captures under the older rules and 13 did under the new ones. Re-ran the 1,024 tactical outcomes and 64 delegation comparisons. Only the two file digests changed.
+- 16:30 — All nine desktop and touch journeys passed on the [live 0.2.0 deployment](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/48997583688). This includes setting up a custom fleet, arranging deployment and reviewing a replay.
+- 16:34 — Illustrated the six discovery signals and three personal voyages. Added an optional objective for each admiral with two different resolutions. A named ship or a settlement can keep the reward. Verifying assignments and their persistence across turns, transfers and losses.
+- 16:39 — Asked Helm to test queued directions, Campaign to examine shared-orbit battles and Critique to play the middle and late game. Their work stays in work/orders/, work/conflict-review/ and work/midgame/.
+- 16:44 — The eight new voyage rules tests passed. Eleven browser paths passed on Chromium and Firefox, including phone-sized control over individual upgraded ships and revisiting a resolved discovery. Set the GitHub homepage to the live Pages game.
+- 16:47 — Integrated draw and joint-defense fixes. Thirteen scripted checks passed for conflict results, recording parity, save validation and deferred phases. Moved narrow map controls away from Meridian and corrected the pinch center.
+- 16:50 — Checked the [midgame review](work/midgame/) examples. Victory now leads with public beacon races. Seed 5 warned about 1/5 while a different rival was at 4/5. No higher-progress active rival was missed in 842 rechecked turn starts. For a nine-colony T19 game, comparing 26 taps across individual builders with the new project list correctly picked out Iris as the only three-turn beacon.
+- 16:52 — Checked course details, border access and peace timing on mobile. Added recall for neutral visitors when a conquest closes borders. A wider rule that also recalled visitors from newly settled worlds changed 38 of 216 scripted outcomes, so the rule is confined to transfers of ownership in battle. See [conflict review](work/conflict-review/).
+- 16:54 — Tested permanent service entries for a decorated ship, from the date of appointment through its loss. Added a shortcut to compare the right buildings from the Admiral panel. Isolated portrait map controls in their own strip so the camera can never cover the next destination.
+- 16:57 — The 648-campaign conflict sweep reached 4,883 player-visible encounters. All 19 visitor recalls passed and no fallback preview pointed to a closed border. Fixed a lost notification after consecutive defenses. Restoring a game in the middle of the second battle now keeps both results.
+- 17:00 — Local production checks passed 15 Chromium journeys and 63 Node tests, including ten waypoint prototype checks. Added four saved checkpoints to browser tests and linting to catch incorrect name references before a release. The WebKit test browser downloaded here, but several of its host libraries are unavailable. Added a GitHub runner per browser to verify Chromium, Firefox and WebKit before deployment.
