@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Scouting and withdrawing spends movement each time. Survey rewards only apply once.
+ok 1 - Scouting and withdrawing spends movement each time. Survey rewards only apply once.
+  ---
+  duration_ms: 10.143439
+  type: 'test'
+  ...
+# Subtest: Detaching, merging, and supporting cannot refill movement
+ok 2 - Detaching, merging, and supporting cannot refill movement
+  ---
+  duration_ms: 3.245673
+  type: 'test'
+  ...
+# Subtest: A captured cache does not refresh after withdrawal, revisiting, or changing jobs
+ok 3 - A captured cache does not refresh after withdrawal, revisiting, or changing jobs
+  ---
+  duration_ms: 64.601259
+  type: 'test'
+  ...
+# Subtest: Tactical retreat makes all returning ships spend the rest of their turn
+ok 4 - Tactical retreat makes all returning ships spend the rest of their turn
+  ---
+  duration_ms: 9.166856
+  type: 'test'
+  ...
+# Subtest: Idris pays the low-tide fare on both fleets even after backing out
+ok 5 - Idris pays the low-tide fare on both fleets even after backing out
+  ---
+  duration_ms: 78.649561
+  type: 'test'
+  ...
+# Subtest: A refugee signal can exceed normal growth once. It cannot also yield an ark.
+ok 6 - A refugee signal can exceed normal growth once. It cannot also yield an ark.
+  ---
+  duration_ms: 56.406635
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 244.589157

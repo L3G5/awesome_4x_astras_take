@@ -1,10 +1,10 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { CATALOG, TECH, SHIPS, FACTIONS, TIDE_TURNS, FINAL_TURN } from './catalog.js';
-import { POP_LIMIT, reassign } from './workforce.js';
+import { produce } from './production.js';
 import { service } from './voyages.js';
 import { captureGoal } from './networks.js';
 import { tideOpen } from './atlas.js';
-import { owned, navy, relation, log, gainXP, stats, output, slots, unpaidCrew, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
+import { owned, navy, relation, log, gainXP, stats, output, unpaidCrew, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
 import { nextOrder } from './rivals.js';
 import { perform } from './actions.js';
 
@@ -39,15 +39,9 @@ export function victoryCheck(s,end = false) {
   log(s,winner === -1 ? 'The last light has gone out.' : `${FACTIONS[winner].name} prevails by ${reason}.`, 'victory');
 }
 
-function finishBuilding(s,w) {
-  const { key,replace } = w.project;
+function finishBuilding(s,w,{key}) {
   const id = w.owner;
-  if (SHIPS[key]) {
-    launch(s,id,w.id,makeShip(s,key));
-  } else {
-    if (replace && w.buildings.length >= slots(s,w)) w.buildings = w.buildings.filter(k=>k !== replace);
-    w.buildings.push(key);
-  }
+  if (SHIPS[key]) launch(s,id,w.id,makeShip(s,key));
   if (!id) {
     log(s,`${w.name} completed ${CATALOG[key].name}.`,'build',w.id);
     if (key === 'beacon') gainXP(s,2,`Lit a beacon on ${w.name}`,w.id);
@@ -56,7 +50,6 @@ function finishBuilding(s,w) {
     for (const f of s.factions) chart(s,w.id,f.id);
     if (id) log(s,`${FACTIONS[id].short} lit a beacon on ${w.name}. Its position is public.`,'warning',w.id);
   }
-  w.project = null;
 }
 
 function economy(s) {
@@ -85,23 +78,15 @@ function economy(s) {
       }
     }
     for (const w of owned(s,id)) {
-      const y = output(s,w);
-      if (w.pop < POP_LIMIT) {
-        w.growth += y.growth;
-        if (w.growth >= 100) {
-          w.growth-=100;w.pop++;
-          if(!id && (w.pop===6 || w.staff?.focus==='manual')) {
-            const arrival=w.staff?.focus==='manual'?' A clerk joined the workforce.':'';
-            const slot=w.pop===6?' A building slot opened.':'';
-            log(s,w.name+' grew to '+w.pop+'.'+arrival+slot,'colony',w.id);
-          }
-        }
+      const focus=w.staff?.focus;
+      const {grew,completed}=produce(w,f.tech,output(s,w));
+      if(!id && grew && (w.pop===6 || focus==='manual' || (w.pop===8 && focus==='growth'))) {
+        const arrival=focus==='manual'?' A clerk joined the workforce.':'';
+        const slot=w.pop===6?' A building slot opened.':'';
+        const full=w.pop===8 && focus==='growth'?' Growth is complete. Jobs returned to Balanced.':'';
+        log(s,w.name+' grew to '+w.pop+'.'+arrival+slot+full,'colony',w.id);
       }
-      if (w.project) {
-        w.project.remaining -= y.work;
-        if (w.project.remaining <= 0) finishBuilding(s,w);
-      }
-      reassign(w);
+      if(completed) finishBuilding(s,w,completed);
     }
   }
   for (const team of s.fleets) {

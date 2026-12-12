@@ -8,7 +8,7 @@ import { perform } from '../src/campaign/actions.js';
 import { endTurn, dismissReport } from '../src/campaign/turns.js';
 import { autoConflict } from '../src/campaign/conflict.js';
 import { jobCapacity, jobsFor, manualPlan, FOCUS, POP_LIMIT, SPECIALISTS, validStaff } from '../src/campaign/workforce.js';
-import { transfer, staffPreview, gains, bestIncomeColony } from '../src/campaign/employment.js';
+import { transfer, staffPreview, gains, buildingImpact, bestIncomeColony } from '../src/campaign/employment.js';
 
 await initHelm();
 const restore=s=>assertCampaign(JSON.parse(JSON.stringify(s)));
@@ -188,4 +188,89 @@ test('ship upkeep, the crew at risk and two ways to rescue it match the actual e
   assert.ok(found(paid)&&found(keepResearch)&&!found(s));
   assert.equal(paid.factions[0].credits,3);
   assert.equal(keepResearch.factions[0].credits,1);
+});
+test('projected first hire and sixth slot account for research, new jobs and construction',()=>{
+  for(const focus of Object.keys(FOCUS)) for(const charter of ['industry','learning']) {
+    // Hold diplomatic conditions fixed while comparing against real turns.
+    const s=createCampaign({leader:1,level:'calm'});
+    step(s,'jump',{fleet:2,world:1});
+    step(s,'settle',{fleet:2,charter});
+    step(s,'research',{key:'bios'});
+    step(s,'build',{world:1,key:'lab'});
+    step(s,'build',{world:0,key:'market'});
+    const home=s.worlds[0],iris=s.worlds[1];
+    if(focus!=='balanced') step(s,'jobs',{world:0,plan:focus==='manual'?transfer(home,null,'grower',1):{focus}});
+    const snap=structuredClone(s);
+    const predictions=[home,iris].map(w=>staffPreview(s,w));
+    assert.deepEqual(s,snap);
+    const days=Math.max(...predictions.map(p=>p.milestone));
+    assert.ok(days>=2 && days<=10);
+    for(let t=1;t<=days;t++) {
+      advance(s);
+      for(const [i,p] of predictions.entries()) {
+        const site=s.worlds[i],initial=snap.worlds[i];
+        if(t<p.project) assert.ok(site.project);
+        if(t===p.project) assert.equal(site.project,null);
+        if(t<p.turns) assert.equal(site.pop,initial.pop);
+        if(t===p.turns) {
+          assert.equal(site.pop,initial.pop+1);
+          assert.deepEqual(jobsFor(site),p.nextJobs);
+          assert.deepEqual(output(s,site),p.after);
+        }
+        if(t<p.milestone) assert.equal(slots(s,site),3);
+        if(t===p.milestone) assert.equal(slots(s,site),4,`${charter}, ${focus}, ${site.name}, turn ${s.turn}`);
+      }
+    }
+  }
+});
+
+test('a rescued ark can settle beyond the natural limit and jobs remain available to immigrants',()=>{
+  const s=createCampaign({seed:'22',leader:1});
+  const home=s.worlds[0];
+  step(s,'jump',{fleet:3,world:1});
+  step(s,'jump',{fleet:3,world:6});
+  step(s,'jobs',draft('growth'));
+  step(s,'jump',{fleet:2,world:1});
+  step(s,'settle',{fleet:2,charter:'learning'});
+  step(s,'research',{key:'bios'});
+  for(let i=0;i<6;i++) advance(s);
+  assert.equal(home.pop,8);
+  assert.equal(home.staff,undefined);
+  assert.ok(s.history.some(entry=>entry.text.includes('returned to Balanced')));
+  const before=staffPreview(s,home);
+  step(s,'discover',{world:6,choice:0});
+  assert.equal(home.pop,10);
+  assert.equal(jobsFor(home).clerk,before.jobs.clerk+2);
+  const after=staffPreview(s,home);
+  assert.equal(after.rates.work,before.rates.work+2);
+  assert.equal(after.rates.credits,before.rates.credits+6);
+  assert.equal(after.turns,0);
+  assert.equal(after.rates.growth,0);
+  restore(s);
+});
+test('a project separates the yield of the structure and any workers moving into it',()=>{
+  const s=createCampaign(),w=s.worlds[0],plan=blueprint(s,w,'market');
+  assert.deepEqual(buildingImpact(s,w,plan),{
+    total:{credits:9},structure:{credits:3},workers:{credits:6},moves:{broker:2,clerk:-2},
+  });
+  step(s,'jobs',{world:0,plan:manualPlan(jobsFor(w))});
+  assert.deepEqual(buildingImpact(s,w,plan),{
+    total:{credits:3},structure:{credits:3},workers:{},moves:{},
+  });
+});
+
+test('only Admiral brings forward the early escort, paying the ordinary construction cost',()=>{
+  for(const level of ['standard','calm','fierce']) {
+    const s=createCampaign({level});
+    advance(s);advance(s);
+    for(let id=1;id<=3;id++) {
+      const project=s.worlds.find(w=>w.home===id).project;
+      const key=level==='fierce'?'frigate':'colony';
+      assert.equal(project.key,key);
+      const price=blueprint(s,s.worlds.find(w=>w.home===id),key,id);
+      assert.equal(project.credits,price.credits);
+      assert.equal(project.ore,price.ore);
+      assert.equal(project.remaining,price.work-8);
+    }
+  }
 });

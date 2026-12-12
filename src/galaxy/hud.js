@@ -1,6 +1,6 @@
 import { escape as e, icon, button, tool, statusIcon, signed, portrait, shipArt, planetArt, bar, label, pad, disabled, hint } from '../ui/common.js';
 import { jobLink } from './jobs.js';
-import { staffPreview, bestIncomeColony } from '../campaign/employment.js';
+import { bestIncomeColony } from '../campaign/employment.js';
 import { offers, publicLane } from '../campaign/passage.js';
 import { voyageStatus, postName } from '../campaign/voyages.js';
 import { debrief } from '../campaign/dispatches.js';
@@ -9,7 +9,7 @@ import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../camp
 import { wordmark } from '../ui/icons.js';
 import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, workTurns, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, colonyForecast, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
 
 const resource = (iconId,name,amount,delta,action)=>`<button class="resource${Number(amount)>=1000?' four-digits':''}" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
     ${icon(iconId,23)}<span><b>${amount}</b>${delta === null ? '' : `<i class="${delta<0?'red':'green'}">${signed(delta)}</i>`}<small>${name}</small></span>
@@ -223,9 +223,9 @@ function orderPanel(s,v,action) {
 
 function colony(s,w) {
   const built = w.buildings.map(k=>`<span title="${CATALOG[k].name}">${icon(CATALOG[k].icon,16)} ${CATALOG[k].name}</span>`).join('');
-  const y = output(s,w), project = w.project;
+  const outlook=colonyForecast(s,w),y=outlook.rates,project=w.project;
   const job = project ? CATALOG[project.key] : null;
-  const turns = project ? workTurns(s,w,project.remaining):0;
+  const turns=outlook.project;
   return `<section class="detail-section">
     ${label('Production',statusIcon('industry',y.work+' / turn'))}
     ${project ? `<button data-act="project/${w.id}" class="job-card">
@@ -233,7 +233,7 @@ function colony(s,w) {
       ${bar(job.work-project.remaining,job.work,'var(--gold)')}</button>` :
       button('build/'+w.id,'Build a project','plus','primary wide-btn')}
     <div class="built-items">${built}${w.charter ? `<span>${icon(CHARTERS[w.charter].icon,15)} ${CHARTERS[w.charter].name}</span>`:''}</div>
-    ${jobLink(w,s.factions[0].research==='bios'?staffPreview(s,w).rates:y)}
+    ${jobLink(w,outlook)}
   </section>`;
 }
 export function inspector(s,v) {

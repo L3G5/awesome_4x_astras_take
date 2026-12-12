@@ -48,7 +48,7 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 | Researcher | 3 science | One at each colony, more from a Laboratory, Academy charter or beacon |
 | Broker | 5 credits | Exchange |
 
-Every 100 growth adds a worker. The sixth person opens a building slot. At the growth limit, growers change jobs. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
+Every 100 growth adds a worker. The sixth person opens a building slot. Natural growth stops at eight, when growers take other jobs and Growth returns to Balanced. A rescued ark can bring more people. Living domes double base growth and each grower still contributes 18. The forecast follows existing construction, research and jobs while trade stays unchanged. Open **Growth forecast and job rules** to see output after the next arrival. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
 
 **A shortcut can work both ways.** At high tide from turn 11, look in Campaign menu → Tide routes. Once per campaign, spend an order to open a public lane between a shipyard and a distant discovery made by you or your trading partner. Compare the two routes and inspect the local traffic. Rivals can still use the shortcut after trade ends.
 
@@ -84,6 +84,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
 - [The economy review](work/economy/) and [population job trials](work/jobs-balance/) document recovery, scarce labor and the effect of staffing on four styles of play.
+- The [jobs review](work/jobs-review/) compares player and designer perspectives with actual turns. The [reinforcement review](work/support-review/) tests simultaneous jumps and explains the earlier escort on Admiral.
 - [Keyboard and touch checks](work/controls/) reproduce rapid commands, focus, motion and large-text cases. [The map experiment](work/variety/) follows changes in trade and conquest after one new lane.
 - [Following a wing](work/combat-feel/) compares how ships, orders and impacts look in crowded fights on two screen sizes.
 - [Relay behavior](work/tactics-review/) records paired tactical trials on the current and previous simulator, along with effects on The Bell Run.

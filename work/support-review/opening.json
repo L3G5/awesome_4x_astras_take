@@ -1,0 +1,308 @@
+{
+  "n": 32,
+  "profile": {
+    "0/solo": {
+      "orders": 1,
+      "wins": 32,
+      "lost": 7,
+      "arkLost": 0,
+      "hpLost": 148.94,
+      "duration": 18.13
+    },
+    "0/scout": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 123.19,
+      "duration": 15.94
+    },
+    "0/ark": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 105.25,
+      "duration": 17.59
+    },
+    "0/all": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 28.06,
+      "duration": 17.03
+    },
+    "0/arkLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 33.22,
+      "duration": 17.06,
+      "changed": 32
+    },
+    "0/scoutLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 29.53,
+      "duration": 17.09,
+      "changed": 32
+    },
+    "0/merge": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 28.06,
+      "duration": 17.03,
+      "changed": 0
+    },
+    "0/split": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 7,
+      "arkLost": 0,
+      "hpLost": 148.94,
+      "duration": 18.13,
+      "changed": 0
+    },
+    "0/splitLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 7,
+      "arkLost": 0,
+      "hpLost": 150.25,
+      "duration": 18.19,
+      "changed": 27
+    },
+    "0/aloneArk": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 32,
+      "hpLost": 155,
+      "duration": 11
+    },
+    "0/aloneScout": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 0,
+      "hpLost": 82,
+      "duration": 7.47
+    },
+    "0/civilians": {
+      "orders": 2,
+      "wins": 0,
+      "lost": 64,
+      "arkLost": 32,
+      "hpLost": 237,
+      "duration": 17.84
+    },
+    "1/solo": {
+      "orders": 1,
+      "wins": 32,
+      "lost": 29,
+      "arkLost": 0,
+      "hpLost": 158.56,
+      "duration": 18.84
+    },
+    "1/scout": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 1,
+      "arkLost": 0,
+      "hpLost": 139.28,
+      "duration": 15.91
+    },
+    "1/ark": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 120.91,
+      "duration": 17.38
+    },
+    "1/all": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 14.78,
+      "duration": 17.13
+    },
+    "1/arkLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 13.69,
+      "duration": 17.22,
+      "changed": 30
+    },
+    "1/scoutLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 17.53,
+      "duration": 17.19,
+      "changed": 29
+    },
+    "1/merge": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 14.78,
+      "duration": 17.13,
+      "changed": 0
+    },
+    "1/split": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 29,
+      "arkLost": 0,
+      "hpLost": 158.56,
+      "duration": 18.84,
+      "changed": 0
+    },
+    "1/splitLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 26,
+      "arkLost": 0,
+      "hpLost": 159.09,
+      "duration": 18.72,
+      "changed": 22
+    },
+    "1/aloneArk": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 32,
+      "hpLost": 155,
+      "duration": 10
+    },
+    "1/aloneScout": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 0,
+      "hpLost": 82,
+      "duration": 7.03
+    },
+    "1/civilians": {
+      "orders": 2,
+      "wins": 0,
+      "lost": 64,
+      "arkLost": 32,
+      "hpLost": 237,
+      "duration": 17.31
+    },
+    "2/solo": {
+      "orders": 1,
+      "wins": 32,
+      "lost": 18,
+      "arkLost": 0,
+      "hpLost": 161.41,
+      "duration": 18.53
+    },
+    "2/scout": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 95.16,
+      "duration": 16.84
+    },
+    "2/ark": {
+      "orders": 2,
+      "wins": 32,
+      "lost": 12,
+      "arkLost": 0,
+      "hpLost": 139.44,
+      "duration": 17.91
+    },
+    "2/all": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 21.56,
+      "duration": 16.69
+    },
+    "2/arkLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 25.97,
+      "duration": 16.72,
+      "changed": 31
+    },
+    "2/scoutLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 28.94,
+      "duration": 16.78,
+      "changed": 32
+    },
+    "2/merge": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 0,
+      "arkLost": 0,
+      "hpLost": 21.56,
+      "duration": 16.69,
+      "changed": 0
+    },
+    "2/split": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 18,
+      "arkLost": 0,
+      "hpLost": 161.41,
+      "duration": 18.53,
+      "changed": 0
+    },
+    "2/splitLead": {
+      "orders": 3,
+      "wins": 32,
+      "lost": 22,
+      "arkLost": 0,
+      "hpLost": 162.91,
+      "duration": 19.09,
+      "changed": 27
+    },
+    "2/aloneArk": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 32,
+      "hpLost": 155,
+      "duration": 10
+    },
+    "2/aloneScout": {
+      "orders": 1,
+      "wins": 0,
+      "lost": 32,
+      "arkLost": 0,
+      "hpLost": 82,
+      "duration": 7
+    },
+    "2/civilians": {
+      "orders": 2,
+      "wins": 0,
+      "lost": 64,
+      "arkLost": 32,
+      "hpLost": 237,
+      "duration": 17.28
+    }
+  }
+}

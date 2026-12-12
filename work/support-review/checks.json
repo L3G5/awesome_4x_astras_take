@@ -1,0 +1,52 @@
+{
+  "scout": {
+    "rate": [
+      110,
+      90,
+      10,
+      1,
+      0
+    ],
+    "remaining": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "vault": {
+    "after": [
+      150,
+      180,
+      32,
+      7,
+      1
+    ],
+    "turn": 6,
+    "gate": 0
+  },
+  "fold": {
+    "turn": 10,
+    "before": 243,
+    "after": 223,
+    "orders": 2
+  },
+  "rescue": {
+    "turn": 7,
+    "before": {
+      "credits": 18,
+      "ore": 14,
+      "science": 8,
+      "work": 18,
+      "growth": 0
+    },
+    "after": {
+      "credits": 24,
+      "ore": 14,
+      "science": 8,
+      "work": 20,
+      "growth": 0
+    },
+    "pop": 10
+  }
+}

@@ -1,5 +1,5 @@
-import { forecast, output, owned, workTurns, slots } from './state.js';
-import { colonyOutput, jobsFor, jobCapacity, manualPlan, POP_LIMIT, SPECIALISTS } from './workforce.js';
+import { forecast, output, owned, colonyForecast, slots } from './state.js';
+import { JOBS, jobsFor, jobCapacity, manualPlan, SPECIALISTS } from './workforce.js';
 
 // A draft moves a worker to or from the unallocated clerk pool. This leaves
 // every other specialist in place and lets the user cancel the entire draft.
@@ -15,29 +15,28 @@ export function transfer(w,plan,role,change) {
 export function staffPreview(s,w,plan=w.staff) {
   const draft={...w,staff:plan};
   const empire=forecast({...s,worlds:s.worlds.map(o=>o===w?draft:o)},w.owner);
-  const tech=s.factions[w.owner].tech;
-  const rates=output(s,draft);
-  if(empire.finishing) {
-    // Credits, alloy and science are collected before the current technology
-    // completes. Its growth and work effects already apply to this turn.
-    const next=colonyOutput(draft,[...tech,empire.finishing]);
-    rates.growth=next.growth;
-    rates.work=next.work;
-  }
-  const turns=w.pop>=POP_LIMIT?0:Math.max(1,Math.ceil((100-w.growth)/rates.growth));
-  return { jobs:jobsFor(draft), rates, turns, empire,
-    project:w.project?workTurns(s,draft,w.project.remaining,empire.finishing):0 };
+  return { jobs:jobsFor(draft),empire,...colonyForecast(s,draft) };
 }
 
 // Show the actual change after giving the colony the proposed building at
 // its current population. An automatic governor may change other jobs too.
-export function gains(s,w,plan,replace) {
+export function buildingImpact(s,w,plan,replace) {
   if(plan.ship || w.buildings.includes(plan.key)) return null;
   const buildings=w.buildings.filter(k=>k!==replace || w.buildings.length<slots(s,w));
   if(buildings.length>=slots(s,w)) return null;
-  const before=output(s,w);
-  const after=output(s,{...w,buildings:[...buildings,plan.key]});
-  return Object.fromEntries(Object.keys(before).map(k=>[k,after[k]-before[k]]).filter(([,v])=>v));
+  const proposed={...w,buildings:[...buildings,plan.key]};
+  const before=output(s,w),after=output(s,proposed);
+  const from=jobsFor(w),to=jobsFor(proposed),moves={},workers={};
+  for(const [role,{rate,resource}] of Object.entries(JOBS)) {
+    if(from[role]===to[role]) continue;
+    moves[role]=to[role]-from[role];
+    workers[resource]=(workers[resource]||0)+rate*moves[role];
+  }
+  const delta=only=>Object.fromEntries(Object.keys(before).map(k=>[k,after[k]-before[k]-(only?(workers[k]||0):0)]).filter(([,v])=>v));
+  return {total:delta(false),structure:delta(true),workers,moves};
+}
+export function gains(s,w,plan,replace) {
+  return buildingImpact(s,w,plan,replace)?.total??null;
 }
 
 export function bestIncomeColony(s) {

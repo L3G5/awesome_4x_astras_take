@@ -16,6 +16,7 @@ let screen, incoming, loading = false, mode = 'title';
 const game = {
   campaign:null,
   get keyboard(){return keyboardFocus;},
+  get touch(){return touch;},
   practice,
   save() {
     if (!game.campaign) return false;

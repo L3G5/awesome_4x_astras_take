@@ -1,5 +1,6 @@
 import { FACTIONS, SHIPS, PLAYER, WARDENS, CATALOG, TECH, SHIP_NAMES, FLEET_CAP, RANKS, NAVY_CAP } from './catalog.js';
-import { colonyOutput, POP_LIMIT } from './workforce.js';
+import { colonyOutput } from './workforce.js';
+import { buildingSlots, projectColony } from './production.js';
 import { TYPES } from '../../work/helm/helm.js';
 import { galaxy, pathsFrom, path, foldPrice } from './atlas.js';
 
@@ -33,7 +34,7 @@ export const navalSize = (s,id) => navy(s,id).reduce((sum,f)=>sum+f.ships.length
 export const capacityUsed = (s,id) => navalSize(s,id) + owned(s,id).filter(w=>SHIPS[w.project?.key]).length;
 export const maxMoves = (s,id,ships) => (ships.every(ship=>ship.type === 'scout') ? 2 + Number(perk(s,id,'pilot')) : 1) + Number(has(s,id,'drive'));
 export const maxOrders = (s,id) => 4 + Number(has(s,id,'network')) + Number(perk(s,id,'command'));
-export const slots = (s,w) => 3 + Number(w.pop >= 6) + Number(has(s,w.owner,'forge'));
+export const slots = (s,w) => buildingSlots(w,s.factions[w.owner]?.tech||[]);
 export function repairAmount(s,id,w,team=null) {
   const base=w.owner===id ? (w.buildings.includes('yard')?60:24) + (isLeader(s,id,0)?15:0) +
     (w.post==='watch'?20:0) : perk(s,id,'medic')?12:0;
@@ -150,6 +151,9 @@ export function pactYield(s,id = PLAYER) {
   const envoy = perk(s,id,'embassy');
   return { credits:7 + Number(has(s,id,'guilds'))*6 + Number(envoy)*7, science:envoy ? 4 : 0 };
 }
+const tradeCount=(s,id)=>s.factions.filter(other=>other.id!==id && !other.eliminated && relation(s,id,other.id).status==='trade').length;
+const incomeMultiplier=(s,id)=>!id ? 1 : s.level==='fierce' ? 1.2 : s.level==='calm' ? .85 : 1;
+const scienceIncome=(total,modifier,id,trade)=>Math.floor(total*modifier*(id===3?1.2:1))+trade;
 export function stats(s,id = PLAYER) {
   const f = s.factions[id], worlds = owned(s,id), fleets = navy(s,id);
   const colonies = worlds.length, beacons = worlds.filter(w=>w.buildings.includes('beacon')).length;
@@ -157,12 +161,12 @@ export function stats(s,id = PLAYER) {
   const sum = key=>yields.reduce((v,y)=>v+y[key],0);
   const military = Math.round(fleets.reduce((v,team)=>v+power(team),0));
   const costs = fleets.reduce((v,team)=>v+team.ships.reduce((total,ship)=>total+upkeep(s,id,ship.type),0),0);
-  const trade = s.factions.filter(other=>other.id !== id && !other.eliminated && relation(s,id,other.id).status === 'trade').length;
+  const trade = tradeCount(s,id);
   const population = worlds.reduce((v,w)=>v+w.pop,0);
-  const modifier = !id ? 1 : s.level === 'fierce' ? 1.2 : s.level === 'calm' ? .85 : 1;
+  const modifier = incomeMultiplier(s,id);
   const rate = pactYield(s,id), partners = trade * rate.credits;
   const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - costs;
-  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * rate.science;
+  const science = scienceIncome(sum('science'),modifier,id,trade*rate.science);
   const capitals = worlds.filter(w=>w.home !== -1).length;
   const score = colonies * 15 + population * 2 + f.tech.length * 9 + f.marks * 9 + beacons * 22 + Math.floor(military / 5) + f.surveyed.length * 2 + trade * 8;
   return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep:costs,military,beacons,capitals,score };
@@ -190,26 +194,19 @@ export function forecast(s,id = PLAYER) {
     atRisk:shortfall?(unpaidCrew(s,id)?.ship||null):null,finishing};
 }
 
-// Include research about to finish before the first work tick as well as
-// new hires during construction. Future policy changes can alter the date.
-export function workTurns(s,w,remaining,finishing) {
-  const next={...w};
-  const f=s.factions[w.owner];
-  if(finishing===undefined && (f?.research==='bios' || f?.research==='forge')) {
-    if(f.science+stats(s,w.owner).science>=TECH[f.research].cost) finishing=f.research;
-  }
-  const tech=finishing?[...f.tech,finishing]:f?.tech||[];
-  let turns=0;
-  while(remaining>0) {
-    const y=colonyOutput(next,tech);
-    if(next.pop>=POP_LIMIT || y.growth<=0) return turns+Math.ceil(remaining/y.work);
-    const count=Math.min(Math.ceil(remaining/y.work),Math.max(1,Math.ceil((100-next.growth)/y.growth)));
-    turns+=count;
-    remaining-=count*y.work;
-    next.growth+=count*y.growth;
-    if(next.growth>=100) { next.pop++; next.growth-=100; }
-  }
-  return turns;
+// Only the two infrastructure technologies can change time to grow or build.
+export function colonyForecast(s,w,work=w.project?.remaining??0,includeGrowth=true) {
+  const id=w.owner,f=s.factions[id];
+  const study=f && (f.research==='bios' || f.research==='forge');
+  const trade=study?tradeCount(s,id)*pactYield(s,id).science:0;
+  const research=study?{
+    key:f.research,bank:f.science,others:owned(s,id).filter(o=>o.id!==w.id),
+    income:total=>scienceIncome(total,incomeMultiplier(s,id),id,trade),
+  }:null;
+  return projectColony(w,f?.tech||[],work,research,includeGrowth);
+}
+export function workTurns(s,w,remaining) {
+  return colonyForecast(s,w,remaining,false).project;
 }
 
 export function researchOptions(s,id = PLAYER) {

@@ -1,0 +1,26 @@
+{
+  "seed": "BELLS-11",
+  "turn": 21,
+  "site": "Arden",
+  "jointActions": 6,
+  "over12": 6,
+  "teams": [
+    10,
+    8
+  ],
+  "orders": 2,
+  "lead": {
+    "captured": true,
+    "winner": 0,
+    "losses": 0,
+    "foes": 3
+  },
+  "all": {
+    "captured": true,
+    "winner": 0,
+    "losses": 0,
+    "foes": 3
+  },
+  "roundtrip": true,
+  "returns": true
+}

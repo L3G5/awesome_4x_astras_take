@@ -112,6 +112,13 @@ function construction(s,id,worlds,teams,score) {
     const b = queue('market');
     if (b) return b;
   }
+  // On Admiral, prioritize an escort before launching another ark.
+  // Keep enough credits for both projects. Use the same orders and yards.
+  if (id && s.level === 'fierce' && s.turn <= 3 && worlds.length === 2 &&
+      score.military < 52 && !underway('frigate') && f.credits >= SHIPS.frigate.credits + SHIPS.colony.credits) {
+    const escort = queue('frigate');
+    if (escort) return escort;
+  }
   if (needsArk && canGrow && worlds.length < 4) {
     const b = queue('colony');
     if (b) return b;

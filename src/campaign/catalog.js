@@ -32,7 +32,7 @@ export const RANKS = [
 export const LEVELS = {
   calm: { name:'Explorer', description:'Extra starting supplies. Rivals arm slowly and wait longer to declare war.' },
   standard: { name:'Commander', description:'Equal starting supplies. Rivals pursue independent goals.' },
-  fierce: { name:'Admiral', description:'Rivals receive 20% more income and challenge your borders early.' },
+  fierce: { name:'Admiral', description:'Rivals get 20% more income, build escorts early and challenge your borders.' },
 };
 export const BIOMES = [
   { name:'Terran', color:'#52c9ee', desc:'City lights trace the coasts of a living sea.' },
@@ -45,7 +45,7 @@ export const BIOMES = [
 export const TECH = {
   drive: { name:'Phase drives', branch:0, cost:38, icon:'jump', effect:'All fleets gain one extra jump each turn. Each jump still costs one order.' },
   shield: { name:'Deflector fields', branch:1, cost:36, icon:'shield', effect:'All ships gain 20% shield capacity. Unlock orbital bastions.' },
-  bios: { name:'Living domes', branch:2, cost:34, icon:'sprout', effect:'Settle harsh worlds. All colonies grow twice as fast.' },
+  bios: { name:'Living domes', branch:2, cost:34, icon:'sprout', effect:'Settle harsh worlds. Double base growth. Growers still add 18 each.' },
   physics: { name:'Resonance theory', branch:3, cost:42, icon:'science', effect:'Each laboratory produces 4 extra science per turn.' },
   guilds: { name:'Merchant guilds', branch:0, cost:80, requires:['drive'], icon:'trade', effect:'Trade pays an extra 6 credits per partner. Exchanges yield 4 more credits.' },
   cruiser: { name:'Capital hulls', branch:1, cost:88, requires:['shield'], icon:'cruiser', effect:'Build heavy cruisers with long reach and a defensive bulwark.' },
@@ -85,7 +85,7 @@ export const DISCOVERIES = {
     ['Gather the pearls', 'Recover 42 alloy now.', {ore:42}],
   ] },
   ark: { name:'A thousand sleeping voices', story:'A civilian ship has been repeating a docking request for ninety years. Its captain left a final instruction to wake the children first.', choices:[
-    ['Bring them home', 'Your most populous colony gains 2 people.', {people:2}],
+    ['Bring them home', 'Your most populous colony gains 2 people, even above eight.', {people:2}],
     ['Rebuild their ark', 'Spend 18 alloy to gain a colony ark here.', {ore:-18,ship:'colony'}],
   ] },
   archive: { name:'The last observatory', story:'A ring of mirrors turns to face a darkness between stars. In every reflection, a tiny version of our fleet arrives a little earlier.', choices:[

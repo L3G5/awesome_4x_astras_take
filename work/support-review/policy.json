@@ -1,0 +1,50 @@
+{
+  "calm": {
+    "checked": 112,
+    "changed": 0,
+    "events": 0,
+    "by": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "most": 0,
+    "first": null
+  },
+  "standard": {
+    "checked": 112,
+    "changed": 0,
+    "events": 0,
+    "by": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "most": 0,
+    "first": null
+  },
+  "fierce": {
+    "checked": 112,
+    "changed": 112,
+    "events": 336,
+    "by": [
+      0,
+      112,
+      112,
+      112
+    ],
+    "most": 1,
+    "first": {
+      "seed": "BELLS-200",
+      "turn": 2,
+      "id": 1,
+      "world": 7,
+      "credits": 147,
+      "alloy": 151,
+      "military": 36,
+      "orders": 3
+    }
+  }
+}

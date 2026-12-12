@@ -20,7 +20,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Improve controls, clarity, strategic balance and replayability, then verify and redeploy.
 - [x] Let players organize ships before contact, preview a formation and look back at a tactical replay.
 - [x] Connect admiral and crew stories to persistent places, ships and the end of a campaign.
-- [ ] Recheck mobile command, accessibility, save continuity, critical warnings and economics.
+- [x] Recheck mobile command, accessibility, save continuity, critical warnings and economics.
 - [x] Test third-party campaigns and strategic decisions after the opening.
 - [x] Add multi-step tactical orders for fleet and individual command.
 - [x] Make individual targets and relay orders accessible by name and keyboard.
@@ -41,7 +41,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Preserve campaign fleet identities in tactical selection and allow supporting fleets to join.
 - [x] Steer formations from the keyboard and guide focus through the first lesson.
 - [ ] Give each new tactical puzzle a separate mission result, a hint, practice and a retry.
-- [ ] Compare job management, support, collision and navigation under normal play and edge cases.
+- [x] Compare job management, support, collision and navigation under normal play and edge cases.
+- [ ] Resolve stalled routes in large formations, verify replay compatibility and check placements near rocks.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
 - [ ] Make it easy to start a specific battle from a link and to share a fleet setup.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
@@ -125,3 +126,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 19:14 — Moved Review fleets away from the following Take command button after rapid phone input triggered the double-tap guard. The three changed encounter journeys passed locally on Chromium, Firefox and WebKit.
 - 19:16 — Added keyboard movement, heading and deployment in open space, plus guided focus in Flight school. Follow-up reviews are investigating the new construction and staffing choices, support costs and movement across the four battlefields.
 - 19:20 — WebKit accepted an arrow in the previous orientation just after rotating the window. Read the field size before steering. The open-space test passed three consecutive times on WebKit. All 49 browser journeys passed on local Chromium alongside lint, Node and C++ checks. The jobs review identified two inconsistent arrival estimates while researching Living domes. The next update will bring those into agreement.
+- 19:25 — The [jobs review](work/jobs-review/) confirmed conflicting estimates, a manual draft that vanished after comparing priorities and off-screen payroll warnings. Colonies, Jobs and the inspector now share a projection that runs the same production step as the campaign. A preview accounts for the research underway, active projects and automatic hiring in later turns. Checked the first hire and sixth slot in 14 paired openings.
+- 19:27 — New worker guidance shows the next building slot, the natural growth limit and extra arrivals from a civilian ark. Tested an eight-to-ten rescue with seed 22. On starting Solace, the Exchange preview explains how two clerks becoming brokers add six credits on top of the building’s three.
+- 19:30 — Kept support costs and gave Admiral rivals an earlier escort. The [688-campaign rerun](work/support-review/) matched the recorded outcomes. The escorted opening lowered scripted delayed-rush wins from 100 to 82 in 112 Admiral games. Difficulty settings below Admiral retain their opening behavior.
+- 19:31 — [0.12.0 deployed and verified from 3034dd3](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49015506429). All 49 browser checks passed on Chromium, Firefox and WebKit before release and on the public site in Chrome.
+- 19:31 — Tested the five colony journeys with the new forecasts in three local engines. On small Firefox touch layouts, a fast second tap on End turn after Apply could be silently ignored. The brief disabled state is now visible. Three consecutive repeats passed. Eleven job tests exercise both actual economy steps and previews.

@@ -1,7 +1,7 @@
 import { $, $$, button, tool, icon, panel, escape as e, signed, bar } from '../ui/common.js';
 import { JOBS, FOCUS, POP_LIMIT, jobCapacity } from '../campaign/workforce.js';
 import { CATALOG, FINAL_TURN } from '../campaign/catalog.js';
-import { staffPreview, transfer, gains } from '../campaign/employment.js';
+import { staffPreview, transfer, buildingImpact } from '../campaign/employment.js';
 import './jobs.css';
 
 const quantities={
@@ -24,20 +24,29 @@ const slotHint=(w,key,capacity)=>{
 
 export function changeInOutput(s,w,plan,replace) {
   if(plan.ship) return `<span class="job-impact">${icon('credits',14)} ${plan.upkeep} upkeep per turn</span>`;
-  const gain=gains(s,w,plan,replace);
-  if(!gain || !Object.keys(gain).length) return '';
-  return `<span class="job-impact">At ${w.pop} people ${Object.entries(gain).map(([key,n])=>
-    `<b class="${n>0?'green':'red'}" title="${quantities[key][0]}">${icon(quantities[key][1],14)}${signed(n)}</b>`).join('')}</span>`;
+  const impact=buildingImpact(s,w,plan,replace);
+  if(!impact) return '';
+  const {total,moves,workers}=impact;
+  const yields=changes=>Object.entries(changes).filter(([,n])=>n).map(([key,n])=>
+    `<b class="${n>0?'green':'red'}" title="${quantities[key][0]}" aria-label="${signed(n)} ${quantities[key][0]}">${icon(quantities[key][1],14)}${signed(n)}</b>`).join('');
+  const change=sign=>Object.entries(moves).filter(([,n])=>n*sign>0).map(([role,n])=>{
+    const count=Math.abs(n),name=JOBS[role].name.toLowerCase();
+    return count+' '+(count===1?name.slice(0,-1):name);
+  }).join(', ');
+  const reassigned=Object.keys(moves).length>0;
+  if(!Object.keys(total).length && !reassigned) return '';
+  return `<span class="job-impact">At ${w.pop} people · Total ${yields(total)||'unchanged'}
+    ${reassigned?`<small>${change(-1)} → ${change(1)} ${yields(workers)}</small>`:''}</span>`;
 }
 
-export function jobLink(w,y,inList=false) {
+export function jobLink(w,outlook,inList=false) {
   const full=w.pop>=POP_LIMIT;
-  const step=full?'Full':'+1 in '+turns(Math.max(1,Math.ceil((100-w.growth)/y.growth)));
+  const step=full?'Full':'+1 in '+turns(outlook.turns);
   const focus=FOCUS[current(w).focus];
   return `<button class="job-link${inList?' site-jobs':''}" data-act="jobs/${w.id}" aria-label="${e(w.name)} jobs · ${focus} · ${w.pop} people · ${step}">
     <span>${icon('pop',17)}<b>${inList?w.pop+' · Jobs':'Jobs · '+focus}</b></span>
     <span>${inList?focus:step}${icon('right',14)}</span>
-    ${inList?'':bar(full?100:w.growth,100,'var(--green)')}
+    ${inList?'<small>'+step+'</small>':bar(full?100:w.growth,100,'var(--green)')}
   </button>`;
 }
 
@@ -71,27 +80,30 @@ export function jobsPanel(s,id,back=null) {
         <label class="job-focus">Priority <select id="job-focus">${choices.map(([key,name])=>
           `<option value="${key}" ${key===start.focus?'selected':''} ${key==='growth' && w.pop>=POP_LIMIT?'disabled':''}>${name}</option>`).join('')}</select></label>
       </div>
+      <div class="growth-target"></div>
       <div class="job-rates" aria-label="Colony output per turn" role="group"></div>
       <div class="staff-note" role="status"></div>
       <div class="job-scroll scroller">
         <div class="job-cards">${Object.keys(JOBS).map((k,i)=>jobRow(w,k,i,cap)).join('')}</div>
-        <details class="job-help"><summary>How jobs and growth work</summary>
+        <details class="job-help"><summary>Growth forecast and job rules</summary><div class="after-growth"></div>
           <p>Every person adds 1 credit and 1 construction each turn, plus their job bonus. Use + to turn a clerk into a specialist and − to move them back. Choose a priority to let the governor assign everyone automatically.</p>
-          <p>In Manual, new workers and specialists whose jobs disappear become clerks. Each 100 growth adds a person, up to ${POP_LIMIT}. The sixth opens a building slot. Growers change jobs at the limit.</p>
+          <p>In Manual, new workers and specialists whose jobs disappear become clerks. Each 100 growth adds a worker. The sixth opens a building slot. Natural growth stops at ${POP_LIMIT}, but a rescued ark can bring more settlers. Living domes double base growth. Each grower still adds 18.</p>
           <p>Shipyards and Foundries train engineers. An Extractor opens two miner jobs. Laboratories, Academies and beacons add research positions. An Exchange hires brokers.</p>
         </details>
       </div>
       <div class="job-outlook"></div>
     </div>`,
-    foot:button('close-panel','Cancel','back','ghost push')+button('staff/'+id,'Apply jobs','check','primary','disabled')});
+    foot:button('close-panel','Cancel','back','ghost push')+'<span class="pay-summary" role="status"></span>'+button('staff/'+id,'Apply jobs','check','primary','disabled')});
   const select=$('#job-focus',box);
   const confirm=$('[data-act^="staff/"]',box);
   box.returnToList=back;
+  let manual=start.focus==='manual'?start:null;
   function render(plan) {
     box.jobPlan=plan;
-    const {jobs,rates,turns:n,project,empire}=staffPreview(s,w,plan);
-    if(plan.focus==='manual' && !select.querySelector('[value="manual"]')) {
-      const opt=new Option('Manual','manual');opt.disabled=true;select.add(opt);
+    const {jobs,rates,turns:n,project,empire,milestone,nextJobs,after}=staffPreview(s,w,plan);
+    if(plan.focus==='manual') {
+      manual=plan;
+      if(!select.querySelector('[value="manual"]')) select.add(new Option('Manual','manual'));
     }
     select.value=plan.focus;
     const same=Object.keys(JOBS).every(k=>jobs[k]===before.jobs[k]);
@@ -106,9 +118,20 @@ export function jobsPanel(s,id,back=null) {
     const note=$('.staff-note',box);
     const goal=Object.keys(JOBS).find(key=>JOBS[key].resource===plan.focus);
     const noSlots=goal && !cap[goal];
-    const policy=plan.focus==='manual'?'Manual · New workers become clerks.':
-      noSlots?'No openings · '+JOBS[goal].source+' needed.':
-      (same && changed)?'Same jobs now. Priority applies as openings appear.':'Auto · Fills new jobs as you grow.';
+    const nextRole=nextJobs && Object.keys(jobs).find(role=>nextJobs[role]===jobs[role]+1 &&
+      Object.keys(jobs).every(k=>role===k || nextJobs[k]===jobs[k]));
+    const hire=nextRole?JOBS[nextRole].name.slice(0,-1).toLowerCase():null;
+    const policy=noSlots?'No openings · '+JOBS[goal].source+' needed.':
+      !n?'Natural growth complete · Reassign to fill jobs.':
+      (same && changed)?'Same jobs now. Priority applies as openings appear.':
+      (plan.focus==='manual'?'Manual':'Auto')+(hire?' · Next worker becomes '+(hire==='engineer'?'an ':'a ')+hire+'.':' · Jobs change with the next arrival.');
+    const target=$('.growth-target',box);
+    target.textContent=!n?'Rescued settlers can still join.':milestone?'6 people · +1 building slot in '+turns(milestone):
+      plan.focus==='growth'?'At 8, Growth returns to Balanced.':jobs.grower?'Growers change jobs at 8.':'Natural growth stops at 8.';
+    const values=$('.after-growth',box);
+    values.hidden=!n;
+    if(n) values.innerHTML=`<p>After the next arrival, with current jobs, projects and research</p>
+      <div>${Object.entries(quantities).map(([key,[name,glyph]])=>`<span>${icon(glyph,16)} ${after[key]} ${name.toLowerCase()}</span>`).join('')}</div>`;
     const help=jobs.clerk?'+ assigns a clerk. − returns one.':'Use − to free a clerk first.';
     note.innerHTML=`<span>${policy}</span><b class="${jobs.clerk?'cyan':'gold'}">${help}</b>`;
     for(const row of $$('.job-row',box)) {
@@ -126,9 +149,13 @@ export function jobsPanel(s,id,back=null) {
     const due=project?`<span>${icon('industry',15)} ${CATALOG[w.project.key].name} · ${project===before.project?'':before.project+' → '}${turns(project)}</span>`:'';
     const risk=s.turn>=FINAL_TURN?'<span>Final turn · No further income</span>':empire.atRisk?`<span class="red">${e(empire.atRisk.name)} at risk · ${empire.shortfall} credits short</span>`:
       empire.aligning&&!empire.payment?'<span class="gold">Alignment unfunded</span>':'';
+    const summary=$('.pay-summary',box);
+    const danger=empire.shortfall || (empire.aligning&&!empire.payment);
+    summary.classList.toggle('red',!!danger);
+    summary.textContent=s.turn>=FINAL_TURN?'Final turn':empire.shortfall?empire.shortfall+' short':danger?'Unfunded':before.empire.shortfall?'Pay covered':'Net '+signed(empire.net);
     $('.job-outlook',box).innerHTML=`<span>${icon('credits',15)} Empire ${signed(empire.net)}/turn</span>${due}${risk}`;
   }
-  select.onchange=()=>render(select.value==='manual'?start:{focus:select.value});
+  select.onchange=()=>render(select.value==='manual'?manual:{focus:select.value});
   for(const el of $$('.job-step button',box)) el.onclick=event=>{
     event.stopPropagation();
     const [act,key]=el.dataset.act.split('/');
