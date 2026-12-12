@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { unzipSync } from 'fflate';
 
 const release = process.env.GITHUB_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const root = process.env.GAME_URL || 'https://l3g5.github.io/awesome_4x_astras_take/';
@@ -22,6 +23,11 @@ for (let attempt=0;attempt<12;attempt++) {
     const script = home.match(/<script[^>]* src="([^"]+)"/)?.[1];
     assert.ok(script?.startsWith('./assets/'));
     const js = await (await read(script)).text();
+    const archive=unzipSync(new Uint8Array(await (await read('Asterion.zip')).arrayBuffer()));
+    assert.deepEqual(Object.keys(archive),['Asterion.html']);
+    const document=Buffer.from(archive['Asterion.html']).toString('utf8');
+    assert.ok(document.includes(`name="asterion-build" content="${release}"`),'PC edition commit');
+    assert.ok(document.includes(`name="asterion-version" content="${expected}"`),'PC edition version');
     for(const name of ['helm','legacy-v1','legacy-v2']) {
       const wasm=js.match(new RegExp(name+'-[A-Za-z0-9_-]+[.]wasm'))?.[0];
       assert.ok(wasm,name+' file reference');
@@ -29,7 +35,8 @@ for (let attempt=0;attempt<12;attempt++) {
       const buffer=await response.arrayBuffer();
       assert.ok(WebAssembly.validate(buffer));
       assert.deepEqual(Buffer.from(buffer),await readFile(new URL('../work/helm/'+name+'.wasm',import.meta.url)));
-      console.log(`${name} verified · ${buffer.byteLength} bytes`);
+      assert.ok(document.includes(Buffer.from(buffer).toString('base64')),name+' bytes in PC edition');
+      console.log(`${name} verified online and offline · ${buffer.byteLength} bytes`);
     }
     console.log(`${root} verified v${expected} at ${release}. Entry ${script}.`);
     break;

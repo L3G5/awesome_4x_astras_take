@@ -26,7 +26,7 @@ try {
     const data=JSON.stringify(JSON.parse(readFileSync(saved.slice(5),'utf8')));
     await page.addInitScript(raw=>localStorage.setItem('tide.campaign',raw),data);
   }
-  await page.goto('./',{waitUntil:'domcontentloaded'});
+  await page.goto(baseURL.startsWith('file:')?baseURL:'./',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.entry');
   await page.evaluate(()=>document.fonts.ready);
   for (const action of actions) {

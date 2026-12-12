@@ -51,6 +51,9 @@ export const HELM_VERSION = 3;
 const builds = new Map([[1,{}],[2,{}],[HELM_VERSION,{}]]);
 export const knownHelm = version=>builds.has(version);
 async function load(bytes, version) {
+  // The portable PC file carries all generations for offline replays.
+  const local=globalThis.document?.getElementById('embedded-helm-'+version)?.textContent;
+  if(!bytes && local) bytes=Uint8Array.from(atob(local),ch=>ch.charCodeAt(0));
   if (!bytes) {
     const url = version === 1 ? new URL('./legacy-v1.wasm', import.meta.url)
       : version === 2 ? new URL('./legacy-v2.wasm', import.meta.url)

@@ -1,10 +1,12 @@
 # Asterion · Broken Tide
 
-[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Development ledger](LEDGER.md) · [Mechanical critique and sources](work/critique/README.md)
+[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Download for PC](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Design review](docs/design-review.md) · [Ledger](LEDGER.md)
 
 Lead the Concord through a 40-turn race across 29 star systems. Build ships, choose a colony charter, negotiate passage and send expeditions through the tide gates. If a fight breaks out, take command in real time, pause to issue orders or hand the battle to your captains. Your named ships keep their hull damage, kills and service history.
 
-![A Concord cruiser approaching the Broken Tide](public/art/tide.webp)
+[![Winter crossing, with Bravo contesting the lower relay and Alpha engaging across the asteroid](docs/screenshots/winter-crossing.webp)](https://l3g5.github.io/awesome_4x_astras_take/#battle=passage)
+
+**Play offline on PC.** Unzip [Asterion.zip](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) and open `Asterion.html` in a desktop browser. It includes the game, art, fonts, sound synthesis and three generations of the tactical simulator. Saved campaigns → Load file brings a web campaign with you. Export your progress before moving or replacing the file. A local file and a website generally have separate browser storage.
 
 ## First flight
 
@@ -20,11 +22,15 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
+![A campaign on turn 19, with Solace selected and the rival empires visible on the political map](docs/screenshots/galaxy.webp)
+
 **Follow a crew.** The number on Colonies counts the projects finished this turn. Select a newly launched ship in its colony row or its Logbook entry to locate the current fleet. The entry follows the ship through splits and renames. Crews earn a service point for dealing damage and surviving without escaping. A star at two points and another at five each add 6% damage. A personal voyage appointment stays with the recipient through transfers. The service record can outlast the battle archive.
 
 **Send support.** On the first turn, jump First Light to the guarded gate. Select **Add support**, check **Wayfarer** and review the two fleets together. The extra order and jump are spent only when you take command or delegate. Press **1** to send First Light forward and **2** to send Wayfarer around the flank. On a phone, recall each fleet by name in **Groups**. Pick any ship to override just its orders. A colony ark can join too, at the risk of losing your next settlement.
 
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
+
+## Controls
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
@@ -47,6 +53,8 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 
 **Run plan** in the battle menu plays your current orders and waypoints through to the result without further pauses. **Delegate** clears them and lets each captain choose what to do, except ships already retreating. Both count toward the campaign. The report lets you replay the action.
 
+## Population and jobs
+
 **Make growth count.** Open **Colonies → Jobs**, or select a colony and press **J**. Every person earns one credit and contributes one construction point, plus their job bonus. The governor fills jobs automatically. Choose a priority or use **+** and **−** to move a clerk into or out of a specialty. Compare the resulting income, time to grow and project completion before applying. Job changes are free and can be undone.
 
 | Job | Bonus per worker each turn | Where to get positions |
@@ -61,6 +69,13 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 Every 100 growth adds a worker. The sixth person opens a building slot. Natural growth stops at eight, when growers take other jobs and Growth returns to Balanced. A rescued ark can bring more people. Living domes double base growth and each grower still contributes 18. The forecast follows existing construction, research and jobs while trade stays unchanged. Open **Growth forecast and job rules** to see output after the next arrival. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
 
 **Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A sixth person or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. The [turn-three scenario](work/growth-review/opening.json) starts just before this decision. Load the JSON file, commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
+
+<p align="center">
+  <img src="docs/screenshots/workers-phone.webp" width="310" alt="Two growers will open a building slot and keep the Exchange on turn five">
+  <img src="docs/screenshots/relay-phone.webp" width="310" alt="Wanderer holding relay C while the other five ships fly on Auto">
+</p>
+
+## Routes, replays and saves
 
 **A shortcut can work both ways.** At high tide from turn 11, look in Campaign menu → Tide routes. Once per campaign, spend an order to open a public lane between a shipyard and a distant discovery made by you or your trading partner. Compare the two routes and inspect the local traffic. Rivals can still use the shortcut after trade ends.
 
@@ -89,10 +104,13 @@ npx playwright install chromium
 npm run test:browser
 ```
 
+`npm run build` produces both the normal site and `dist/Asterion.zip`. The [packaging script](scripts/portable.mjs) embeds the release files without changing how the online game loads. For a fork, set `ASTERION_SITE` to the final public HTTPS address with a trailing slash before building. Share links from the PC edition open that site.
+
 The browser suite serves the production build at the project subpath. The release workflow runs Playwright with Chromium, Firefox and WebKit. Use `BROWSER=firefox` or `BROWSER=webkit` locally after installing the corresponding Playwright browser. Set `GAME_URL` to test another deployment, including the trailing slash. The [Pages workflow](.github/workflows/pages.yml) builds, tests and publishes `dist/` from `main`.
 
 - [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
 - [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
+- The [design retrospective](docs/design-review.md) connects [the original critique and published perspectives](work/critique/) with experiments on the new game.
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [Command trials](work/drills/) documents tested plans and a comparison with delegated victories. Contains spoilers.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.

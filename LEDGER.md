@@ -51,8 +51,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Review group selection in a busy fight and the campaign UI on smaller laptops.
 - [x] Show how a change of jobs can keep a building or put it at risk on a full world.
 - [x] Test how fleet splitting and ability timing affect outcomes, and communicate what a captain does on Auto.
-- [ ] Package a standalone PC download and test it with the network disabled.
-- [ ] Include real gameplay screenshots and a concise design retrospective with the release.
+- [x] Package a standalone PC download and test it with the network disabled.
+- [x] Include real gameplay screenshots and a concise design retrospective with the release.
+- [ ] Turn the strongest colony and political decisions into playable scenarios without touching the campaign.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -166,3 +167,10 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 20:39 — 0.17 deployed from efdddf5 after all 66 pre-deployment journeys passed in each engine. Repeated the local 0.18 suite from the start after an interrupted test process left the preview server up.
 - 20:42 — Confirmed the preview manifest still read 0.18.0 and all 70 local Chromium checks passed on the rerun. That includes the late construction warning and both tactical comparisons.
 - 20:45 — [0.17.0 from efdddf5 verified on public Pages](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49022506390). All 66 journeys passed in live Chrome as well as the three engines before deployment.
+- 20:41 — Opened the [PC edition](scripts/portable.mjs) as a local file in Chromium, Firefox and WebKit. Tested importing a web save with Growth active, fighting at the gate, exporting turn 2 back to the web and replaying both historical engines. Chromium and Firefox ran with the network disabled. WebKit's offline switch also disabled file navigation, so the repeat blocked all HTTP and HTTPS requests. No outside requests during local play.
+- 20:43 — Verified all three binaries against the online and zipped output. Compared the embedded planet textures, ship sprites, fonts and colony panel to the normal game.
+- 20:45 — Published e0fab63 for 0.18. The [design retrospective](docs/design-review.md) brings together the paired saves, reviews and sources. Reviewing one later strategic decision for an optional campaign exercise in work/turn-review/.
+- 20:48 — Added [gameplay screenshots](docs/screenshots/) from desktop and emulated portrait play, including the projected income on turn five, both wings in Winter crossing and the political map. Built the PC archive under the same version and revision as the web game. Lint and all rule, native and WASM tests passed. Started all 71 browser checks with the new download.
+- 20:52 — All 71 Chromium checks passed locally for 0.19. The portable build contains the same art, fonts and three engine binaries with no network dependency.
+- 20:56 — 0.18.0 passed 70 browser journeys in each of Chromium, Firefox and WebKit before deployment. The team checked a separate late-game position where ending a pact one turn earlier can avert Dominion.
+- 21:00 — [0.18.0 from e0fab63 verified on public Pages](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49024158902). All 70 journeys passed in live Chrome. Publishing the PC build and design review as 0.19.0.

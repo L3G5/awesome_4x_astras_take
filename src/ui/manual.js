@@ -8,13 +8,18 @@ export function settings(back) {
     <span><input type="range" min="0" max="100" value="${Math.round(prefs[key]*100)}" data-pref="${key}"><output>${Math.round(prefs[key]*100)}</output></span></label>`;
   const flag = (key,name,desc)=>`<label class="preference"><div>${name}${desc?`<p>${desc}</p>`:''}</div>
     <input data-pref="${key}" type="checkbox" ${prefs[key]?'checked':''}></label>`;
+  const portable=!!$('#portable-source');
+  const edition=portable?
+    `<div class="preference pc-edition"><div>PC edition · ${__VERSION__}<p>Use Saved campaigns to export a file before moving the game or opening it in another browser.</p></div></div>`:
+    import.meta.env.PROD?`<div class="preference pc-edition"><div>Play offline on PC<p>Unzip and open Asterion.html. Export a save to bring an existing campaign.</p></div>
+      <a class="btn accent small" href="./Asterion.zip" download="Asterion.zip">${icon('download',16)} Download</a></div>`:'';
   const el = panel({title:'Settings',eyebrow:'Local preferences',size:'settings',onBack:back,
     body:`${range('music','Music')}${range('effects','Effects')}${flag('muted','Mute all audio')}
       ${flag('autoPause','Pause on critical hull','Pause once per ship below 30% hull while you command.')}
       ${flag('autoMinor','Delegate minor invasions','Automatically simulate battles against a lone scout garrison. Results appear in the log.')}
       ${flag('shake','Impact shake','Brief camera movement when a ship is lost.')}
       <label class="preference"><div>Motion<p>Reduced motion disables interface animation, background drift and camera shake.</p></div>
-        <select data-pref="motion">${[['system','System'],['reduce','Reduced'],['full','Full']].map(([key,label])=>`<option value="${key}" ${prefs.motion===key?'selected':''}>${label}</option>`).join('')}</select></label>`,
+        <select data-pref="motion">${[['system','System'],['reduce','Reduced'],['full','Full']].map(([key,label])=>`<option value="${key}" ${prefs.motion===key?'selected':''}>${label}</option>`).join('')}</select></label>${edition}`,
     foot:button('close-panel','Done','check','primary') });
   for (const input of $$('[data-pref]',el)) {
     input.oninput = ()=>{
@@ -34,6 +39,7 @@ const guide = [
  ['First steps',[
   ['A new tide','The gates have opened after two centuries of silence. Your Concord has one world and three fleets. You have 40 turns to unite the Reach, light the beacons or leave the strongest legacy.'],
   ['Found a colony','Select Haven in the fleet list, then either surveyed neighbor of Solace. Jump there and choose Settle. The ark becomes your first buildings. Pick a Foundry for ships or an Academy for science. Landings cost 15 credits. If you have no colonies left, the fee is waived.'],
+  ['Grow your workforce','Try Colonies → Jobs at Solace. Choosing Growth gives two people work as growers. On the default map that brings a new worker in two turns. A sixth person opens a building slot. Try Construction if a ship cannot wait. Job changes are free.'],
   ['Find your first fight','Send First Light to the guarded gate next to Solace. Command the ships or delegate the battle. The cache rewards are the same. If you prefer a peaceful start, send Wayfarer past a surveyed world to look for a signal.'],
   ['Give your council work','Open Research to choose your first technology. Select Solace, then Build to commission a project. You have four orders per turn. Ending a turn commits your decisions.'],
   ['Make a promise','Choose Admiral → Personal voyage for a short story about your commander. Pick one of two goals and return there when you meet it. Earlier progress counts. Assign the reward to one ship or world. If the ship is lost, its name stays in the record. Voyages cost no orders.'],

@@ -3,7 +3,9 @@ import { randomSource } from '../campaign/atlas.js';
 export const TAU = 2*Math.PI;
 const source = name => {
   const img = new Image();
-  img.src = new URL('art/'+name+'.webp',document.baseURI).href;
+  const local=document.getElementById('sheet-'+name)?.textContent;
+  img.src = local || new URL('art/'+name+'.webp',document.baseURI).href;
+  if(local) document.documentElement.style.setProperty('--sheet-'+name,'url('+local+')');
   img.decoding = 'async';
   return img;
 };

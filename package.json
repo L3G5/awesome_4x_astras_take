@@ -1,12 +1,12 @@
 {
   "name": "asterion-broken-tide",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "type": "module",
   "private": true,
   "description": "A turn-based space 4X with real-time tactical fleet command.",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5181",
-    "build": "vite build",
+    "build": "vite build && node scripts/portable.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4181",
     "test": "node --test tests/*.test.js work/saves/check.test.js work/helm/test.mjs work/orders/waypoints.test.js work/patrol/patrol.test.mjs work/routes/travel.test.js work/economy/checks.mjs work/drills/drills.test.mjs && node work/balance/regressions.mjs",
     "build:wasm": "work/helm/build.sh",
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "eslint": "^10.17.0",
+    "fflate": "^0.8.4",
     "globals": "^16.5.0",
     "vite": "6.4.2"
   }

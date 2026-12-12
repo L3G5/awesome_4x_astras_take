@@ -6,7 +6,8 @@ import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
 // or any in-progress game state. A selected field works without Clipboard.
 export function offerLink({name,detail,fragment,back,lesson=false}) {
   const draw=learn=>{
-    const url=new URL(location.pathname,location.origin);
+    const site=document.getElementById('portable-source')?.content;
+    const url=site?new URL(site):new URL(location.pathname,location.origin);
     url.hash=learn?'#learn':fragment;
     const el=panel({title:'Share setup',eyebrow:'Broken Tide',size:'compact link-card',onBack:back,
       body:`<div class="stack">

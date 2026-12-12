@@ -15,3 +15,7 @@
 .guide-ship .ship-art{width:clamp(54px,11vw,90px)}
 @media(max-width:620px),(max-height:500px){.guide nav{gap:0;padding-bottom:7px}.guide p{font-size:14px}.guide .btn.small{padding:6px 9px}.guide .panel-content{gap:10px}.guide-ship{gap:9px}}
 .preference select{min-height:40px;padding:7px 11px;background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--pale);font-size:14px}
+.pc-edition{cursor:auto}
+.pc-edition .btn{min-height:40px;flex:none;text-decoration:none}
+.pc-edition .btn .ico{color:inherit;margin:0}
+@media(max-width:410px){.pc-edition{flex-wrap:wrap;gap:9px}}
