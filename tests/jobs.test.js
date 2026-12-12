@@ -1,0 +1,191 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { assertCampaign } from '../work/saves/check.js';
+import { initHelm } from '../work/helm/helm.js';
+import { createCampaign, output, forecast, blueprint, navy, slots, stats, workTurns } from '../src/campaign/state.js';
+import { perform } from '../src/campaign/actions.js';
+import { endTurn, dismissReport } from '../src/campaign/turns.js';
+import { autoConflict } from '../src/campaign/conflict.js';
+import { jobCapacity, jobsFor, manualPlan, FOCUS, POP_LIMIT, SPECIALISTS, validStaff } from '../src/campaign/workforce.js';
+import { transfer, staffPreview, gains, bestIncomeColony } from '../src/campaign/employment.js';
+
+await initHelm();
+const restore=s=>assertCampaign(JSON.parse(JSON.stringify(s)));
+const step=(s,type,details={})=>{
+  const result=perform(s,{type,...details});
+  assert.ok(result.ok,result.message);
+};
+function advance(s) {
+  assert.ok(endTurn(s));
+  while(s.pending || s.report) {
+    if(s.pending) autoConflict(s);
+    if(s.report) dismissReport(s);
+  }
+  restore(s);
+}
+const draft=(focus,world=0)=>({world,plan:{focus}});
+
+test('all six automatic priorities assign every worker and obey job limits across population, charters and buildings',()=>{
+  const s=createCampaign(),w=s.worlds[0];
+  assert.deepEqual(jobsFor(w),{clerk:2,grower:0,engineer:0,miner:1,researcher:1,broker:0});
+  assert.deepEqual(output(s,w),{credits:12,ore:10,science:8,work:8,growth:24});
+  for(const charter of [null,'learning','industry']) for(let pop=1;pop<=10;pop++) {
+    for(let mask=0;mask<64;mask++) {
+      const buildings=['mine','yard','lab','market','bastion','beacon'].filter((_,i)=>mask&(1<<i));
+      const colony={...w,pop,buildings,charter};
+      const cap=jobCapacity(colony);
+      for(const focus of Object.keys(FOCUS).filter(k=>k!=='manual')) {
+        const jobs=jobsFor(colony,{focus});
+        assert.equal(Object.values(jobs).reduce((a,b)=>a+b),pop);
+        assert.ok(Object.entries(jobs).every(([key,n])=>Number.isInteger(n)&&n>=0&&n<=cap[key]));
+        assert.equal(jobs.grower>0 && pop>=POP_LIMIT,false);
+        assert.ok(validStaff(colony,manualPlan(jobs)));
+        assert.deepEqual(jobsFor(colony,manualPlan(jobs)),jobs);
+      }
+    }
+  }
+});
+
+test('a manual plan is free, copied on application, validated on input and leaves new arrivals as clerks',()=>{
+  const s=createCampaign(),w=s.worlds[0];
+  s.factions[0].orders=0;
+  const prior=structuredClone(s);
+  let plan=transfer(w,null,'grower',1);
+  plan=transfer(w,plan,'grower',1);
+  assert.equal(transfer(w,plan,'engineer',1),null);
+  assert.equal(transfer(w,plan,'broker',1),null);
+  assert.equal(transfer(w,plan,'miner',-2),null);
+  assert.deepEqual(s,prior);
+  step(s,'jobs',{world:0,plan});
+  plan.jobs.grower=99;
+  assert.equal(w.staff.jobs.grower,2);
+  assert.deepEqual(s.factions,prior.factions);
+  assert.equal(staffPreview(s,w).turns,2);
+  const saved=restore(s);
+  const restored=saved.worlds[0];
+  advance(saved);advance(saved);
+  assert.equal(restored.pop,5);
+  assert.equal(restored.growth,20);
+  assert.equal(jobsFor(restored).clerk,1);
+  assert.equal(jobsFor(restored).grower,2);
+  step(saved,'jobs',draft('balanced'));
+  assert.equal(restored.staff,undefined);
+});
+
+test('impossible positions, edits to rival colonies and stale plans are rejected without side effects',()=>{
+  const s=createCampaign();
+  const w=s.worlds[0],plan=manualPlan(jobsFor(w));
+  const old=structuredClone(s);
+  for(const bad of [null,{},'forge',{focus:'other'},{focus:'manual',jobs:[]},
+    ...[...SPECIALISTS.map(k=>[k,999]),['miner',-1],['researcher',.5],['engineer','2'],['unknown',1],['broker',1]]
+      .map(([key,n])=>({focus:'manual',jobs:{...plan.jobs,[key]:n}})),
+    {focus:'manual',jobs:{...plan.jobs,engineer:2,grower:2}}]) {
+    assert.equal(perform(s,{type:'jobs',world:0,plan:bad}).ok,false);
+    if(bad!=null) {
+      const invalid=structuredClone(s);
+      invalid.worlds[0].staff=bad;
+      assert.throws(()=>assertCampaign(invalid),/job assignments/);
+    }
+    assert.deepEqual(s,old);
+  }
+  assert.equal(perform(s,{type:'jobs',world:7,plan}).ok,false);
+  assert.equal(perform(s,{type:'jobs',world:1,plan}).ok,false);
+  assert.deepEqual(s,old);
+  w.buildings=[];
+  assert.equal(perform(s,{type:'jobs',world:0,plan}).ok,false);
+});
+
+test('growth opens a building slot, changes staff and automatically releases growers at the cap',()=>{
+  for(const manual of [false,true]) {
+    const s=createCampaign(),w=s.worlds[0];
+    w.pop=5;w.growth=90;
+    const plan=manual?manualPlan(jobsFor(w,{focus:'growth'})):{focus:'growth'};
+    step(s,'jobs',{world:0,plan});
+    assert.equal(slots(s,w),3);
+    advance(s);
+    assert.equal(slots(s,w),4);
+    assert.equal(w.pop,6);
+    w.pop=7;w.growth=99;
+    const previous=jobsFor(w);
+    advance(s);
+    assert.equal(w.pop,8);
+    assert.equal(output(s,w).growth,0);
+    assert.equal(jobsFor(w).grower,0);
+    if(manual) assert.equal(jobsFor(w).clerk,previous.clerk+previous.grower+1);
+    else assert.equal(w.staff,undefined);
+    restore(s);
+  }
+});
+
+test('a new building can open jobs while replacing an existing workplace returns the workers safely',()=>{
+  const s=createCampaign(),w=s.worlds[0],f=s.factions[0];
+  w.buildings.push('market');
+  f.tech.push('physics','guilds');
+  assert.equal(jobCapacity(w).broker,2);
+  assert.match(blueprint(s,w,'market').effect,/\+7 credits/);
+  assert.match(blueprint(s,w,'lab').effect,/\+6 science/);
+  step(s,'jobs',{world:0,plan:manualPlan(jobsFor(w,{focus:'credits'}))});
+  const before=output(s,w);
+  const preview=gains(s,w,{key:'lab'},'market');
+  assert.deepEqual(preview,{credits:-13,science:6});
+  step(s,'build',{world:0,key:'lab',replace:'market'});
+  while(w.project) advance(s);
+  assert.equal(jobsFor(w).broker,0);
+  assert.equal(w.staff.jobs.broker,0);
+  assert.equal(jobCapacity(w).researcher,3);
+  const after=output(s,w);
+  for(const key of Object.keys(preview)) assert.equal(after[key]-before[key],preview[key]);
+  assert.equal(w.pop,4);
+  restore(s);
+});
+
+test('a job draft can change this turn’s technology and both construction forecasts',()=>{
+  const s=createCampaign({leader:1});
+  step(s,'jump',{fleet:2,world:1});
+  step(s,'settle',{fleet:2,charter:'learning'});
+  step(s,'research',{key:'bios'});
+  for(let i=1;i<=4;i++) {
+    if(i===3) step(s,'research',{key:'forge'});
+    if(i===4) step(s,'build',{world:1,key:'lab'});
+    advance(s);
+  }
+  const [home,iris]=s.worlds;
+  assert.equal(blueprint(s,home,'frigate').turns,1);
+  step(s,'build',{world:0,key:'frigate'});
+  assert.equal(staffPreview(s,home).project,1);
+  assert.equal(workTurns(s,iris,iris.project.remaining),1);
+  const before=structuredClone(s);
+  const draft=staffPreview(s,iris,{focus:'credits'});
+  assert.equal(draft.empire.finishing,null);
+  assert.equal(draft.project,2);
+  assert.deepEqual(s,before);
+  step(s,'jobs',{world:1,plan:{focus:'credits'}});
+  advance(s);advance(before);
+  assert.ok(iris.project);
+  assert.equal(before.worlds[1].project,null);
+  assert.equal(before.worlds[0].project,null);
+  assert.equal(before.factions[0].tech.includes('forge'),true);
+});
+
+test('ship upkeep, the crew at risk and two ways to rescue it match the actual economy',()=>{
+  const s=assertCampaign(JSON.parse(readFileSync(new URL('../work/economy/crew.json',import.meta.url))));
+  const w=s.worlds[0];
+  const {atRisk,shortfall}=forecast(s);
+  assert.equal(shortfall,5);
+  assert.equal(atRisk.name,'Peregrine');
+  assert.equal(bestIncomeColony(s).gain,8);
+  const paid=restore(s),keepResearch=restore(s);
+  step(paid,'jobs',draft('credits'));
+  assert.equal(forecast(paid).net,2);
+  assert.equal(forecast(paid).atRisk,null);
+  const manual=transfer(w,{focus:'credits'},'researcher',1);
+  step(keepResearch,'jobs',{world:0,plan:manual});
+  assert.equal(stats(keepResearch).credits,0);
+  assert.equal(stats(keepResearch).science,stats(s).science);
+  advance(s);advance(paid);advance(keepResearch);
+  const found=state=>navy(state).some(t=>t.ships.some(u=>u.uid===atRisk.uid));
+  assert.ok(found(paid)&&found(keepResearch)&&!found(s));
+  assert.equal(paid.factions[0].credits,3);
+  assert.equal(keepResearch.factions[0].credits,1);
+});

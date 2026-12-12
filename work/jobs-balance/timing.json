@@ -1,0 +1,22 @@
+{
+  "before": {
+    "from": 5,
+    "remaining": 13,
+    "work": 15,
+    "buildCard": 2,
+    "jobs": 2,
+    "arrived": 6,
+    "labBalanced": 2,
+    "labCredits": 2
+  },
+  "after": {
+    "from": 5,
+    "remaining": 13,
+    "work": 15,
+    "buildCard": 1,
+    "jobs": 1,
+    "arrived": 6,
+    "labBalanced": 1,
+    "labCredits": 2
+  }
+}

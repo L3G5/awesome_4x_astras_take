@@ -1,0 +1,265 @@
+{
+  "source": {
+    "work/balance/style.mjs": "6b348a480fa3",
+    "work/helm/helm.wasm": "e99c864b3a34",
+    "work/helm/helm.js": "86ff03247b99",
+    "work/saves/check.js": "f2ffc53e5a52",
+    "src/galaxy/hud.js": "39e288ecf3a2",
+    "src/galaxy/panels.js": "cc3b65ceae0d",
+    "src/galaxy/holdings.js": "8286779b35c9",
+    "src/battle/scenarios.js": "7d57f98ad20f",
+    "src/battle/recording.js": "17dcdbd8807c",
+    "src/campaign/actions.js": "d07f0163eb24",
+    "src/campaign/atlas.js": "5b55df71716b",
+    "src/campaign/catalog.js": "cd703c4068c4",
+    "src/campaign/conflict.js": "8661583ce9e8",
+    "src/campaign/dispatches.js": "3ddc709d7d8b",
+    "src/campaign/finale.js": "825c5852071b",
+    "src/campaign/networks.js": "879b5bfa47ca",
+    "src/campaign/passage.js": "45af3136ff4b",
+    "src/campaign/planning.js": "1141da21d4ec",
+    "src/campaign/rivals.js": "df49bd0ab702",
+    "src/campaign/state.js": "2cda7f8bab9a",
+    "src/campaign/turns.js": "e1d520e91cfe",
+    "src/campaign/voyages.js": "91ab8bde9271"
+  },
+  "total": 96,
+  "defeated": 37,
+  "low": 20,
+  "best": {
+    "seed": "TENDER-8",
+    "level": "standard",
+    "plan": 1,
+    "collapsed": [
+      {
+        "turn": 19,
+        "cash": 0,
+        "net": -9,
+        "orders": 4,
+        "teams": 3,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 20,
+        "cash": 0,
+        "net": -7,
+        "orders": 4,
+        "teams": 3,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 21,
+        "cash": 0,
+        "net": -5,
+        "orders": 4,
+        "teams": 3,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 22,
+        "cash": 0,
+        "net": -3,
+        "orders": 4,
+        "teams": 3,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 23,
+        "cash": 0,
+        "net": -2,
+        "orders": 4,
+        "teams": 2,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 24,
+        "cash": 0,
+        "net": -1,
+        "orders": 4,
+        "teams": 1,
+        "ark": [
+          "Carina"
+        ]
+      },
+      {
+        "turn": 25,
+        "cash": 0,
+        "net": -1,
+        "orders": 4,
+        "teams": 1,
+        "ark": [
+          "Carina"
+        ]
+      }
+    ],
+    "history": [
+      [
+        1,
+        {
+          "type": "jump",
+          "fleet": 2,
+          "world": 1
+        }
+      ],
+      [
+        1,
+        {
+          "type": "jump",
+          "fleet": 1,
+          "world": 2
+        }
+      ],
+      [
+        1,
+        {
+          "type": "jump",
+          "fleet": 3,
+          "world": 2
+        }
+      ],
+      [
+        1,
+        {
+          "type": "jump",
+          "fleet": 3,
+          "world": 25
+        }
+      ],
+      [
+        2,
+        {
+          "type": "jump",
+          "fleet": 1,
+          "world": 27
+        }
+      ],
+      [
+        2,
+        {
+          "type": "diplomacy",
+          "other": 3,
+          "option": "aid"
+        }
+      ],
+      [
+        4,
+        {
+          "type": "diplomacy",
+          "other": 3,
+          "option": "aid"
+        }
+      ],
+      [
+        5,
+        {
+          "type": "diplomacy",
+          "other": 1,
+          "option": "aid"
+        }
+      ],
+      [
+        5,
+        {
+          "type": "diplomacy",
+          "other": 2,
+          "option": "aid"
+        }
+      ],
+      [
+        6,
+        {
+          "type": "diplomacy",
+          "other": 3,
+          "option": "aid"
+        }
+      ],
+      [
+        11,
+        {
+          "type": "diplomacy",
+          "other": 1,
+          "option": "aid"
+        }
+      ],
+      [
+        15,
+        {
+          "type": "diplomacy",
+          "other": 1,
+          "option": "aid"
+        }
+      ],
+      [
+        17,
+        {
+          "type": "diplomacy",
+          "other": 1,
+          "option": "aid"
+        }
+      ]
+    ],
+    "victory": {
+      "reason": "Alignment",
+      "winner": 3,
+      "turn": 26
+    },
+    "any": true,
+    "state": {
+      "turn": 19,
+      "credits": 0,
+      "net": -9,
+      "upkeep": 9,
+      "ore": 268,
+      "science": 127,
+      "tech": 0,
+      "worlds": 0,
+      "ships": 6,
+      "capacity": 6,
+      "score": 20,
+      "pop": 7,
+      "growth": 56,
+      "slots": 5,
+      "work": 14,
+      "buildings": [
+        "yard",
+        "mine"
+      ]
+    },
+    "ships": [
+      {
+        "at": "Tamar",
+        "count": 4,
+        "types": [
+          "frigate",
+          "frigate",
+          "frigate",
+          "scout"
+        ]
+      },
+      {
+        "at": "Carina",
+        "count": 1,
+        "types": [
+          "colony"
+        ]
+      },
+      {
+        "at": "Kestrel",
+        "count": 1,
+        "types": [
+          "scout"
+        ]
+      }
+    ]
+  }
+}

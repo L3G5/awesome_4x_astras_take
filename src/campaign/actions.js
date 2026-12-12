@@ -1,10 +1,11 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { FACTIONS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP } from './catalog.js';
+import { validStaff, reassign } from './workforce.js';
 import { passage } from './passage.js';
 import { pathsFrom } from './atlas.js';
 import { promise, appoint } from './voyages.js';
 import { startConflict } from './conflict.js';
-import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
+import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, landingFee, settleReason, flight, researchOptions, stats } from './state.js';
 
 const success = (message,extra = {}) => ({ ok:true, message,...extra });
 const fail = message => ({ ok:false,message });
@@ -121,7 +122,10 @@ function discovery(s,w,choice,id) {
     if (effect.veteran) ship.veterancy = 2;
     launch(s,id,w.id,ship);
   }
-  if (effect.people) owned(s,id).sort((a,b)=>b.pop-a.pop)[0].pop += effect.people;
+  if (effect.people) {
+    const home=owned(s,id).sort((a,b)=>b.pop-a.pop)[0];
+    home.pop+=effect.people;reassign(home);
+  }
   if (effect.chart) for (const n of pathsFrom(s,w.id)) for (const to of pathsFrom(s,n)) chart(s,to,id);
   if (effect.works) w.works += effect.works;
   if (effect.insight) w.insight += effect.insight;
@@ -147,6 +151,12 @@ export function perform(s,action,id = 0) {
   const c = s.factions[id], w = s.worlds[action.world], fleet = fleetOf(s,action.fleet);
   if (action.fleet !== undefined && fleet?.owner !== id) return fail('Choose one of your fleets');
   switch (action.type) {
+    case 'jobs': {
+      if (w?.owner!==id || !validStaff(w,action.plan)) return fail('Check the available jobs and workers.');
+      if(action.plan.focus==='balanced') delete w.staff;
+      else w.staff=structuredClone(action.plan);
+      return success(w.name+' · Jobs updated.');
+    }
     case 'passage': return id===PLAYER ? passage(s,action.from,action.to) : fail('Unavailable');
     case 'promise': return id===PLAYER ? promise(s,action.choice) : fail('Admiral unavailable');
     case 'appoint': return id===PLAYER ? appoint(s,action.target) : fail('Admiral unavailable');
@@ -222,7 +232,7 @@ export function perform(s,action,id = 0) {
       if (!ark || !Object.hasOwn(CHARTERS,action.charter)) return fail('Choose an ark and charter');
       const reason = settleReason(s,location,id);
       if (reason) return fail(reason);
-      c.orders--; c.credits -= 15;
+      c.orders--; c.credits -= landingFee(s,id);
       fleet.ships = fleet.ships.filter(ship=>ship !== ark);
       if (!fleet.ships.length) s.fleets = s.fleets.filter(f=>f !== fleet);
       location.owner = id; location.pop = isLeader(s,id,1) ? 3 : 2; location.charter = action.charter;

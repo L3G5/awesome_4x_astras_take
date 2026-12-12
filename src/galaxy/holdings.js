@@ -1,7 +1,8 @@
 import { $, $$, button, icon, panel, escape as e, price, planetArt, statusIcon } from '../ui/common.js';
 import { PROJECTS, SHIPS, CATALOG } from '../campaign/catalog.js';
 import { sitesFor } from '../campaign/planning.js';
-import { slots } from '../campaign/state.js';
+import { jobsPanel, jobLink } from './jobs.js';
+import { slots, workTurns } from '../campaign/state.js';
 import { building, project } from './panels.js';
 
 const group=(title,catalog,chosen)=>`<optgroup label="${title}">${Object.entries(catalog)
@@ -17,7 +18,7 @@ function siteRow(s,site) {
   const income=`<span class="row tiny wrap">${price(y.credits,y.ore)}${statusIcon('science',y.science)}${statusIcon('industry',y.work)}</span>`;
   let actions;
   if(w.project) {
-    const duration=turns(Math.ceil(w.project.remaining/y.work));
+    const duration=turns(workTurns(s,w,w.project.remaining));
     actions=button('project/'+w.id,'<span>'+CATALOG[w.project.key].name+'<small>'+duration+' left</small></span>','clock','small');
   } else if(!plan) actions=button('build/'+w.id,'Build','plus','small accent');
   else if(!eligible) actions=`<span class="unavailable">${e(plan.reason)}</span>`;
@@ -26,6 +27,7 @@ function siteRow(s,site) {
     <button class="site-world" data-act="goto/${w.id}" title="Locate ${e(w.name)}">${planetArt(w.type)}
       <span class="site-info">${title}${tags}${income}</span>
     </button>
+    ${jobLink(w,y,true)}
     <div class="site-actions">${actions}</div>
   </div>`;
 }
@@ -52,12 +54,13 @@ export function colonies(s,preferred='',scroll=0) {
   };
   const scroller=$('.panel-content',el);
   scroller.scrollTop=scroll;
-  for(const b of $$('[data-act^="build/"],[data-act^="project/"]',el)) b.onclick=event=>{
+  for(const b of $$('[data-act^="jobs/"],[data-act^="build/"],[data-act^="project/"]',el)) b.onclick=event=>{
     event.stopPropagation();
     const [action,id]=b.dataset.act.split('/');
     const y=scroller.scrollTop;
     const origin={key,returnToList:()=>colonies(s,key,y)};
-    if(action==='project') project(s,+id,origin);
+    if(action==='jobs') jobsPanel(s,+id,origin.returnToList);
+    else if(action==='project') project(s,+id,origin);
     else building(s,+id,Object.hasOwn(SHIPS,key)?'ships':'projects',null,origin);
   };
 }

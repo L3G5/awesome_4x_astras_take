@@ -1,0 +1,171 @@
+{
+  "opening": {
+    "balanced": {
+      "jobs": {
+        "clerk": 2,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 1,
+        "researcher": 1,
+        "broker": 0
+      },
+      "credits": 12,
+      "ore": 10,
+      "science": 8,
+      "work": 8,
+      "growth": 24,
+      "net": 3,
+      "frigate": 2
+    },
+    "growth": {
+      "jobs": {
+        "clerk": 1,
+        "grower": 2,
+        "engineer": 0,
+        "miner": 1,
+        "researcher": 0,
+        "broker": 0
+      },
+      "credits": 10,
+      "ore": 10,
+      "science": 5,
+      "work": 8,
+      "growth": 60,
+      "net": 1,
+      "frigate": 2
+    },
+    "work": {
+      "jobs": {
+        "clerk": 1,
+        "grower": 0,
+        "engineer": 2,
+        "miner": 1,
+        "researcher": 0,
+        "broker": 0
+      },
+      "credits": 10,
+      "ore": 10,
+      "science": 5,
+      "work": 14,
+      "growth": 24,
+      "net": 1,
+      "frigate": 1
+    },
+    "ore": {
+      "jobs": {
+        "clerk": 1,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 2,
+        "researcher": 1,
+        "broker": 0
+      },
+      "credits": 10,
+      "ore": 14,
+      "science": 8,
+      "work": 8,
+      "growth": 24,
+      "net": 1,
+      "frigate": 2
+    },
+    "science": {
+      "jobs": {
+        "clerk": 2,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 1,
+        "researcher": 1,
+        "broker": 0
+      },
+      "credits": 12,
+      "ore": 10,
+      "science": 8,
+      "work": 8,
+      "growth": 24,
+      "net": 3,
+      "frigate": 2
+    },
+    "credits": {
+      "jobs": {
+        "clerk": 4,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 0,
+        "researcher": 0,
+        "broker": 0
+      },
+      "credits": 16,
+      "ore": 6,
+      "science": 5,
+      "work": 8,
+      "growth": 24,
+      "net": 7,
+      "frigate": 2
+    }
+  },
+  "witness": {
+    "balanced": {
+      "jobs": {
+        "clerk": 2,
+        "grower": 0,
+        "engineer": 1,
+        "miner": 2,
+        "researcher": 1,
+        "broker": 0
+      },
+      "credits": 14,
+      "ore": 14,
+      "science": 8,
+      "work": 13,
+      "growth": 24,
+      "net": -6,
+      "nextTurn": 14,
+      "nextCash": 0,
+      "retired": [
+        "Peregrine"
+      ]
+    },
+    "credits": {
+      "jobs": {
+        "clerk": 6,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 0,
+        "researcher": 0,
+        "broker": 0
+      },
+      "credits": 22,
+      "ore": 6,
+      "science": 5,
+      "work": 10,
+      "growth": 24,
+      "net": 2,
+      "nextTurn": 14,
+      "nextCash": 3,
+      "retired": []
+    },
+    "manual": {
+      "jobs": {
+        "clerk": 5,
+        "grower": 0,
+        "engineer": 0,
+        "miner": 0,
+        "researcher": 1,
+        "broker": 0
+      },
+      "credits": 20,
+      "ore": 6,
+      "science": 8,
+      "work": 10,
+      "growth": 24,
+      "net": 0,
+      "nextTurn": 14,
+      "nextCash": 1,
+      "retired": []
+    }
+  },
+  "bios": {
+    "growthAfter": 94,
+    "beaconsAfter": 0
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "source": {
+    "work/balance/style.mjs": "6b348a480fa3",
+    "work/helm/helm.wasm": "e99c864b3a34",
+    "work/helm/helm.js": "86ff03247b99",
+    "work/saves/check.js": "f2ffc53e5a52",
+    "src/galaxy/hud.js": "50571cc15e7c",
+    "src/galaxy/panels.js": "ea5c701df187",
+    "src/galaxy/holdings.js": "8286779b35c9",
+    "src/battle/scenarios.js": "7d57f98ad20f",
+    "src/battle/recording.js": "17dcdbd8807c",
+    "src/campaign/actions.js": "4b8095f519bc",
+    "src/campaign/atlas.js": "5b55df71716b",
+    "src/campaign/catalog.js": "cd703c4068c4",
+    "src/campaign/conflict.js": "8661583ce9e8",
+    "src/campaign/dispatches.js": "3ddc709d7d8b",
+    "src/campaign/finale.js": "825c5852071b",
+    "src/campaign/networks.js": "879b5bfa47ca",
+    "src/campaign/passage.js": "45af3136ff4b",
+    "src/campaign/planning.js": "1141da21d4ec",
+    "src/campaign/rivals.js": "8bc0071ebfc2",
+    "src/campaign/state.js": "e3a3ce84522f",
+    "src/campaign/turns.js": "e1d520e91cfe",
+    "src/campaign/voyages.js": "91ab8bde9271"
+  },
+  "columns": [
+    "turn",
+    "credits",
+    "worlds",
+    "ships"
+  ],
+  "idle": {
+    "turns": [
+      [
+        19,
+        0,
+        0,
+        6
+      ],
+      [
+        20,
+        0,
+        0,
+        5
+      ],
+      [
+        21,
+        0,
+        0,
+        4
+      ],
+      [
+        22,
+        0,
+        0,
+        3
+      ],
+      [
+        23,
+        0,
+        0,
+        2
+      ],
+      [
+        24,
+        0,
+        0,
+        1
+      ],
+      [
+        25,
+        0,
+        0,
+        1
+      ]
+    ],
+    "events": [],
+    "victory": {
+      "reason": "Alignment",
+      "winner": 3,
+      "turn": 26
+    }
+  },
+  "immediate": {
+    "turns": [
+      [
+        19,
+        0,
+        1,
+        5
+      ]
+    ],
+    "events": [
+      {
+        "turn": 19,
+        "world": "Carina"
+      }
+    ],
+    "victory": {
+      "reason": "Concord defeated",
+      "winner": 3,
+      "turn": 19
+    }
+  },
+  "delay": {
+    "turns": [
+      [
+        19,
+        0,
+        0,
+        6
+      ],
+      [
+        20,
+        0,
+        1,
+        4
+      ],
+      [
+        21,
+        5,
+        1,
+        4
+      ],
+      [
+        22,
+        10,
+        1,
+        4
+      ],
+      [
+        23,
+        15,
+        1,
+        4
+      ],
+      [
+        24,
+        20,
+        1,
+        4
+      ]
+    ],
+    "events": [],
+    "victory": {
+      "reason": "Dominion",
+      "winner": 2,
+      "turn": 24
+    }
+  }
+}

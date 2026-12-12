@@ -1,0 +1,29 @@
+{
+  "source": {
+    "work/balance/style.mjs": "6b348a480fa3",
+    "work/helm/helm.wasm": "e99c864b3a34",
+    "work/helm/helm.js": "86ff03247b99",
+    "work/saves/check.js": "f2ffc53e5a52",
+    "src/galaxy/hud.js": "39e288ecf3a2",
+    "src/galaxy/panels.js": "e29a4aa5109e",
+    "src/galaxy/holdings.js": "8286779b35c9",
+    "src/battle/scenarios.js": "7d57f98ad20f",
+    "src/battle/recording.js": "17dcdbd8807c",
+    "src/campaign/actions.js": "d07f0163eb24",
+    "src/campaign/atlas.js": "5b55df71716b",
+    "src/campaign/catalog.js": "cd703c4068c4",
+    "src/campaign/conflict.js": "8661583ce9e8",
+    "src/campaign/dispatches.js": "3ddc709d7d8b",
+    "src/campaign/finale.js": "825c5852071b",
+    "src/campaign/networks.js": "879b5bfa47ca",
+    "src/campaign/passage.js": "45af3136ff4b",
+    "src/campaign/planning.js": "1141da21d4ec",
+    "src/campaign/rivals.js": "df49bd0ab702",
+    "src/campaign/state.js": "2cda7f8bab9a",
+    "src/campaign/turns.js": "6020024d609d",
+    "src/campaign/voyages.js": "91ab8bde9271"
+  },
+  "count": 16,
+  "observed": 3748,
+  "revised": 744
+}

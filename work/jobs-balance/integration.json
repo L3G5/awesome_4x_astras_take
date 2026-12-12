@@ -1,0 +1,34 @@
+{
+  "files": {
+    "actions.js": "b2deb0e1a8de9ae1",
+    "atlas.js": "5b55df71716bb5c9",
+    "catalog.js": "dabeacdeedd650c7",
+    "conflict.js": "238c7c7ff6c19d5a",
+    "dispatches.js": "3ddc709d7d8b3f45",
+    "employment.js": "ad09a53c2d465eb0",
+    "finale.js": "825c5852071b96b7",
+    "networks.js": "879b5bfa47ca0237",
+    "passage.js": "45af3136ff4bbb9c",
+    "planning.js": "1141da21d4ec5a5f",
+    "rivals.js": "8bc0071ebfc2e298",
+    "state.js": "4789c1e233795fe1",
+    "turns.js": "47d4b49368cae6fa",
+    "voyages.js": "e36487878bbda849",
+    "workforce.js": "c85195b242fdeae6"
+  },
+  "matched": {
+    "balanced/invest": 40,
+    "balanced/voyage": 40,
+    "balanced/push": 40,
+    "balanced/auto": 40,
+    "district/invest": 40,
+    "district/voyage": 40,
+    "district/push": 40,
+    "district/auto": 40,
+    "manual/invest": 40,
+    "manual/voyage": 40,
+    "manual/push": 40,
+    "manual/auto": 40
+  },
+  "cases": true
+}

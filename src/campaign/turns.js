@@ -1,9 +1,10 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { CATALOG, TECH, SHIPS, FACTIONS, TIDE_TURNS, FINAL_TURN } from './catalog.js';
+import { POP_LIMIT, reassign } from './workforce.js';
 import { service } from './voyages.js';
 import { captureGoal } from './networks.js';
 import { tideOpen } from './atlas.js';
-import { owned, navy, relation, log, gainXP, stats, output, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
+import { owned, navy, relation, log, gainXP, stats, output, slots, unpaidCrew, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
 import { nextOrder } from './rivals.js';
 import { perform } from './actions.js';
 
@@ -44,7 +45,7 @@ function finishBuilding(s,w) {
   if (SHIPS[key]) {
     launch(s,id,w.id,makeShip(s,key));
   } else {
-    if (replace) w.buildings = w.buildings.filter(k=>k !== replace);
+    if (replace && w.buildings.length >= slots(s,w)) w.buildings = w.buildings.filter(k=>k !== replace);
     w.buildings.push(key);
   }
   if (!id) {
@@ -65,9 +66,9 @@ function economy(s) {
     f.science += income.science;
     f.credits += income.credits;
     if (f.credits < 0) {
-      const team = navy(s,id).find(t=>t.ships.some(u=>u.type !== 'colony'));
-      if (team) {
-        const ship = team.ships.find(u=>u.type !== 'colony');
+      const crew=unpaidCrew(s,id);
+      if (crew) {
+        const {team,ship}=crew;
         if(ship.post) service(s,'retired',team.at);
         team.ships = team.ships.filter(u=>u !== ship);
         s.fleets = s.fleets.filter(t=>t.ships.length);
@@ -85,14 +86,22 @@ function economy(s) {
     }
     for (const w of owned(s,id)) {
       const y = output(s,w);
-      if (w.pop < 8) {
+      if (w.pop < POP_LIMIT) {
         w.growth += y.growth;
-        if (w.growth >= 100) { w.growth -= 100; w.pop++; }
+        if (w.growth >= 100) {
+          w.growth-=100;w.pop++;
+          if(!id && (w.pop===6 || w.staff?.focus==='manual')) {
+            const arrival=w.staff?.focus==='manual'?' A clerk joined the workforce.':'';
+            const slot=w.pop===6?' A building slot opened.':'';
+            log(s,w.name+' grew to '+w.pop+'.'+arrival+slot,'colony',w.id);
+          }
+        }
       }
       if (w.project) {
         w.project.remaining -= y.work;
         if (w.project.remaining <= 0) finishBuilding(s,w);
       }
+      reassign(w);
     }
   }
   for (const team of s.fleets) {

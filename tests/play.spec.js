@@ -482,3 +482,24 @@ test('the system motion preference follows the OS until the player overrides it'
   await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(root).not.toHaveClass(/reduce/);
 });
+test('J opens colony employment, and the project and construction previews follow the staffed shipyard',async({page})=>{
+  await choose(page,'new','start','build/0','build/0/ships');
+  const build='commission/0/frigate';
+  await expect(act(page,build)).toContainText('2 upkeep per turn');
+  await expect(act(page,build)).toContainText('2 turns');
+  await choose(page,build);
+  const initial=await state(page);
+  await page.keyboard.press('j');
+  await page.locator('#job-focus').selectOption('work');
+  await expect(page.locator('[data-yield=work] b')).toHaveText('14');
+  await expect(page.locator('.job-outlook')).toContainText('Frigate · 2 → 1 turn');
+  await choose(page,'staff/0');
+  await expect(act(page,'project/0')).toContainText('1 turn');
+  await page.keyboard.press('Control+z');
+  expect(await state(page)).toEqual(initial);
+  await expect(act(page,'project/0')).toContainText('2 turns');
+  await choose(page,'jobs/0','add-job/engineer','add-job/engineer','staff/0','end-turn');
+  const built=await state(page);
+  expect(built.worlds[0].project).toBeNull();
+  expect(built.fleets.find(f=>f.id===1).ships.length).toBe(5);
+});

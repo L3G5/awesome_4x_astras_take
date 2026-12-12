@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: the leading active network is the one to watch, including a fourth redundant site and a truce
+ok 1 - the leading active network is the one to watch, including a fourth redundant site and a truce
+  ---
+  duration_ms: 5.249084
+  type: 'test'
+  ...
+# Subtest: the display forecasts a repairable network and respects funds after income and construction
+ok 2 - the display forecasts a repairable network and respects funds after income and construction
+  ---
+  duration_ms: 1.444465
+  type: 'test'
+  ...
+# Subtest: hidden rival budgets and unfinished projects never change the public warning
+ok 3 - hidden rival budgets and unfinished projects never change the public warning
+  ---
+  duration_ms: 0.876736
+  type: 'test'
+  ...
+# Subtest: capital totals require contact and individual sites require charting
+ok 4 - capital totals require contact and individual sites require charting
+  ---
+  duration_ms: 1.293994
+  type: 'test'
+  ...
+# Subtest: last possible challenge accounts for truce, orders and the final economic tick
+ok 5 - last possible challenge accounts for truce, orders and the final economic tick
+  ---
+  duration_ms: 0.472471
+  type: 'test'
+  ...
+# Subtest: A colony still standing means the usual 15 credits and one order
+ok 6 - A colony still standing means the usual 15 credits and one order
+  ---
+  duration_ms: 1.167458
+  type: 'test'
+  ...
+# Subtest: An ark survives loss of the last colony and can found a new one at zero cash
+ok 7 - An ark survives loss of the last colony and can found a new one at zero cash
+  ---
+  duration_ms: 2.057058
+  type: 'test'
+  ...
+# Subtest: The waiver preserves the order and climate restrictions
+ok 8 - The waiver preserves the order and climate restrictions
+  ---
+  duration_ms: 1.057904
+  type: 'test'
+  ...
+# Subtest: The same zero-fee landing is available to a rival ark
+ok 9 - The same zero-fee landing is available to a rival ark
+  ---
+  duration_ms: 1.322167
+  type: 'test'
+  ...
+# Subtest: Replacement on Solace while all slots stay full
+ok 10 - Replacement on Solace while all slots stay full
+  ---
+  duration_ms: 21.252223
+  type: 'test'
+  ...
+# Subtest: Replacement on Solace when the fourth slot opens
+ok 11 - Replacement on Solace when the fourth slot opens
+  ---
+  duration_ms: 21.950365
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and full
+ok 12 - Third beacon forecast after replacement and full
+  ---
+  duration_ms: 5.4505
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and growth
+ok 13 - Third beacon forecast after replacement and growth
+  ---
+  duration_ms: 5.2845
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and bios
+ok 14 - Third beacon forecast after replacement and bios
+  ---
+  duration_ms: 5.583468
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and forge
+ok 15 - Third beacon forecast after replacement and forge
+  ---
+  duration_ms: 4.774319
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and both
+ok 16 - Third beacon forecast after replacement and both
+  ---
+  duration_ms: 4.298861
+  type: 'test'
+  ...
+# Subtest: the leading active network is the one to watch, including a fourth redundant site and a truce
+ok 17 - the leading active network is the one to watch, including a fourth redundant site and a truce
+  ---
+  duration_ms: 4.508411
+  type: 'test'
+  ...
+# Subtest: the display forecasts a repairable network and respects funds after income and construction
+ok 18 - the display forecasts a repairable network and respects funds after income and construction
+  ---
+  duration_ms: 6.506881
+  type: 'test'
+  ...
+# Subtest: hidden rival budgets and unfinished projects never change the public warning
+ok 19 - hidden rival budgets and unfinished projects never change the public warning
+  ---
+  duration_ms: 3.640532
+  type: 'test'
+  ...
+# Subtest: capital totals require contact and individual sites require charting
+ok 20 - capital totals require contact and individual sites require charting
+  ---
+  duration_ms: 1.485963
+  type: 'test'
+  ...
+# Subtest: last possible challenge accounts for truce, orders and the final economic tick
+ok 21 - last possible challenge accounts for truce, orders and the final economic tick
+  ---
+  duration_ms: 1.026405
+  type: 'test'
+  ...
+# Subtest: A colony still standing means the usual 15 credits and one order
+ok 22 - A colony still standing means the usual 15 credits and one order
+  ---
+  duration_ms: 2.163817
+  type: 'test'
+  ...
+# Subtest: An ark survives loss of the last colony and can found a new one at zero cash
+ok 23 - An ark survives loss of the last colony and can found a new one at zero cash
+  ---
+  duration_ms: 3.591151
+  type: 'test'
+  ...
+# Subtest: The waiver preserves the order and climate restrictions
+ok 24 - The waiver preserves the order and climate restrictions
+  ---
+  duration_ms: 0.994485
+  type: 'test'
+  ...
+# Subtest: The same zero-fee landing is available to a rival ark
+ok 25 - The same zero-fee landing is available to a rival ark
+  ---
+  duration_ms: 0.9809
+  type: 'test'
+  ...
+# Subtest: Replacement on Solace while all slots stay full
+ok 26 - Replacement on Solace while all slots stay full
+  ---
+  duration_ms: 26.339255
+  type: 'test'
+  ...
+# Subtest: Replacement on Solace when the fourth slot opens
+ok 27 - Replacement on Solace when the fourth slot opens
+  ---
+  duration_ms: 29.480746
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and full
+ok 28 - Third beacon forecast after replacement and full
+  ---
+  duration_ms: 6.07234
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and growth
+ok 29 - Third beacon forecast after replacement and growth
+  ---
+  duration_ms: 6.355409
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and bios
+ok 30 - Third beacon forecast after replacement and bios
+  ---
+  duration_ms: 6.868736
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and forge
+ok 31 - Third beacon forecast after replacement and forge
+  ---
+  duration_ms: 5.435582
+  type: 'test'
+  ...
+# Subtest: Third beacon forecast after replacement and both
+ok 32 - Third beacon forecast after replacement and both
+  ---
+  duration_ms: 4.284264
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635.905612

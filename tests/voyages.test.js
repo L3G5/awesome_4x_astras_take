@@ -1,3 +1,4 @@
+import { JOBS, jobsFor } from '../src/campaign/workforce.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initHelm, createBattleSync } from '../work/helm/helm.js';
@@ -135,7 +136,9 @@ test('Idris’s harbor gives permanent construction and respects the population 
   play(s,'appoint',{target:1});
   const copy=restored(s);
   assert.equal(copy.worlds[1].pop,6);
-  assert.equal(output(copy,copy.worlds[1]).work,before+2+3);
+  // The fifth worker takes an engineer post alongside the actual voyage reward.
+  assert.equal(jobsFor(copy.worlds[1]).engineer,1);
+  assert.equal(output(copy,copy.worlds[1]).work,before+2+3+JOBS.engineer.rate);
 });
 
 test('Tess needs a resolved signal and five surveys, then grants real shield and speed in the engine',()=>{

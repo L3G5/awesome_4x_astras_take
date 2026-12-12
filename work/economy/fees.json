@@ -1,0 +1,66 @@
+{
+  "src/campaign/state.js": [
+    [
+      "export function settleReason(s,w,id = PLAYER) {",
+      "export const landingFee = (s,id = PLAYER) => s.worlds.some(w=>w.owner===id) ? 15 : 0;\nexport function settleReason(s,w,id = PLAYER) {"
+    ],
+    [
+      "if (s.factions[id].credits < 15) return 'Requires 15 credits';",
+      "if (s.factions[id].credits < landingFee(s,id)) return 'Requires 15 credits';"
+    ]
+  ],
+  "src/campaign/actions.js": [
+    [
+      "blueprint, settleReason, flight,",
+      "blueprint, landingFee, settleReason, flight,"
+    ],
+    [
+      "c.orders--; c.credits -= 15;",
+      "c.orders--; c.credits -= landingFee(s,id);"
+    ]
+  ],
+  "src/campaign/rivals.js": [
+    [
+      "flight, settleReason, dangerous,",
+      "flight, landingFee, settleReason, dangerous,"
+    ],
+    [
+      "if (!fleet.moves || f.credits < 15) continue;",
+      "if (!fleet.moves || f.credits < landingFee(s,id)) continue;"
+    ]
+  ],
+  "src/galaxy/hud.js": [
+    [
+      "health, settleReason, dangerous,",
+      "health, landingFee, settleReason, dangerous,"
+    ],
+    [
+      "  if (!f.orders) return task('end-turn'",
+      "  if (!income.colonies && f.orders) {\n    const ark=navy(s).find(t=>t.ships.some(u=>u.type==='colony'));\n    if (ark) return task('target/'+ark.at+'/'+ark.id,'colony','Find a new home','Landing fee waived','urgent');\n  }\n  if (!f.orders) return task('end-turn'"
+    ],
+    [
+      "? '1 order · 15 cr' : '';",
+      "? (landingFee(s) ? '1 order · 15 cr' : '1 order · No fee') : '';"
+    ]
+  ],
+  "src/galaxy/panels.js": [
+    [
+      "researchOptions, settleReason, flight,",
+      "researchOptions, landingFee, settleReason, flight,"
+    ],
+    [
+      "Your ark becomes a permanent settlement. Choose the colony’s specialty.",
+      "${landingFee(s)?'Your ark becomes a permanent settlement.':'Your last colony fell. Landing fee waived.'} Choose the colony’s specialty."
+    ],
+    [
+      "statusIcon('credits','15')",
+      "statusIcon('credits',landingFee(s))"
+    ]
+  ],
+  "src/ui/manual.js": [
+    [
+      "Keep 15 credits for the landing.",
+      "Landings cost 15 credits. If you have no colonies left, the fee is waived."
+    ]
+  ]
+}

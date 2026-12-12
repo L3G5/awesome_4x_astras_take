@@ -1,6 +1,6 @@
 import { SHIPS, WARDENS, FLEET_CAP, TIDE_TURNS } from './catalog.js';
 import { hash, pathsFrom } from './atlas.js';
-import { at, navy, owned, hostile, relation, surveyed, route, flight, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
+import { at, navy, owned, hostile, relation, surveyed, route, flight, landingFee, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
 import { discoveryReason, tradeReason } from './actions.js';
 
 const plans = [
@@ -74,7 +74,7 @@ function colonize(s,id,teams) {
       const charter = w.science > w.ore || id === 3 ? 'learning' : 'industry';
       return { type:'settle',fleet:fleet.id,charter };
     }
-    if (!fleet.moves || f.credits < 15) continue;
+    if (!fleet.moves || f.credits < landingFee(s,id)) continue;
     const options = s.worlds.filter(place=>place.owner === -1 && !place.vault && surveyed(s,place.id,id) &&
       (!place.harsh || has(s,id,'bios')) && !dangerous(s,id,place) &&
       !teams.some(o=>o !== fleet && ownedArk(o) && (o.destination === place.id || o.at === place.id)))

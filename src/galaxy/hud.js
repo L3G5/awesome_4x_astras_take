@@ -1,4 +1,6 @@
 import { escape as e, icon, button, tool, statusIcon, signed, portrait, shipArt, planetArt, bar, label, pad, disabled, hint } from '../ui/common.js';
+import { jobLink } from './jobs.js';
+import { staffPreview, bestIncomeColony } from '../campaign/employment.js';
 import { offers, publicLane } from '../campaign/passage.js';
 import { voyageStatus, postName } from '../campaign/voyages.js';
 import { debrief } from '../campaign/dispatches.js';
@@ -7,7 +9,7 @@ import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../camp
 import { wordmark } from '../ui/icons.js';
 import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, relation, sensor, power, hostile, health, settleReason, dangerous, blueprint } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, workTurns, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
 
 const resource = (iconId,name,amount,delta,action)=>`<button class="resource${Number(amount)>=1000?' four-digits':''}" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
     ${icon(iconId,23)}<span><b>${amount}</b>${delta === null ? '' : `<i class="${delta<0?'red':'green'}">${signed(delta)}</i>`}<small>${name}</small></span>
@@ -85,6 +87,17 @@ export function objective(s,v) {
   }
   if (watch) return task('victory','crown',watch,'One more wins Dominion','urgent');
   if (s.turn===FINAL_TURN) return task('victory','crown','Final turn','Check the Legacy standings');
+  if (!income.colonies && f.orders) {
+    const ark=navy(s).find(t=>t.ships.some(u=>u.type==='colony'));
+    if (ark) return task('target/'+ark.at+'/'+ark.id,'colony','Find a new home','Landing fee waived','urgent');
+  }
+  if(income.credits+f.credits<0) {
+    const y=forecast(s);
+    if(y.atRisk) {
+      const best=bestIncomeColony(s);
+      return task(best?.gain?'jobs/'+best.w.id:'economy','alert','Crew at risk · '+e(y.atRisk.name),y.shortfall+' credits short'+(best?.gain?' · Review jobs':''),'urgent');
+    }
+  }
   if (!f.orders) return task('end-turn','clock','Orders spent','End turn to replenish');
   if (income.colonies===1 && s.turn<=5 && navy(s).some(team=>team.ships.some(u=>u.type==='colony')))
     return task('prospects','colony','Found a second home','Compare colony sites');
@@ -212,7 +225,7 @@ function colony(s,w) {
   const built = w.buildings.map(k=>`<span title="${CATALOG[k].name}">${icon(CATALOG[k].icon,16)} ${CATALOG[k].name}</span>`).join('');
   const y = output(s,w), project = w.project;
   const job = project ? CATALOG[project.key] : null;
-  const turns = project ? Math.ceil(project.remaining/y.work):0;
+  const turns = project ? workTurns(s,w,project.remaining):0;
   return `<section class="detail-section">
     ${label('Production',statusIcon('industry',y.work+' / turn'))}
     ${project ? `<button data-act="project/${w.id}" class="job-card">
@@ -220,6 +233,7 @@ function colony(s,w) {
       ${bar(job.work-project.remaining,job.work,'var(--gold)')}</button>` :
       button('build/'+w.id,'Build a project','plus','primary wide-btn')}
     <div class="built-items">${built}${w.charter ? `<span>${icon(CHARTERS[w.charter].icon,15)} ${CHARTERS[w.charter].name}</span>`:''}</div>
+    ${jobLink(w,s.factions[0].research==='bios'?staffPreview(s,w).rates:y)}
   </section>`;
 }
 export function inspector(s,v) {
@@ -239,7 +253,7 @@ export function inspector(s,v) {
     w.harsh && !own && !s.factions[0].tech.includes('bios') ? '<p class="brief">Research Living domes to settle this world.</p>' : '';
   const ordered = current && current.at!==w.id;
   const danger = intel(s,w);
-  const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? '1 order · 15 cr' : '';
+  const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? (landingFee(s) ? '1 order · 15 cr' : '1 order · No fee') : '';
   const nextStop=action.preview?.next!=null?s.worlds[action.preview.next]:null;
   const routeName=action.dest && nextStop && nextStop!==action.dest ? 'Next '+e(nextStop.name)+' · ' : '';
   const access=siteAccess(s,w);

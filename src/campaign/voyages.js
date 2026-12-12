@@ -1,4 +1,5 @@
 import { PLAYER, SHIPS, ADMIRALS } from './catalog.js';
+import { POP_LIMIT, reassign } from './workforce.js';
 import { navy, owned, chart, log } from './state.js';
 
 // All six goals are ordinary campaign actions. Prior accomplishments count.
@@ -112,7 +113,8 @@ export function appoint(s,id) {
     const w=s.worlds[id];
     w.post=route.key;
     if(route.key==='harbor') {
-      w.pop=Math.max(w.pop,Math.min(8,w.pop+2));
+      w.pop=Math.max(w.pop,Math.min(POP_LIMIT,w.pop+2));
+      reassign(w);
       w.works+=3;
     }
     if(route.key==='reply') {

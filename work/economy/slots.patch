@@ -1,0 +1,47 @@
+--- a/src/galaxy/panels.js
++++ b/src/galaxy/panels.js
+@@ -95,5 +95,5 @@
+         <select id="replace"><option value="">Choose a building</option>
+         ${w.buildings.map(k=>`<option value="${k}" ${replace===k?'selected':''}>${CATALOG[k].name}</option>`).join('')}</select>
+-        </label>` : ''}
++        </label><small>New slots open at 6 population and with Orbital works. A free slot saves the selected building.</small>` : ''}
+       <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option ${plan.key===origin?.key?'recommended':''}" data-replace="${replace||''}" ${disabled(plan.reason)}>
+         <span class="project-title">${ships ? shipArt(plan.key) : icon(plan.icon,21)}<b>${plan.name}</b></span>
+@@ -116,5 +116,5 @@
+       ${label(qty(Math.ceil(q.remaining/y.work),'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
+       ${bar(item.work-q.remaining,item.work)}
+-      ${q.replace ? `<p>Will replace ${CATALOG[q.replace].name}.</p>`:''}
++      ${q.replace ? `<p>Replaces ${CATALOG[q.replace].name} only if all slots are still full at completion.</p>`:''}
+       <p>Cancel to recover ${Math.floor(q.credits*.8)} credits and ${Math.floor(q.ore*.8)} alloy. Work and orders are spent.</p></div>`,
+     foot:button('scrap/'+id,'Cancel project','close','danger push')+button('close-panel',origin?'Colonies':'Keep building') });
+--- a/src/campaign/state.js
++++ b/src/campaign/state.js
+@@ -175,6 +175,10 @@
+   for (const w of owned(s,id)) {
+     const job=w.project;
+-    if (!job || job.remaining>output(s,w).work+(finishing==='forge'?3:0)) continue;
+-    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon');
++    if (!job) continue;
++    const y=output(s,w);
++    if (job.remaining>y.work+(finishing==='forge'?3:0)) continue;
++    const growing=w.pop===5 && w.growth+y.growth*(finishing==='bios'?2:1)>=100;
++    const room=slots(s,w)+Number(finishing==='forge')+Number(growing);
++    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon' && w.buildings.length>=room);
+   }
+   const aligning=(has(s,id,'beacon') || finishing==='beacon') && beacons>=3;
+--- a/src/campaign/turns.js
++++ b/src/campaign/turns.js
+@@ -4,5 +4,5 @@
+ import { captureGoal } from './networks.js';
+ import { tideOpen } from './atlas.js';
+-import { owned, navy, relation, log, gainXP, stats, output, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
++import { owned, navy, relation, log, gainXP, stats, output, slots, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
+ import { nextOrder } from './rivals.js';
+ import { perform } from './actions.js';
+@@ -45,5 +45,5 @@
+     launch(s,id,w.id,makeShip(s,key));
+   } else {
+-    if (replace) w.buildings = w.buildings.filter(k=>k !== replace);
++    if (replace && w.buildings.length >= slots(s,w)) w.buildings = w.buildings.filter(k=>k !== replace);
+     w.buildings.push(key);
+   }

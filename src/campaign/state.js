@@ -1,4 +1,5 @@
 import { FACTIONS, SHIPS, PLAYER, WARDENS, CATALOG, TECH, SHIP_NAMES, FLEET_CAP, RANKS, NAVY_CAP } from './catalog.js';
+import { colonyOutput, POP_LIMIT } from './workforce.js';
 import { TYPES } from '../../work/helm/helm.js';
 import { galaxy, pathsFrom, path, foldPrice } from './atlas.js';
 
@@ -134,16 +135,17 @@ export function createCampaign({ seed = 'ASTERION', leader = 0, level = 'standar
   log(s,'Two worlds stand ready for an ark. A Warden fleet holds the nearest tide gate.','story',0);
   return s;
 }
-export function output(s,w) {
-  const id = w.owner, built = k=>w.buildings.includes(k);
-  return {
-    credits: 4 + w.pop * 2 + (built('market') ? (has(s,id,'guilds') ? 12 : 8) : 0) + (w.charter === 'learning' ? 3 : 0),
-    ore: w.ore + Math.floor(w.pop/3) + (built('mine') ? 5 : 0) + (w.charter === 'industry' ? 2 : 0),
-    science: w.science + Math.floor(w.pop/2) + (built('lab') ? (has(s,id,'physics') ? 9 : 5) : 0) + (w.charter === 'learning' ? 3 : 0) + w.insight,
-    work: 4 + w.pop + (w.charter === 'industry' ? 3 : 0) + (has(s,id,'forge') ? 3 : 0) + w.works,
-    growth: (w.harsh ? 14 : 24) * (has(s,id,'bios') ? 2 : 1),
-  };
+export function output(s,w,plan=w.staff) {
+  return colonyOutput(w,s.factions[w.owner]?.tech||[],plan);
 }
+export const upkeep=(s,id,type)=>Math.max(0,SHIPS[type].upkeep - Number(perk(s,id,'logistics')));
+
+export function unpaidCrew(s,id=PLAYER) {
+  const team=navy(s,id).find(t=>t.ships.some(u=>u.type!=='colony'));
+  if(!team) return null;
+  return {team,ship:team.ships.find(u=>u.type!=='colony')};
+}
+
 export function pactYield(s,id = PLAYER) {
   const envoy = perk(s,id,'embassy');
   return { credits:7 + Number(has(s,id,'guilds'))*6 + Number(envoy)*7, science:envoy ? 4 : 0 };
@@ -154,16 +156,16 @@ export function stats(s,id = PLAYER) {
   const yields = worlds.map(w=>output(s,w));
   const sum = key=>yields.reduce((v,y)=>v+y[key],0);
   const military = Math.round(fleets.reduce((v,team)=>v+power(team),0));
-  const upkeep = fleets.flatMap(team=>team.ships).reduce((v,ship)=>v+SHIPS[ship.type].upkeep - Number(perk(s,id,'logistics')),0);
+  const costs = fleets.reduce((v,team)=>v+team.ships.reduce((total,ship)=>total+upkeep(s,id,ship.type),0),0);
   const trade = s.factions.filter(other=>other.id !== id && !other.eliminated && relation(s,id,other.id).status === 'trade').length;
   const population = worlds.reduce((v,w)=>v+w.pop,0);
   const modifier = !id ? 1 : s.level === 'fierce' ? 1.2 : s.level === 'calm' ? .85 : 1;
   const rate = pactYield(s,id), partners = trade * rate.credits;
-  const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - upkeep;
+  const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - costs;
   const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * rate.science;
   const capitals = worlds.filter(w=>w.home !== -1).length;
   const score = colonies * 15 + population * 2 + f.tech.length * 9 + f.marks * 9 + beacons * 22 + Math.floor(military / 5) + f.surveyed.length * 2 + trade * 8;
-  return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep,military,beacons,capitals,score };
+  return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep:costs,military,beacons,capitals,score };
 }
 
 // Economic resolution takes revenue, finishes projects, then funds the network.
@@ -174,12 +176,40 @@ export function forecast(s,id = PLAYER) {
   let beacons=income.beacons;
   for (const w of owned(s,id)) {
     const job=w.project;
-    if (!job || job.remaining>output(s,w).work+(finishing==='forge'?3:0)) continue;
-    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon');
+    if (!job) continue;
+    const y=colonyOutput(w,finishing?[...f.tech,finishing]:f.tech);
+    if (job.remaining>y.work) continue;
+    const growing=w.pop===5 && w.growth+y.growth>=100;
+    const room=slots(s,w)+Number(finishing==='forge')+Number(growing);
+    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon' && w.buildings.length>=room);
   }
   const aligning=(has(s,id,'beacon') || finishing==='beacon') && beacons>=3;
   const payment=aligning && f.credits+income.credits>=25?25:0;
-  return {...income,nextBeacons:beacons,aligning,payment,net:income.credits-payment};
+  const shortfall=Math.max(0,-f.credits-income.credits);
+  return {...income,nextBeacons:beacons,aligning,payment,net:income.credits-payment,shortfall,
+    atRisk:shortfall?(unpaidCrew(s,id)?.ship||null):null,finishing};
+}
+
+// Include research about to finish before the first work tick as well as
+// new hires during construction. Future policy changes can alter the date.
+export function workTurns(s,w,remaining,finishing) {
+  const next={...w};
+  const f=s.factions[w.owner];
+  if(finishing===undefined && (f?.research==='bios' || f?.research==='forge')) {
+    if(f.science+stats(s,w.owner).science>=TECH[f.research].cost) finishing=f.research;
+  }
+  const tech=finishing?[...f.tech,finishing]:f?.tech||[];
+  let turns=0;
+  while(remaining>0) {
+    const y=colonyOutput(next,tech);
+    if(next.pop>=POP_LIMIT || y.growth<=0) return turns+Math.ceil(remaining/y.work);
+    const count=Math.min(Math.ceil(remaining/y.work),Math.max(1,Math.ceil((100-next.growth)/y.growth)));
+    turns+=count;
+    remaining-=count*y.work;
+    next.growth+=count*y.growth;
+    if(next.growth>=100) { next.pop++; next.growth-=100; }
+  }
+  return turns;
 }
 
 export function researchOptions(s,id = PLAYER) {
@@ -193,7 +223,7 @@ export function researchOptions(s,id = PLAYER) {
 export function blueprint(s,w,key,id = PLAYER,replace = null) {
   const f = s.factions[id], item = CATALOG[key], ship = Object.hasOwn(SHIPS,key);
   const credits = item.credits, ore = Math.ceil(item.ore * (isLeader(s,id,1) ? .8 : 1));
-  const turns = Math.ceil(item.work / output(s,w).work);
+  const turns = workTurns(s,w,item.work);
   const full = w.buildings.length >= slots(s,w);
   let reason = '';
   if (w.owner !== id) reason = 'Select a friendly colony';
@@ -206,14 +236,17 @@ export function blueprint(s,w,key,id = PLAYER,replace = null) {
   else if (replace && (ship || !w.buildings.includes(replace) || !full)) reason = 'Invalid replacement';
   else if (credits > f.credits || ore > f.ore) reason = 'Insufficient supplies';
   else if (!f.orders) reason = 'No orders left';
-  return { ...item,key,credits,ore,turns,ship,reason };
+  const effect=key==='lab' && has(s,id,'physics')?'+6 science and 2 researcher jobs.':
+    key==='market' && has(s,id,'guilds')?'+7 credits and 2 broker jobs.':item.effect;
+  return { ...item,key,effect,credits,ore,turns,ship,reason,upkeep:ship?upkeep(s,id,key):0 };
 }
 
+export const landingFee = (s,id = PLAYER) => s.worlds.some(w=>w.owner===id) ? 15 : 0;
 export function settleReason(s,w,id = PLAYER) {
   if (w.owner !== -1) return 'Already settled';
   if (w.harsh && !has(s,id,'bios')) return 'Requires Living domes';
   if (dangerous(s,id,w)) return 'Clear hostiles first';
-  if (s.factions[id].credits < 15) return 'Requires 15 credits';
+  if (s.factions[id].credits < landingFee(s,id)) return 'Requires 15 credits';
   if (!s.factions[id].orders) return 'No orders left';
   return '';
 }

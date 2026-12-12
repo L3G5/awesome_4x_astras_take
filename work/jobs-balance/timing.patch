@@ -1,0 +1,40 @@
+--- a/src/campaign/state.js
++++ b/src/campaign/state.js
+@@ -171,7 +171,8 @@
+ // Economic resolution takes revenue, finishes projects, then funds the network.
+ // Forecast that sequence without running AI or side effects on the live state.
++const finishes = (f,income) => f.research && f.science+income.science>=TECH[f.research].cost ? f.research : null;
+ export function forecast(s,id = PLAYER) {
+   const income=stats(s,id),f=s.factions[id];
+-  const finishing=f.research && f.science+income.science>=TECH[f.research].cost ? f.research : null;
++  const finishing=finishes(f,income);
+   let beacons=income.beacons;
+   for (const w of owned(s,id)) {
+@@ -191,11 +192,16 @@
+ }
+
+-// Estimate against current employment and the current technology, including
++// Include any technology due on this turn at current employment, plus
+ // workers joining during construction. Later policy changes can affect the date.
+-export function workTurns(s,w,remaining) {
++export function workTurns(s,w,remaining,finishing) {
++  const f=s.factions[w.owner];
++  if (finishing===undefined && (f?.research==='bios' || f?.research==='forge')) {
++    finishing=finishes(f,stats(s,w.owner));
++  }
++  const tech=finishing?[...f.tech,finishing]:f?.tech||[];
+   const next={...w};
+   let turns=0;
+   while(remaining>0) {
+-    const y=output(s,next);
++    const y=colonyOutput(next,tech);
+     if(next.pop>=POP_LIMIT || y.growth<=0) return turns+Math.ceil(remaining/y.work);
+     const count=Math.min(Math.ceil(remaining/y.work),Math.max(1,Math.ceil((100-next.growth)/y.growth)));
+--- a/src/campaign/employment.js
++++ b/src/campaign/employment.js
+@@ -27,4 +27,4 @@
+   const turns=w.pop>=POP_LIMIT?0:Math.max(1,Math.ceil((100-w.growth)/rates.growth));
+   return { jobs:jobsFor(draft), rates, turns, empire,
+-    project:w.project?workTurns(s,draft,w.project.remaining):0 };
++    project:w.project?workTurns(s,draft,w.project.remaining,empire.finishing):0 };
+ }

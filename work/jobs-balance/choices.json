@@ -1,0 +1,246 @@
+{
+  "baseline": "0889b7b",
+  "proposal": "8e7311ac62aaac5b",
+  "engineer2": "e7b3bccf2f2cf634",
+  "witness": [
+    {
+      "group": "holdout2",
+      "policy": "district/push",
+      "seed": "GARDEN-109",
+      "unpaid": 1,
+      "rival": 0
+    },
+    {
+      "group": "holdout2",
+      "policy": "manual/push",
+      "seed": "GARDEN-104",
+      "unpaid": 1,
+      "rival": 0
+    }
+  ],
+  "choices": {
+    "all/credits": {
+      "count": 10436,
+      "blocked": 0,
+      "identical": 118,
+      "increase": 71270,
+      "improved": 10318,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "capital/credits": {
+      "count": 3167,
+      "blocked": 0,
+      "identical": 0,
+      "increase": 27264,
+      "improved": 3167,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "all/science": {
+      "count": 10436,
+      "blocked": 0,
+      "identical": 3092,
+      "increase": 32721,
+      "improved": 7344,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "capital/science": {
+      "count": 3167,
+      "blocked": 0,
+      "identical": 1817,
+      "increase": 6450,
+      "improved": 1350,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "all/ore": {
+      "count": 10436,
+      "blocked": 2257,
+      "identical": 3443,
+      "increase": 23588,
+      "improved": 4736,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "capital/ore": {
+      "count": 3167,
+      "blocked": 0,
+      "identical": 2067,
+      "increase": 4400,
+      "improved": 1100,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "all/work": {
+      "count": 10436,
+      "blocked": 3829,
+      "identical": 2270,
+      "increase": 16263,
+      "improved": 4337,
+      "sidegrade": 0,
+      "working": 2911
+    },
+    "capital/work": {
+      "count": 3167,
+      "blocked": 0,
+      "identical": 926,
+      "increase": 8727,
+      "improved": 2241,
+      "sidegrade": 0,
+      "working": 1842
+    },
+    "all/growth": {
+      "count": 10436,
+      "blocked": 2441,
+      "identical": 0,
+      "increase": 279414,
+      "improved": 7995,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "capital/growth": {
+      "count": 3167,
+      "blocked": 1296,
+      "identical": 0,
+      "increase": 67356,
+      "improved": 1871,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "site/market": {
+      "count": 9984,
+      "deltas": {
+        "6": 2464,
+        "9": 4105,
+        "10": 181,
+        "13": 3234
+      },
+      "loss": 0,
+      "bonus": 0
+    },
+    "site/lab": {
+      "count": 3861,
+      "deltas": {
+        "2": 1839,
+        "5": 72,
+        "6": 1597,
+        "9": 345,
+        "12": 8
+      },
+      "loss": 425,
+      "bonus": 0
+    },
+    "learning/credits": {
+      "count": 4618,
+      "blocked": 0,
+      "identical": 100,
+      "increase": 27867,
+      "improved": 4518,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "learning/science": {
+      "count": 4618,
+      "blocked": 0,
+      "identical": 1019,
+      "increase": 14802,
+      "improved": 3599,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "learning/ore": {
+      "count": 4618,
+      "blocked": 2257,
+      "identical": 165,
+      "increase": 11032,
+      "improved": 2196,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "learning/work": {
+      "count": 4618,
+      "blocked": 3829,
+      "identical": 623,
+      "increase": 621,
+      "improved": 166,
+      "sidegrade": 0,
+      "working": 68
+    },
+    "learning/growth": {
+      "count": 4618,
+      "blocked": 730,
+      "identical": 0,
+      "increase": 132192,
+      "improved": 3888,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "site/mine": {
+      "count": 3483,
+      "deltas": {
+        "2": 3079,
+        "6": 387,
+        "10": 17
+      },
+      "loss": 404,
+      "bonus": 0
+    },
+    "site/yard": {
+      "count": 6555,
+      "deltas": {
+        "0": 4668,
+        "3": 1516,
+        "6": 371
+      },
+      "loss": 1887,
+      "bonus": 0
+    },
+    "industry/credits": {
+      "count": 2651,
+      "blocked": 0,
+      "identical": 18,
+      "increase": 16139,
+      "improved": 2633,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "industry/science": {
+      "count": 2651,
+      "blocked": 0,
+      "identical": 256,
+      "increase": 11469,
+      "improved": 2395,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "industry/ore": {
+      "count": 2651,
+      "blocked": 0,
+      "identical": 1211,
+      "increase": 8156,
+      "improved": 1440,
+      "sidegrade": 0,
+      "working": 0
+    },
+    "industry/work": {
+      "count": 2651,
+      "blocked": 0,
+      "identical": 721,
+      "increase": 6915,
+      "improved": 1930,
+      "sidegrade": 0,
+      "working": 1001
+    },
+    "industry/growth": {
+      "count": 2651,
+      "blocked": 415,
+      "identical": 0,
+      "increase": 79866,
+      "improved": 2236,
+      "sidegrade": 0,
+      "working": 0
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
-import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, stats, pactYield, forecast, workTurns, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { changeInOutput } from './jobs.js';
 import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
 import { debrief } from '../campaign/dispatches.js';
@@ -44,12 +45,12 @@ export function prospects(s) {
 export function settlement(s,id) {
   const f=fleetOf(s,id), w=s.worlds[f.at], reason=settleReason(s,w);
   panel({title:`Settle ${e(w.name)}?`,eyebrow:'Colony charter',
-    body:`<p class="lead">Your ark becomes a permanent settlement. Choose the colony’s specialty.</p>
+    body:`<p class="lead">${landingFee(s)?'Your ark becomes a permanent settlement.':'Your last colony fell. Landing fee waived.'} Choose the colony’s specialty.</p>
       <div class="stack choices">${Object.entries(CHARTERS).map(([key,c])=>
         `<button class="option-row" data-act="settle-as/${id}/${key}" ${disabled(reason)}>
           ${icon(c.icon,24)}<div class="grow"><h4>${c.name}</h4><p>${c.effect}</p></div>${icon('right')}</button>`).join('')}</div>
       ${reason ? `<p class="gold">${reason}</p>`:''}`,
-    foot:`<span class="push row">${statusIcon('credits','15')}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
+    foot:`<span class="push row">${statusIcon('credits',landingFee(s))}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
 }
 
 const signalImage=key=>vignette(Object.keys(DISCOVERIES).indexOf(key),'signals');
@@ -94,10 +95,10 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
       ${full&&!ships ? `<label class="row replace">Replace
         <select id="replace"><option value="">Choose a building</option>
         ${w.buildings.map(k=>`<option value="${k}" ${replace===k?'selected':''}>${CATALOG[k].name}</option>`).join('')}</select>
-        </label>` : ''}
+        </label><small>New slots open at 6 population and with Orbital works. A free slot saves the selected building.</small>` : ''}
       <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option ${plan.key===origin?.key?'recommended':''}" data-replace="${replace||''}" ${disabled(plan.reason)}>
         <span class="project-title">${ships ? shipArt(plan.key) : icon(plan.icon,21)}<b>${plan.name}</b></span>
-        <p>${plan.effect}</p>
+        <p>${plan.effect}</p>${changeInOutput(s,w,plan,replace)}
         <span class="spread">${price(plan.credits,plan.ore)}<span class="tiny">${qty(plan.turns,'turn')}</span></span>
         ${plan.reason ? `<small class="project-reason">${plan.reason}</small>`:''}</button>`).join('')}</div>`,
     foot:`<div class="row push">${price(s.factions[0].credits,s.factions[0].ore)}${statusIcon('orders',s.factions[0].orders+' left')}</div>${back(origin?'Colonies':'Close')}` });
@@ -110,12 +111,12 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
   }
 }
 export function project(s,id,origin=null) {
-  const w=s.worlds[id], q=w.project, item=CATALOG[q.key], y=output(s,w);
+  const w=s.worlds[id], q=w.project, item=blueprint(s,w,q.key,0,q.replace);
   const el=panel({title:item.name,eyebrow:`In progress · ${e(w.name)}`,size:'compact',onBack:origin?.returnToList,
-    body:`<div class="stack"><p class="lead">${item.effect}</p>
-      ${label(qty(Math.ceil(q.remaining/y.work),'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
+    body:`<div class="stack"><p class="lead">${item.effect}</p>${changeInOutput(s,w,item,q.replace)}
+      ${label(qty(workTurns(s,w,q.remaining),'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
       ${bar(item.work-q.remaining,item.work)}
-      ${q.replace ? `<p>Will replace ${CATALOG[q.replace].name}.</p>`:''}
+      ${q.replace ? `<p>Replaces ${CATALOG[q.replace].name} only if all slots are still full at completion.</p>`:''}
       <p>Cancel to recover ${Math.floor(q.credits*.8)} credits and ${Math.floor(q.ore*.8)} alloy. Work and orders are spent.</p></div>`,
     foot:button('scrap/'+id,'Cancel project','close','danger push')+button('close-panel',origin?'Colonies':'Keep building') });
   if(origin) el.returnToList=origin.returnToList;
@@ -316,7 +317,8 @@ export function economy(s) {
     ['orders','Orders',f.orders,maxOrders(s,0)+' / turn','Jumps, colonies, projects, ship transfers and diplomacy cost one each. Unused orders expire.'],
   ];
   panel({title:'Economy',eyebrow:'Turn '+pad(s.turn)+' · The Concord',
-    body:`<div class="stack">${rows.map(([glyph,name,value,income,desc])=>`<div class="option-row">
+    body:`<div class="stack">${y.atRisk && s.turn<FINAL_TURN?`<p class="red">${e(y.atRisk.name)} will leave if the treasury stays ${y.shortfall} credits short. Assign clerks or brokers in Colonies → Jobs.</p>`:''}
+    ${rows.map(([glyph,name,value,income,desc])=>`<div class="option-row">
       ${icon(glyph,24)}<div class="grow"><div class="spread"><h4>${name} · ${value}</h4><span class="tiny">${income}</span></div><p>${desc}</p></div>
     </div>`).join('')}</div>`,
     foot:button('colonies','View colonies','orbit','ghost push')+back('Return') });

@@ -179,6 +179,7 @@ export function settleConflict(s,config,sim,delegated = false) {
   if (attackWins && p.invasion) {
     const before = w.owner;
     w.owner = winner; w.pop = Math.max(1,w.pop-1); w.project = null;
+    delete w.staff;
     outcome.captured = true;
     if(w.post && (winner===PLAYER || before===PLAYER)) service(s,winner===PLAYER?'liberated':'occupied',w.id);
     recallVisitors(s,w);

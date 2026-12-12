@@ -1,0 +1,28 @@
+{
+  "src/campaign/turns.js": [
+    [
+      "stats, output, launch,",
+      "stats, output, slots, launch,"
+    ],
+    [
+      "if (replace) w.buildings =",
+      "if (replace && w.buildings.length >= slots(s,w)) w.buildings ="
+    ]
+  ],
+  "src/campaign/state.js": [
+    [
+      "    if (!job || job.remaining>output(s,w).work+(finishing==='forge'?3:0)) continue;\n    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon');",
+      "    if (!job) continue;\n    const y=output(s,w);\n    if (job.remaining>y.work+(finishing==='forge'?3:0)) continue;\n    const growing=w.pop===5 && w.growth+y.growth*(finishing==='bios'?2:1)>=100;\n    const room=slots(s,w)+Number(finishing==='forge')+Number(growing);\n    beacons+=Number(job.key==='beacon')-Number(job.replace==='beacon' && w.buildings.length>=room);"
+    ]
+  ],
+  "src/galaxy/panels.js": [
+    [
+      "Will replace ${CATALOG[q.replace].name}.",
+      "Replaces ${CATALOG[q.replace].name} only if all slots are still full at completion."
+    ],
+    [
+      "</label>` : ''}\n      <div class=\"projects\">",
+      "</label><small>New slots open at 6 population and with Orbital works. A free slot saves the selected building.</small>` : ''}\n      <div class=\"projects\">"
+    ]
+  ]
+}

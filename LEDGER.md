@@ -34,9 +34,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Fix idle ships on contested relays while playing back completed fights under their original rules.
 - [x] Review first campaign decisions, variety between seeds and following large formations under command.
 - [x] Let an admiral resume a recorded fight at a chosen moment as a separate practice battle.
-- [ ] Make population growth open meaningful specialist jobs, tied to buildings, for every empire.
-- [ ] Give colonies automatic assignments and optional manual control with before and after forecasts.
-- [ ] Protect crews and existing buildings in the economic forecasts and handle a stranded last ark.
+- [x] Make population growth open meaningful specialist jobs, tied to buildings, for every empire.
+- [x] Give colonies automatic assignments and optional manual control with before and after forecasts.
+- [x] Protect crews and existing buildings in the economic forecasts and handle a stranded last ark.
 - [x] Make keyboard and touch command reliable across transitions, with the system motion preference respected.
 - [ ] Preserve campaign fleet identities in tactical selection and test the new puzzle scenarios.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
@@ -110,3 +110,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 18:36 — [0.9.0 deployed and verified from f1cca6c](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49010055006). All 37 journeys passed in local Chromium, three browser engines on GitHub and Chrome on public Pages.
 - 18:36 — Added a cost warning before opening the lane, a sensor-limited fleet preview, keyboard focus after colony actions and a guard against accidental orders on a double tap. Space no longer wipes queued orders when Hold has keyboard focus. Ctrl or Cmd + Enter ends a turn and motion follows the OS unless overridden.
 - 18:40 — [Control checks](work/controls/) reproduced 22 rapid tap sequences. All 22 stopped at the new encounter on 0.10. The four new journeys passed in Chromium, WebKit and Firefox. All 41 passed locally in Chromium. Hid two redundant icons on very small screens to leave room for enlarged labels.
+- 18:42 — Integrated the [last ark landing waiver and construction corrections](work/economy/). Sixteen economy and network checks passed before replacing passive population yields with job assignments.
+- 18:47 — The [staffing comparison](work/jobs-balance/) tested six priorities and directed choices on 40 Commander seeds. With the proposed rates the offensive policy had 26 wins on Construction and 11 on Balanced. For exploration, Growth led at 33 of 40. Persistent specialization tied frequent adjustments at 91 wins in 160 campaigns, using about a quarter as many changes. Kept the original prices.
+- 18:50 — [0.10.0 from 0889b7b is live and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49011387162). All 41 journeys passed in each of three desktop browser engines before release and again on public Pages in Chrome.
+- 18:52 — [Colony jobs](work/population/) include automatic priorities, an editable draft and explicit assignments. The jobs screen projects yields, the next worker, project time and payroll risk. A science change can delay the technology which affects work that turn. Checked the turn-five fork with a laboratory, a frigate and Orbital works.
+- 18:54 — All 480 integrated-run outcomes and ending turns matched the job prototype. Checked 11,520 assignment combinations and two ways to keep Peregrine in service. The five new or changed population journeys passed on local Chromium, Firefox and WebKit. Growth, job changes, the last ark and the earlier colony comparison are all covered.
+- 18:55 — Rebuilt after adding a growth log and refining mobile labels. Lint, Node, native C++ and WebAssembly checks passed. Started all 45 browser journeys. Recorded the worker illustrations and prompt in [the art notes](docs/art-direction.md).

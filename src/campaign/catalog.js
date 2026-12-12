@@ -47,7 +47,7 @@ export const TECH = {
   shield: { name:'Deflector fields', branch:1, cost:36, icon:'shield', effect:'All ships gain 20% shield capacity. Unlock orbital bastions.' },
   bios: { name:'Living domes', branch:2, cost:34, icon:'sprout', effect:'Settle harsh worlds. All colonies grow twice as fast.' },
   physics: { name:'Resonance theory', branch:3, cost:42, icon:'science', effect:'Each laboratory produces 4 extra science per turn.' },
-  guilds: { name:'Merchant guilds', branch:0, cost:80, requires:['drive'], icon:'trade', effect:'Trade pays an extra 6 credits per partner. Markets yield 4 more credits.' },
+  guilds: { name:'Merchant guilds', branch:0, cost:80, requires:['drive'], icon:'trade', effect:'Trade pays an extra 6 credits per partner. Exchanges yield 4 more credits.' },
   cruiser: { name:'Capital hulls', branch:1, cost:88, requires:['shield'], icon:'cruiser', effect:'Build heavy cruisers with long reach and a defensive bulwark.' },
   forge: { name:'Orbital works', branch:2, cost:76, requires:['bios'], icon:'industry', effect:'Every colony gains 3 construction per turn and one extra building slot.' },
   carrier: { name:'Fleet synthesis', branch:3, cost:90, requires:['physics'], icon:'carrier', effect:'Build carriers whose Renewal field restores shields on nearby ships.' },
@@ -58,12 +58,12 @@ export const TECH = {
 };
 
 export const PROJECTS = {
-  mine: { name:'Extractor', icon:'ore', credits:22, ore:16, work:15, effect:'+5 alloy each turn.' },
-  lab: { name:'Laboratory', icon:'science', credits:26, ore:22, work:18, effect:'+5 science each turn.' },
-  market: { name:'Exchange', icon:'credits', credits:20, ore:18, work:14, effect:'+8 credits each turn.' },
-  yard: { name:'Shipyard', icon:'industry', credits:25, ore:32, work:20, effect:'Build ships. Repairs rise from 24 to 60 hull per ship each turn.' },
-  bastion: { name:'Orbital bastion', icon:'shield', credits:38, ore:42, work:25, requires:'shield', effect:'Two extra frigates defend this world in every invasion.' },
-  beacon: { name:'Tide beacon', icon:'beacon', credits:75, ore:85, work:49, requires:'beacon', effect:'A public site with two extra frigate guards. Run three for five turns to win.' },
+  mine: { name:'Extractor', icon:'ore', credits:22, ore:16, work:15, effect:'+2 alloy and 2 miner jobs.' },
+  lab: { name:'Laboratory', icon:'science', credits:26, ore:22, work:18, effect:'+2 science and 2 researcher jobs.' },
+  market: { name:'Exchange', icon:'credits', credits:20, ore:18, work:14, effect:'+3 credits and 2 broker jobs.' },
+  yard: { name:'Shipyard', icon:'industry', credits:25, ore:32, work:20, effect:'2 engineer jobs. Build ships and repair 60 hull per ship each turn.' },
+  bastion: { name:'Orbital bastion', icon:'shield', credits:38, ore:42, work:25, requires:'shield', effect:'1 engineer job. Two extra frigates defend this world.' },
+  beacon: { name:'Tide beacon', icon:'beacon', credits:75, ore:85, work:49, requires:'beacon', effect:'1 researcher job and two frigate guards. Run three for five turns to win.' },
 };
 export const SHIPS = {
   scout: { name:'Scout', design:'Kestrel', credits:14, ore:13, work:9, upkeep:1, power:6, effect:'Fast survey ship. Scout-only fleets have two jumps.' },
@@ -74,8 +74,8 @@ export const SHIPS = {
 };
 export const CATALOG = { ...PROJECTS, ...SHIPS };
 export const CHARTERS = {
-  industry:{ name:'Foundry', icon:'industry', effect:'+3 construction and +2 alloy per turn.' },
-  learning:{ name:'Academy', icon:'science', effect:'+3 science and +3 credits per turn.' },
+  industry:{ name:'Foundry', icon:'industry', effect:'+3 construction and +2 alloy. Opens one engineer job and one miner job.' },
+  learning:{ name:'Academy', icon:'science', effect:'+3 science and +3 credits. Opens one extra researcher job.' },
 };
 
 // Each discovery changes a ship, a world, or the player's next strategic action.

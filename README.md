@@ -34,6 +34,19 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
+**Make growth count.** Open **Colonies → Jobs**, or select a colony and press **J**. Every person earns one credit and contributes one construction point, plus their job bonus. The governor fills jobs automatically. Choose a priority or use **+** and **−** to move a clerk into or out of a specialty. Compare the resulting income, time to grow and project completion before applying. Job changes are free and can be undone.
+
+| Job | Bonus per worker each turn | Where to get positions |
+|---|---|---|
+| Clerk | 2 credits | Every colony. New workers on Manual start here |
+| Grower | 18 growth | Two positions until population reaches eight |
+| Engineer | 3 construction | Shipyard, Foundry charter or bastion |
+| Miner | 4 alloy | Extractor or Foundry charter |
+| Researcher | 3 science | One at each colony, more from a Laboratory, Academy charter or beacon |
+| Broker | 5 credits | Exchange |
+
+Every 100 growth adds a worker. The sixth person opens a building slot. At the growth limit, growers change jobs. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
+
 **A shortcut can work both ways.** At high tide from turn 11, look in Campaign menu → Tide routes. Once per campaign, spend an order to open a public lane between a shipyard and a distant discovery made by you or your trading partner. Compare the two routes and inspect the local traffic. Rivals can still use the shortcut after trade ends.
 
 **Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. The browser loads the original version of the simulator when watching earlier recordings. Older saves and very long order histories can have reports without a recording.
@@ -67,6 +80,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
+- [The economy review](work/economy/) and [population job trials](work/jobs-balance/) document recovery, scarce labor and the effect of staffing on four styles of play.
 - [Keyboard and touch checks](work/controls/) reproduce rapid commands, focus, motion and large-text cases. [The map experiment](work/variety/) follows changes in trade and conquest after one new lane.
 - [Following a wing](work/combat-feel/) compares how ships, orders and impacts look in crowded fights on two screen sizes.
 - [Relay behavior](work/tactics-review/) records paired tactical trials on the current and previous simulator, along with effects on The Bell Run.

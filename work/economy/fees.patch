@@ -1,0 +1,102 @@
+--- a/src/galaxy/hud.js
++++ b/src/galaxy/hud.js
+@@ -8,5 +8,5 @@
+ import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
+ import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
+-import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, relation, sensor, power, hostile, health, settleReason, dangerous, blueprint } from '../campaign/state.js';
++import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
+
+ const resource = (iconId,name,amount,delta,action)=>`<button class="resource${Number(amount)>=1000?' four-digits':''}" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
+@@ -86,4 +86,8 @@
+   if (watch) return task('victory','crown',watch,'One more wins Dominion','urgent');
+   if (s.turn===FINAL_TURN) return task('victory','crown','Final turn','Check the Legacy standings');
++  if (!income.colonies && f.orders) {
++    const ark=navy(s).find(t=>t.ships.some(u=>u.type==='colony'));
++    if (ark) return task('target/'+ark.at+'/'+ark.id,'colony','Find a new home','Landing fee waived','urgent');
++  }
+   if (!f.orders) return task('end-turn','clock','Orders spent','End turn to replenish');
+   if (income.colonies===1 && s.turn<=5 && navy(s).some(team=>team.ships.some(u=>u.type==='colony')))
+@@ -240,5 +244,5 @@
+   const ordered = current && current.at!==w.id;
+   const danger = intel(s,w);
+-  const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? '1 order · 15 cr' : '';
++  const cost = action.preview ? `1 order${action.preview.cost ? ' · '+action.preview.cost+' cr' : ''}` : action.id.startsWith('settle/') ? (landingFee(s) ? '1 order · 15 cr' : '1 order · No fee') : '';
+   const nextStop=action.preview?.next!=null?s.worlds[action.preview.next]:null;
+   const routeName=action.dest && nextStop && nextStop!==action.dest ? 'Next '+e(nextStop.name)+' · ' : '';
+--- a/src/galaxy/panels.js
++++ b/src/galaxy/panels.js
+@@ -1,5 +1,5 @@
+ import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
+ import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
+-import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
++import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+ import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
+ import { tradeReason, discoveryReason } from '../campaign/actions.js';
+@@ -45,10 +45,10 @@
+   const f=fleetOf(s,id), w=s.worlds[f.at], reason=settleReason(s,w);
+   panel({title:`Settle ${e(w.name)}?`,eyebrow:'Colony charter',
+-    body:`<p class="lead">Your ark becomes a permanent settlement. Choose the colony’s specialty.</p>
++    body:`<p class="lead">${landingFee(s)?'Your ark becomes a permanent settlement.':'Your last colony fell. Landing fee waived.'} Choose the colony’s specialty.</p>
+       <div class="stack choices">${Object.entries(CHARTERS).map(([key,c])=>
+         `<button class="option-row" data-act="settle-as/${id}/${key}" ${disabled(reason)}>
+           ${icon(c.icon,24)}<div class="grow"><h4>${c.name}</h4><p>${c.effect}</p></div>${icon('right')}</button>`).join('')}</div>
+       ${reason ? `<p class="gold">${reason}</p>`:''}`,
+-    foot:`<span class="push row">${statusIcon('credits','15')}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
++    foot:`<span class="push row">${statusIcon('credits',landingFee(s))}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
+ }
+
+--- a/src/campaign/actions.js
++++ b/src/campaign/actions.js
+@@ -5,5 +5,5 @@
+ import { promise, appoint } from './voyages.js';
+ import { startConflict } from './conflict.js';
+-import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
++import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, landingFee, settleReason, flight, researchOptions, stats } from './state.js';
+
+ const success = (message,extra = {}) => ({ ok:true, message,...extra });
+@@ -223,5 +223,5 @@
+       const reason = settleReason(s,location,id);
+       if (reason) return fail(reason);
+-      c.orders--; c.credits -= 15;
++      c.orders--; c.credits -= landingFee(s,id);
+       fleet.ships = fleet.ships.filter(ship=>ship !== ark);
+       if (!fleet.ships.length) s.fleets = s.fleets.filter(f=>f !== fleet);
+--- a/src/campaign/rivals.js
++++ b/src/campaign/rivals.js
+@@ -1,5 +1,5 @@
+ import { SHIPS, WARDENS, FLEET_CAP, TIDE_TURNS } from './catalog.js';
+ import { hash, pathsFrom } from './atlas.js';
+-import { at, navy, owned, hostile, relation, surveyed, route, flight, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
++import { at, navy, owned, hostile, relation, surveyed, route, flight, landingFee, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
+ import { discoveryReason, tradeReason } from './actions.js';
+
+@@ -75,5 +75,5 @@
+       return { type:'settle',fleet:fleet.id,charter };
+     }
+-    if (!fleet.moves || f.credits < 15) continue;
++    if (!fleet.moves || f.credits < landingFee(s,id)) continue;
+     const options = s.worlds.filter(place=>place.owner === -1 && !place.vault && surveyed(s,place.id,id) &&
+       (!place.harsh || has(s,id,'bios')) && !dangerous(s,id,place) &&
+--- a/src/campaign/state.js
++++ b/src/campaign/state.js
+@@ -210,9 +210,10 @@
+ }
+
++export const landingFee = (s,id = PLAYER) => s.worlds.some(w=>w.owner===id) ? 15 : 0;
+ export function settleReason(s,w,id = PLAYER) {
+   if (w.owner !== -1) return 'Already settled';
+   if (w.harsh && !has(s,id,'bios')) return 'Requires Living domes';
+   if (dangerous(s,id,w)) return 'Clear hostiles first';
+-  if (s.factions[id].credits < 15) return 'Requires 15 credits';
++  if (s.factions[id].credits < landingFee(s,id)) return 'Requires 15 credits';
+   if (!s.factions[id].orders) return 'No orders left';
+   return '';
+--- a/src/ui/manual.js
++++ b/src/ui/manual.js
+@@ -34,5 +34,5 @@
+  ['First steps',[
+   ['A new tide','The gates have opened after two centuries of silence. Your Concord has one world and three fleets. You have 40 turns to unite the Reach, light the beacons or leave the strongest legacy.'],
+-  ['Found a colony','Select Haven in the fleet list, then either surveyed neighbor of Solace. Jump there and choose Settle. The ark becomes your first buildings. Pick a Foundry for ships or an Academy for science. Keep 15 credits for the landing.'],
++  ['Found a colony','Select Haven in the fleet list, then either surveyed neighbor of Solace. Jump there and choose Settle. The ark becomes your first buildings. Pick a Foundry for ships or an Academy for science. Landings cost 15 credits. If you have no colonies left, the fee is waived.'],
+   ['Find your first fight','Send First Light to the guarded gate next to Solace. Command the ships or delegate the battle. The cache rewards are the same. If you prefer a peaceful start, send Wayfarer past a surveyed world to look for a signal.'],
+   ['Give your council work','Open Research to choose your first technology. Select Solace, then Build to commission a project. You have four orders per turn. Ending a turn commits your decisions.'],

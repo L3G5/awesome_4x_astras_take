@@ -50,6 +50,7 @@ try {
     else if (action.startsWith('point:')) await (hasTouch?page.touchscreen.tap(...action.slice(6).split(',').map(Number)):page.mouse.click(...action.slice(6).split(',').map(Number)));
     else if (action.startsWith('hover:')) await page.mouse.move(...action.slice(6).split(',').map(Number));
     else if (action==='reload') await page.reload({waitUntil:'networkidle'});
+    else if (action.startsWith('priority:')) await page.locator('#job-focus').selectOption(action.slice(9));
     else if (action.startsWith('compare:')) await page.locator('#compare').selectOption(action.slice(8));
     else if (action==='debug') console.log(await page.evaluate(()=>document.body.innerText.slice(-2200)));
     else {

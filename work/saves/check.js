@@ -2,6 +2,7 @@ import {
   ADMIRALS, BIOMES, CATALOG, CHARTERS, DISCOVERIES, FINAL_TURN, FLEET_CAP,
   LEVELS, NAVY_CAP, PLAYER, PROJECTS, RANKS, SHIPS, TECH, WARDENS,
 } from '../../src/campaign/catalog.js'
+import { validStaff } from '../../src/campaign/workforce.js'
 import { VOYAGES, MILESTONES } from '../../src/campaign/voyages.js'
 import { at, garrison, hostile, keyPair } from '../../src/campaign/state.js'
 import { LIMITS, TYPES } from '../helm/helm.js'
@@ -43,6 +44,7 @@ function checkMap(s, world) {
       && int(h.choice, 0, DISCOVERIES[h.key].choices.length - 1), 'A discovery record is incomplete.')
     check((w.charter === null || key(CHARTERS, w.charter)) && unique(w.buildings, k => key(PROJECTS, k)),
       'A colony has an unknown charter or building.')
+    if (w.staff != null) check(validStaff(w,w.staff),'A colony has invalid job assignments.')
     const p = w.project
     if (p !== null) check(record(p) && empire(w.owner) && key(CATALOG, p.key) && int(p.remaining, 1)
       && int(p.credits) && int(p.ore) && !w.buildings.includes(p.key)

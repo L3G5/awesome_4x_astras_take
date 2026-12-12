@@ -172,7 +172,7 @@ document.addEventListener('pointerdown',event=>{
       Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>24 ||
       (tap.screen===screen && tap.panel===$('#panel[open]'))) return;
   const act=event.target.closest('[data-act]')?.dataset.act;
-  if(!['simulate','withdraw','command-battle','command/retreat','end-turn','start','import-confirm'].includes(act) &&
+  if(!['simulate','withdraw','command-battle','command/retreat','end-turn','end-unpaid','start','import-confirm'].includes(act) &&
       !(mode==='battle' && event.target.tagName==='CANVAS')) return;
   blocked=true;
   event.preventDefault();

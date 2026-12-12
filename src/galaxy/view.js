@@ -1,8 +1,10 @@
-import { $, $$, tool, icon, toast, sound, prefs, closePanel, ask, inDialog } from '../ui/common.js';
+import { $, $$, panel, button, escape as e, tool, icon, toast, sound, prefs, closePanel, ask, inDialog } from '../ui/common.js';
 import { endTurn, advanceRivals, dismissReport, victoryCheck } from '../campaign/turns.js';
 import { encounter, settleConflict, autoConflict } from '../campaign/conflict.js';
-import { owned, fleetOf, navy, log, known, surveyed, availableRank } from '../campaign/state.js';
-import { FACTIONS, TECH } from '../campaign/catalog.js';
+import { jobsPanel } from './jobs.js';
+import { bestIncomeColony } from '../campaign/employment.js';
+import { owned, forecast, fleetOf, navy, log, known, surveyed, availableRank } from '../campaign/state.js';
+import { FACTIONS, TECH, FINAL_TURN } from '../campaign/catalog.js';
 import { perform } from '../campaign/actions.js';
 import { battleReport } from '../battle/report.js';
 import { Chart } from './chart.js';
@@ -220,8 +222,19 @@ export function mountMap(game) {
     render();chart.contain(v.world);save();
     sound.play('close');toast('Order undone.');
   }
-  function end() {
+  function end(confirmed=false) {
     if(turnCooldown || inDialog()) return;
+    const money=forecast(s);
+    if(!confirmed && s.turn<FINAL_TURN && money.atRisk) {
+      const option=bestIncomeColony(s), atRisk=money.atRisk;
+      const remedy=option?.gain?`<p>Prioritizing Credits on ${e(option.w.name)} would bring in ${option.gain} more per turn.</p>`:'';
+      panel({title:e(atRisk.name)+' could leave',eyebrow:'Fleet upkeep',size:'compact',
+        body:`<div class="stack"><p class="lead">The treasury is ${money.shortfall} credits short. At this rate, ${e(atRisk.name)} and its crew will leave next turn.</p>${remedy}</div>`,
+        foot:button('close-panel','Cancel',null,'ghost push')+
+          (option?.gain?button('jobs/'+option.w.id,'Review jobs','pop','accent'):'')+
+          button('end-unpaid','End anyway',null,'danger')});
+      return;
+    }
     const turn = s.turn;
     const last = s.history[0];
     const lastResearch = s.factions[0].research;
@@ -255,6 +268,12 @@ export function mountMap(game) {
       case 'promise':apply({type:'promise',choice:id},()=>panels.voyage(s));break;
       case 'appoint':apply({type:'appoint',target:id},()=>panels.voyage(s));break;
       case 'promote': apply({type:'rank',key:arg});break;
+      case 'jobs':jobsPanel(s,id);break;
+      case 'staff': {
+        const dialog=node.closest('dialog');
+        apply({type:'jobs',world:id,plan:dialog.jobPlan},dialog.returnToList);
+        break;
+      }
       case 'colonies': colonies(s,arg);break;
       case 'research': panels.research(s);break;
       case 'study': apply({type:'research',key:arg});break;
@@ -315,6 +334,7 @@ export function mountMap(game) {
       case 'project':panels.project(s,id);break;
       case 'scrap':apply({type:'cancelBuild',world:id},node.closest('dialog')?.returnToList);break;
       case 'end-turn':end();break;
+      case 'end-unpaid':closePanel(false);end(true);break;
       case 'undo':undoLast();break;
       case 'command-battle': {
         const config = encounter(s);
@@ -350,6 +370,12 @@ export function mountMap(game) {
     if (k==='escape') {
       if (v.expanded || v.fleet) { v.expanded=false;v.fleet=null;render(); }
       else panels.gameMenu(s);
+      return;
+    }
+    if(k==='j') {
+      event.preventDefault();
+      if(s.worlds[v.world].owner===0) jobsPanel(s,v.world);
+      else colonies(s);
       return;
     }
     const cmd = { f:'next-fleet',home:'home',h:'home',r:'research',v:'victory',l:'log',d:'diplomacy',c:'colonies',
