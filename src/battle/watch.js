@@ -164,11 +164,11 @@ export async function watchBattle(result,back,onPractice,restored=null) {
   }
   function toggle(){
     if(player.tick===ticks) seek(0);
-    playing=!playing;
+    playing=!playing;board.dirty=true;
     display();
   }
   function visibility() {
-    if (document.hidden) playing=false;
+    if (document.hidden) { playing=false;board.dirty=true; }
     last=0;display();
   }
   function play(now) {
@@ -186,7 +186,7 @@ export async function watchBattle(result,back,onPractice,restored=null) {
     last=now;
     if(draw) {
       display();
-      board.render(now,selected,'');
+      board.render(now,selected,'',playing);
     }
     frame=requestAnimationFrame(play);
   }

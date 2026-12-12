@@ -8,6 +8,9 @@ export function settings(back) {
     <span><input type="range" min="0" max="100" value="${Math.round(prefs[key]*100)}" data-pref="${key}"><output>${Math.round(prefs[key]*100)}</output></span></label>`;
   const flag = (key,name,desc)=>`<label class="preference"><div>${name}${desc?`<p>${desc}</p>`:''}</div>
     <input data-pref="${key}" type="checkbox" ${prefs[key]?'checked':''}></label>`;
+  const choice=(key,name,desc,items)=>`<label class="preference pref-choice"><b>${name}</b>
+    <select data-pref="${key}" aria-label="${name}">${items.map(([value,label])=>`<option value="${value}" ${prefs[key]===value?'selected':''}>${label}</option>`).join('')}</select>
+    <p>${desc}</p></label>`;
   const portable=!!$('#portable-source');
   const edition=portable?
     `<div class="preference pc-edition"><div>PC edition · ${__VERSION__}<p>Use Saved campaigns to export a file before moving the game or opening it in another browser.</p></div></div>`:
@@ -17,9 +20,11 @@ export function settings(back) {
     body:`${range('music','Music')}${range('effects','Effects')}${flag('muted','Mute all audio')}
       ${flag('autoPause','Pause on critical hull','Pause once per ship below 30% hull while you command.')}
       ${flag('autoMinor','Delegate minor invasions','Automatically simulate battles against a lone scout garrison. Results appear in the log.')}
+      ${choice('resolution','Battle detail','Auto adjusts sharpness during slowdowns. Smooth uses fewer pixels. Pause for full detail.',
+        [['auto','Auto'],['high','Sharp'],['smooth','Smooth']])}
       ${flag('shake','Impact shake','Brief camera movement when a ship is lost.')}
-      <label class="preference"><div>Motion<p>Reduced motion disables interface animation, background drift and camera shake.</p></div>
-        <select data-pref="motion">${[['system','System'],['reduce','Reduced'],['full','Full']].map(([key,label])=>`<option value="${key}" ${prefs.motion===key?'selected':''}>${label}</option>`).join('')}</select></label>${edition}`,
+      ${choice('motion','Motion','Reduced motion disables interface animation, background drift and camera shake.',
+        [['system','System'],['reduce','Reduced'],['full','Full']])}${edition}`,
     foot:button('close-panel','Done','check','primary') });
   for (const input of $$('[data-pref]',el)) {
     input.oninput = ()=>{
@@ -27,7 +32,7 @@ export function settings(back) {
         input.nextElementSibling.value = input.value;
         prefs[input.dataset.pref] = Number(input.value)/100;
         prefs.muted = false; $('[data-pref="muted"]',el).checked = false;
-      } else if(input.dataset.pref==='motion') prefs.motion=input.value;
+      } else if(input.tagName==='SELECT') prefs[input.dataset.pref]=input.value;
       else prefs[input.dataset.pref] = input.checked;
       applyPreferences(); sound.unlock();
     };

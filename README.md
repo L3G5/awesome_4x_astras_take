@@ -61,6 +61,8 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
+**Settings → Battle detail** affects live battles and replays on high-density displays. **Auto** adjusts the drawing resolution if the game slows down. **Sharp** keeps the highest detail. **Smooth** draws fewer pixels throughout the action. Pause to inspect a ship at full sharpness in any mode. You can change the setting from the battle menu. The same orders and simulation clock apply in all three modes. See the [phone comparison](work/performance/adaptive/) for measured frame rates.
+
 **Run plan** in the battle menu plays your current orders and waypoints through to the result without further pauses. **Delegate** clears them and lets each captain choose what to do, except ships already retreating. Both count toward the campaign. The report lets you replay the action.
 
 ## Population and jobs

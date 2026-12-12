@@ -4,6 +4,8 @@
 
 The [0.20.1 release measurements](release/) repeat those checks with the current simulator. A separate phone run with a fourfold CPU slowdown measured both the visible frame rate and the passage of time in battle.
 
+[Adaptive resolution in 0.21](adaptive/) compares the three detail settings in a crowded fight, including the full-resolution view when paused.
+
 ## Original build
 
 **Live timing held across the six battles.** In headless Chromium 148.0.7778.96 the game ran at 0.999–1.010× at normal speed and 4.000–4.009× on fast forward. The live board redrew 59.6–60.0 times per second. Pausing stopped all simulation ticks. The largest visible slowdown involved replay drawing on desktop.

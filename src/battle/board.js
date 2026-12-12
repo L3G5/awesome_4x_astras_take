@@ -1,3 +1,4 @@
+import { BattleResolution } from './resolution.js';
 import { clamp, prefs } from '../ui/common.js';
 import { TAU, asteroid, starLayer, hull, world, glow, circle } from '../ui/art.js';
 import { BIOMES } from '../campaign/catalog.js';
@@ -18,6 +19,7 @@ export class Board {
     this.config = config;
     this.fx = [];
     this.smoke = new Map();
+    this.resolution=new BattleResolution();
     this.dpr = 1; this.w = 0; this.h = 0;
     this.pointers = new Map();
     this.rocks = sim.rocks.map((r,i)=>asteroid(i));
@@ -48,12 +50,17 @@ export class Board {
     this.cy=(y1+y2)/2;
     this.constrain();
   }
+  setResolution(ratio) {
+    this.dpr=ratio;
+    this.canvas.width=Math.round(this.w*ratio);
+    this.canvas.height=Math.round(this.h*ratio);
+  }
   resize() {
     const box = this.canvas.getBoundingClientRect();
     this.w = box.width; this.h = box.height;
     if (!this.w || !this.h) return;
-    this.dpr = Math.min(2,window.devicePixelRatio || 1);
-    this.canvas.width = Math.round(this.w*this.dpr);this.canvas.height = Math.round(this.h*this.dpr);
+    this.maximum = Math.min(2,window.devicePixelRatio || 1);
+    this.setResolution(this.maximum);
     this.tall = this.h > this.w;
     const pad = this.w<530 ? 7 : 12;
     const above = this.tall ? 35 : pad;
@@ -266,9 +273,11 @@ export class Board {
       while (trail.length && this.sim.time - trail[0].t > .95) trail.shift();
     }
   }
-  render(now,selected,aim) {
+  render(now,selected,aim,moving=false) {
+    if (!this.w || !this.h) return;
+    const ratio=this.resolution.sample(now,moving,this.maximum,prefs.resolution);
+    if(ratio!==this.dpr) this.setResolution(ratio);
     const { c,w,h,dpr,scale:sc } = this;
-    if (!w || !h) return;
     const single=this.dragOverride();
     if(single) selected=new Set([single.id]);
     this.detail=selected.size>0 && selected.size<=6 &&

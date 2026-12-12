@@ -61,6 +61,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Compare whole campaigns started through the UI, changing only two turns of jobs on one colony.
 - [x] Document controls, local builds, evidence, remaining tradeoffs and live release.
 - [x] Include scenario isolation, the PC build and the tiebreak in the public release checks.
+- [x] Test the largest custom fight under CPU slowdown and compare performance with a regular desktop.
+- [x] Keep orders aligned when battle detail changes, and restore full detail on pause.
+- [x] Check the updated Pages workflow and include the smoother battle mode in its post-deploy tests.
 
 ## Contributors and evidence
 - **Lead** owns the campaign, battle presentation, integration, verification and deployment. Work lives in src/, work/studio/ and work/evidence/.
@@ -202,3 +205,12 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 21:45 — GitHub emitted runtime warnings while deploying 8930b31. Reviewed and updated the [workflow](.github/workflows/pages.yml) to use the actions built for Node 24. The game build still uses Node 22. Added a packaging assertion for the art and fonts, and verified that omitting the jobs sheet causes a clear failure.
 - 21:48 — Published measurements from both CPU slowdown runs in [work/performance/release](work/performance/release/). The heaviest 36-ship replays redrew at 15.6 and 23.4 Hz. Neither lost simulation time to the frame cap.
 - 21:50 — [0.20.1 from 8930b31 verified on Pages](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49029118154). The public SHA-256 check confirmed the optional movie. All 76 journeys passed locally on the runners in Chromium, Firefox and WebKit and again against the published game in Chrome. Releasing the workflow and packaging checks with the same game code.
+- 21:51 — Opened the same replay at ticks 210 and 420 in an isolated rendering test. Lowering the drawing scale from 2 to 1.5 gave a larger speedup than removing individual effects. Keeping the original roster, trails, shields and blast cues.
+- 21:55 — Compared stills at four scales in a 36-ship engagement. The thinnest arcs were soft at 1× on a high-density phone. Chose a 1.25× minimum for dynamic resolution on those displays. The browser can always pause for a sharp view.
+- 21:57 — The new touch check passed in Chromium, Firefox and WebKit. Selected Smooth, reloaded, moved a ship while four held, then inspected pauses in live play, a replay and the scrubber. A separate test covers long frames, gaps, 30 Hz devices and gradual recovery.
+- 21:58 — Started timing the three settings on the 0.21 build with the same map, forces, opening positions, emulated phone and fourfold CPU slowdown.
+- 22:00 — The [measured replay rate](work/performance/adaptive/) was 24.1 frames/sec in both Sharp runs, 25.5 and 31.4 in Auto and 31.4 in Smooth. Live rates overlapped. The ten pauses all restored full 780-pixel width. Reviewed the controls at 320, 390, 740 and 1280 pixels.
+- 22:01 — The smallest phone showed the dropdown arrow on top of the selected word. Gave both choices room for their longest labels, stacked the explanations and rechecked. The new width assertion passed in WebKit and Firefox. Started 77 local Chromium journeys.
+- 22:03 — Lint, all 166 individual rules in 21 files, the campaign regression and native C++ and WebAssembly checks passed. Checked that all 17 visual, font and engine files, plus font licenses, match the offline copy.
+- 22:06 — All 77 local Chromium journeys passed on 0.21. The UI test for the two Settings dropdowns now checks their widths at 320 pixels before playing on the taller phone layout.
+- 22:07 — [The updated deployment workflow](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49030718362) verified the site from 5aae5a1 with no runtime warnings. Publishing 0.21 with the same workflow. Its [release checks](https://github.com/L3G5/awesome_4x_astras_take/actions/workflows/pages.yml) include all three browsers, the public download and movie, and a repeat of the 77 journeys in Chrome on GitHub Pages.

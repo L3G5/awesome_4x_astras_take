@@ -1,6 +1,6 @@
 {
   "name": "asterion-broken-tide",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "type": "module",
   "private": true,
   "description": "A turn-based space 4X with real-time tactical fleet command.",

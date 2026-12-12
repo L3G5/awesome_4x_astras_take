@@ -97,6 +97,7 @@ const previous = read('preferences',{});
 export const prefs = {
   music:.42, effects:.65, muted:false, reduced:false,
   autoMinor:false, autoPause:true, shake:true, ...previous,
+  resolution:['smooth','high'].includes(previous.resolution) ? previous.resolution : 'auto',
   motion:['system','reduce','full'].includes(previous.motion)?previous.motion:previous.reduced?'reduce':'system',
 };
 systemMotion.addEventListener('change',()=>{ if (prefs.motion==='system') applyPreferences(); });

@@ -643,7 +643,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     }
     if(previewShip!==board.dragOverride()) status(true);
     if (!inDialog() && (!paused || board.dirty || board.shake>.1 || now-lastDraw>=84)) {
-      board.render(now,selected,aim);lastDraw=now;
+      board.render(now,selected,aim,!paused);lastDraw=now;
     }
     frame = requestAnimationFrame(run);
   }

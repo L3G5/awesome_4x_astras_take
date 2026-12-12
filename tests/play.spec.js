@@ -1057,3 +1057,45 @@ test('First watch can leave a live encounter, retry and finish without spending 
   await choose(page,'undo');
   expect(await state(page)).toEqual(initial);
 });
+test.describe('Battle detail on a high-density phone',()=>{
+  test.use({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('Smooth keeps touch orders aligned and restores sharp detail when play or replay pauses',async({page})=>{
+    test.setTimeout(65000);
+    await choose(page,'settings');
+    const setting=page.getByRole('combobox',{name:'Battle detail'});
+    await expect(setting).toHaveValue('auto');
+    await page.setViewportSize({width:320,height:568});
+    await setting.selectOption('smooth');
+    for (const combo of [setting,page.getByRole('combobox',{name:'Motion'})]) {
+      const rect=await combo.boundingBox();
+      expect(rect.width).toBeGreaterThanOrEqual(105);
+      expect(rect.x+rect.width).toBeLessThanOrEqual(320);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.reload();
+    await choose(page,'settings');
+    await expect(setting).toHaveValue('smooth');
+    await choose(page,'close-panel','skirmish','lobby-start','wing/all','command/hold');
+    const detail=(id,value)=>expect.poll(()=>page.locator(id).evaluate(c=>Math.round(100*c.width/c.getBoundingClientRect().width))).toBe(value);
+    const board=page.locator('#battle-board');
+    await detail('#battle-board',200);
+    const rect=await board.boundingBox();
+    await choose(page,'pause');
+    await detail('#battle-board',125);
+    await choose(page,'unit/1','command/move');
+    await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+    await expect(act(page,'unit/1')).toHaveAttribute('data-order','move');
+    await expect(page.locator('.unit-card[data-order="hold"]')).toHaveCount(4);
+    await choose(page,'pause');
+    await detail('#battle-board',200);
+    expect(await board.boundingBox()).toEqual(rect);
+    await choose(page,'battle-menu','delegate','view-replay');
+    await detail('#replay-board',125);
+    await choose(page,'watch-toggle');
+    await detail('#replay-board',200);
+    await choose(page,'watch-toggle');
+    await detail('#replay-board',125);
+    await page.locator('#scrubber').fill('30');
+    await detail('#replay-board',200);
+  });
+});
