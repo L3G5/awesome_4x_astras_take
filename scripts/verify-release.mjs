@@ -22,7 +22,7 @@ for (let attempt=0;attempt<12;attempt++) {
     const script = home.match(/<script[^>]* src="([^"]+)"/)?.[1];
     assert.ok(script?.startsWith('./assets/'));
     const js = await (await read(script)).text();
-    for(const name of ['helm','legacy-v1']) {
+    for(const name of ['helm','legacy-v1','legacy-v2']) {
       const wasm=js.match(new RegExp(name+'-[A-Za-z0-9_-]+[.]wasm'))?.[0];
       assert.ok(wasm,name+' file reference');
       const response=await read('./assets/'+wasm);

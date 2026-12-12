@@ -10,6 +10,8 @@ do
 done
 (
     cd scratch
+    if grep -q repairPlan helm.cpp; then patch -R -p0 < ../../placement-review/placement.patch; fi
+    if grep -q needsDetour helm.cpp; then patch -R -p0 < ../../maneuver-review/detour.patch; fi
     cp helm.cpp space.hpp build.sh base/
     if grep -q 'u.relayWait = previousWait' helm.cpp; then
         (cd base && patch -R -p0 < ../../relay.patch)

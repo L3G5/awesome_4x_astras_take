@@ -118,7 +118,7 @@ struct Space {
 
     // Dijkstra with the straight-line distance to the goal as lower bound.
     // We need just the first waypoint, since commands may move while en route.
-    Vec next(Vec p, Vec goal, float r) const {
+    Vec next(Vec p, Vec goal, float r, float minLeg) const {
         float dist[MAX_NODES], remaining[MAX_NODES];
         bool used[MAX_NODES];
         int first[MAX_NODES];
@@ -126,7 +126,7 @@ struct Space {
             used[i] = false;
             first[i] = i;
             float d = (p-node[i]).length();
-            dist[i] = d > 4 && clear(p,node[i],r) ? d : INF;
+            dist[i] = d > minLeg && clear(p,node[i],r) ? d : INF;
             remaining[i] = (node[i]-goal).length();
         }
         for (;;) {
@@ -153,16 +153,18 @@ struct Space {
         }
     }
 
-    Vec steer(Vec p, Vec goal, float radius, Route &route) const {
+    Vec steer(Vec p, Vec goal, float radius, Route &route, bool detour) const {
         if (!count) return goal;
         float r = radius-.2f;
         if (clear(p,goal,r)) {
             route.active = false;
             return goal;
         }
-        if (!route.active || (route.waypoint-p).normSq() < 16 ||
+        // On a stall, look beyond the immediate collision for a visible
+        // first leg. Leave normal routing and the final slot unchanged.
+        if (detour || !route.active || (route.waypoint-p).normSq() < 16 ||
             (goal-route.destination).normSq() > 1600 || !clear(p,route.waypoint,r))
-            route = {next(p,goal,r), goal, true};
+            route = {next(p,goal,r,detour ? 2*radius+4 : 4), goal, true};
         return route.waypoint;
     }
 };

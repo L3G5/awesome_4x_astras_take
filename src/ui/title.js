@@ -1,4 +1,5 @@
 import { $, $$, escape as e, tool, button, panel, ask, portrait, pad, prefs, icon, planetArt } from './common.js';
+import { shareCampaign } from './share.js';
 import { wordmark } from './icons.js';
 import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
 import { galaxy, pathsFrom } from '../campaign/atlas.js';
@@ -88,6 +89,7 @@ export function mountTitle(app) {
     const lead = ADMIRALS[setup.leader];
     panel({
       title:'Choose your admiral',eyebrow:'New campaign · The Concord',size:'medium setup',
+      share:{open:()=>shareCampaign(setup,showSetup)},
       body:`<div class="admirals">${ADMIRALS.map((a,id)=>`<button class="admiral" data-act="leader/${id}" aria-pressed="${setup.leader===id}">
         ${portrait(id)}<span class="admiral-name"><b>${a.name}</b><small>${a.title}</small></span>${setup.leader===id ? icon('check',16):''}
         </button>`).join('')}</div>
@@ -110,6 +112,7 @@ export function mountTitle(app) {
 
   return {
     destroy:stop,
+    fromLink(options) {Object.assign(setup,options);showSetup();},
     click(key,arg) {
       switch (key) {
         case 'continue': app.map(); break;

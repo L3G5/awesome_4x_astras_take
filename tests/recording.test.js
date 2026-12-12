@@ -2,7 +2,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { HZ, HELM_VERSION, initHelm } from '../work/helm/helm.js';
-import { skirmish } from '../src/battle/scenarios.js';
+import { skirmish, SKIRMISHES } from '../src/battle/scenarios.js';
 import { describeBattle, autoConflict } from '../src/campaign/conflict.js';
 import { createCampaign } from '../src/campaign/state.js';
 import { perform } from '../src/campaign/actions.js';
@@ -179,5 +179,37 @@ test('practice discards later directions, honors handoff and allows simultaneous
     const rewind=playback(result);
     rewind.seek(rewind.ticks);
     assert.deepEqual(snapshot(rewind.sim),snapshot(sim));
+  }
+});
+test('version 2 can replay a stalled column while current frigates sail clear',async()=>{
+  const versions = await Promise.all([1,2,HELM_VERSION].map(v=>initHelm(undefined,v)));
+  assert.equal(new Set(versions).size,3);
+  const blue=[...SKIRMISHES.divide.blue,...Array(12).fill('frigate')];
+  const cfg=skirmish('custom',{blue,red:SKIRMISHES.divide.red,enemy:2,arena:'shadow'});
+  const fleet=blue.map((_,i)=>i);
+  const run=version=>{
+    const sim=recordBattle(cfg,version);
+    sim.order(fleet,'move',{x:1360,y:500,formation:'column'});
+    sim.step(sim.duration);
+    const report=reload(describeBattle(cfg,sim));
+    assert.ok(playableTape(report));
+    assert.equal(report.replay.version,version);
+    return {report,end:snapshot(sim)};
+  };
+  const old=run(2), current=run(HELM_VERSION);
+  assert.equal(old.report.reason,'timeout');
+  assert.equal(old.report.seconds,110);
+  assert.equal(current.report.reason,'elimination');
+  assert.equal(current.report.seconds,46);
+  for(const {report,end} of [current,old,current]) {
+    const player=playback(report);
+    player.seek(player.ticks);
+    assert.deepEqual(snapshot(player.sim),end);
+    player.seek(15*HZ);
+    const practice=practiceBattle(report,15*HZ);
+    assert.deepEqual(snapshot(practice.sim),snapshot(player.sim));
+    practice.sim.step(practice.sim.duration);
+    assert.deepEqual(snapshot(practice.sim),end);
+    assert.equal(describeBattle(practice.config,practice.sim).replay.version,report.replay.version);
   }
 });

@@ -1,0 +1,193 @@
+{
+  "reports": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "name": "study",
+      "seed": "ASTERION",
+      "turn": 16,
+      "actions": [
+        "end-turn",
+        "colonies",
+        "close-panel",
+        "log"
+      ],
+      "toast": "Prism arrays complete. Choose research.",
+      "directive": "Alignment · 2/5 Protect your beacons Choir · 2/3 capitals",
+      "colonyNav": "nav-item ",
+      "logNav": "nav-item marked",
+      "head": "6 IDLE · 0 BUILDING Colonies",
+      "row": "Tallis 4/5 16 18 11 27 8 · Jobs Construction Full Build",
+      "dispatches": [
+        [
+          "goto/25",
+          "Meridian completed Orbital bastion."
+        ],
+        [
+          "goto/6",
+          "Kestrel completed Orbital bastion."
+        ],
+        [
+          "goto/3",
+          "Seraph completed Orbital bastion."
+        ],
+        [
+          "goto/2",
+          "Tallis completed Frigate."
+        ],
+        [
+          "goto/1",
+          "Iris completed Frigate."
+        ],
+        [
+          "goto/0",
+          "Solace completed Frigate."
+        ]
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "name": "yards",
+      "seed": "DOCKS-8",
+      "turn": 24,
+      "actions": [
+        "colonies",
+        "compare=frigate",
+        "build/8",
+        "commission/8/frigate",
+        "build/16",
+        "commission/16/frigate",
+        "close-panel",
+        "colonies",
+        "jobs/8",
+        "job-focus=work",
+        "staff/8"
+      ],
+      "queued": [
+        {
+          "id": 8,
+          "site": "Iona",
+          "rowVisible": true,
+          "visible": true,
+          "preview": "Frigate Versatile escort with a burst of rapid fire. 2 upkeep per turn 24 26 1 turn",
+          "ordersLeft": 5
+        },
+        {
+          "id": 16,
+          "site": "Phaedra",
+          "rowVisible": true,
+          "visible": true,
+          "preview": "Frigate Versatile escort with a burst of rapid fire. 2 upkeep per turn 24 26 1 turn",
+          "ordersLeft": 4
+        }
+      ],
+      "serialOrderActions": 7,
+      "reopensWith": "",
+      "jobs": {
+        "preview": "Credits 16 Alloy 18 Science 11 -3 Build 27 +3 Growth 0",
+        "outlook": "Empire +78/turn Frigate · 1 turn",
+        "pay": "Net +78"
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "study",
+      "seed": "ASTERION",
+      "turn": 16,
+      "actions": [
+        "end-turn",
+        "colonies",
+        "close-panel",
+        "log"
+      ],
+      "toast": "Prism arrays complete. Choose research.",
+      "directive": "Alignment · 2/5 Choir · 2/3 capitals",
+      "colonyNav": "nav-item ",
+      "logNav": "nav-item marked",
+      "head": "6 IDLE · 0 BUILDING Colonies",
+      "row": "Tallis 4/5 16 18 11 27 8 · Jobs Full Build",
+      "dispatches": [
+        [
+          "goto/25",
+          "Meridian completed Orbital bastion."
+        ],
+        [
+          "goto/6",
+          "Kestrel completed Orbital bastion."
+        ],
+        [
+          "goto/3",
+          "Seraph completed Orbital bastion."
+        ],
+        [
+          "goto/2",
+          "Tallis completed Frigate."
+        ],
+        [
+          "goto/1",
+          "Iris completed Frigate."
+        ],
+        [
+          "goto/0",
+          "Solace completed Frigate."
+        ]
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "yards",
+      "seed": "DOCKS-8",
+      "turn": 24,
+      "actions": [
+        "colonies",
+        "compare=frigate",
+        "build/8",
+        "commission/8/frigate",
+        "build/16",
+        "commission/16/frigate",
+        "close-panel",
+        "colonies",
+        "jobs/8",
+        "job-focus=work",
+        "staff/8"
+      ],
+      "queued": [
+        {
+          "id": 8,
+          "site": "Iona",
+          "rowVisible": true,
+          "visible": true,
+          "preview": "Frigate Versatile escort with a burst of rapid fire. 2 upkeep per turn 24 26 1 turn",
+          "ordersLeft": 5
+        },
+        {
+          "id": 16,
+          "site": "Phaedra",
+          "rowVisible": true,
+          "visible": true,
+          "preview": "Frigate Versatile escort with a burst of rapid fire. 2 upkeep per turn 24 26 1 turn",
+          "ordersLeft": 4
+        }
+      ],
+      "serialOrderActions": 7,
+      "reopensWith": "",
+      "jobs": {
+        "preview": "Credits 16 Alloy 18 Science 11 -3 Build 27 +3 Growth 0",
+        "outlook": "Empire +78/turn Frigate · 1 turn",
+        "pay": "Net +78"
+      }
+    }
+  ],
+  "errors": []
+}

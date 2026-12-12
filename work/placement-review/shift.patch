@@ -1,0 +1,45 @@
+--- helm.cpp
++++ helm.cpp
+@@ -314,6 +314,34 @@
+     return false;
+ }
+
++// Alternate approach. Translate the entire plan, preserving the shape
++// where possible and rejecting intersecting projections.
++static bool clearPlan(int n, const int *ids) {
++    for (int i = 0; i < n; ++i) {
++        float r = fleet[ids[i]].r;
++        if (!space.clear(plan[i].pos,plan[i].pos,r)) return false;
++        for (int j = 0; j < i; ++j)
++            if ((plan[i].pos-plan[j].pos).normSq() < sq(fleet[ids[j]].r+r)) return false;
++    }
++    return true;
++}
++
++static bool shiftPlan(int n, const int *ids, const Vec *slots, Vec at, Vec lo, Vec hi) {
++    if (clearPlan(n,ids)) return true;
++    for (int dist = 8; dist <= 192; dist += 8) {
++        Vec offset = fleet[ids[0]].forward()*-float(dist);
++        for (int step = 0; step < 16; ++step) {
++            Vec center = at+offset;
++            center = {clamp(center.x,lo.x,hi.x),clamp(center.y,lo.y,hi.y)};
++            for (int i = 0; i < n; ++i)
++                plan[i].pos = space.freePoint(center+slots[i],fleet[ids[i]].r);
++            if (clearPlan(n,ids)) return true;
++            offset = offset*.92387953f + offset.right()*.38268343f;
++        }
++    }
++    return false;
++}
++
+ // Preview and commit share selection filtering, matching, clamping and
+ // collision checks. Nothing in the fleet changes until a whole plan is valid.
+ static int arrange(int n, int kind, float x, float y, int focus,
+@@ -396,6 +424,7 @@
+     } else if (!targeted) {
+         for (int i = 0; i < count; ++i)
+             plan[i] = {float(ids[i]),space.freePoint(at+assigned[i],fleet[ids[i]].r),heading};
++        if (!shiftPlan(count,ids,assigned,at,low,high)) return 0;
+     }
+     if (!commit) return count;
+     for (int i = 0; i < count; ++i) {

@@ -1,0 +1,57 @@
+{
+  "open": {
+    "callsPerBatch": 512,
+    "base": {
+      "medianUs": 1.2,
+      "p95Us": 1.5
+    },
+    "local": {
+      "medianUs": 1.4,
+      "p95Us": 2.2
+    }
+  },
+  "regular": {
+    "callsPerBatch": 256,
+    "base": {
+      "medianUs": 6.5,
+      "p95Us": 6.9
+    },
+    "local": {
+      "medianUs": 7.3,
+      "p95Us": 8
+    }
+  },
+  "cluster": {
+    "callsPerBatch": 64,
+    "base": {
+      "medianUs": 6.9,
+      "p95Us": 11.7
+    },
+    "local": {
+      "medianUs": 22.3,
+      "p95Us": 31.5
+    }
+  },
+  "large": {
+    "callsPerBatch": 16,
+    "base": {
+      "medianUs": 124.6,
+      "p95Us": 150.2
+    },
+    "local": {
+      "medianUs": 169.6,
+      "p95Us": 182.7
+    }
+  },
+  "max": {
+    "callsPerBatch": 4,
+    "base": {
+      "medianUs": 673.8,
+      "p95Us": 687.6
+    },
+    "local": {
+      "medianUs": 1051.3,
+      "p95Us": 1095.6
+    }
+  }
+}

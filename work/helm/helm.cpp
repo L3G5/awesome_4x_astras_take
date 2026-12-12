@@ -38,6 +38,8 @@ struct Ship {
     int order, focus, target, relayWait;
     Vec goal, slot;
     Route route;
+    Vec checkpoint;
+    int stalledTicks;
     bool escaped, engaged;
     int kills;
     float dealt;
@@ -217,6 +219,7 @@ static void setOrder(Ship &u, int kind, Vec goalPos, Vec slot, int focus) {
     u.order = kind;
     u.screen = 0;
     u.route.active = false;
+    u.stalledTicks = 0;
     u.slot = kind == Auto ? Vec{} : slot;
     u.target = -1;
     u.focus = -1;
@@ -311,6 +314,66 @@ static bool planDeployment(int count, const int *ids, const bool *moving, const 
     return false;
 }
 
+// A projection out of one rock can land in another rock or on a neighbor's
+// destination. Reserve the least displaced slots first, then move only the
+// blocked ones. The moving fleet may pass through currently occupied space.
+static bool slotClear(Vec p, const Ship &u, int n, const int *ids, const int *placed, float pad) {
+    if (!space.clear(p,p,u.r+pad)) return false;
+    for (int j = 0; j < n; ++j) {
+        int i = placed[j];
+        if ((p-plan[i].pos).normSq() < sq(u.r+fleet[ids[i]].r+pad)) return false;
+    }
+    return true;
+}
+
+static bool repairPlan(int n, const int *ids, const Vec *slots, Vec at) {
+    // Stable insertion order breaks ties without changing ship IDs.
+    int order[MAX_SHIPS], placed[MAX_SHIPS], pending[MAX_SHIPS];
+    float displacement[MAX_SHIPS];
+    for (int i = 0; i < n; ++i) {
+        displacement[i] = (plan[i].pos-(at+slots[i])).normSq();
+        int j = i;
+        while (j && displacement[order[j-1]] > displacement[i]) {
+            order[j] = order[j-1];
+            --j;
+        }
+        order[j] = i;
+    }
+    int kept = 0, count = 0;
+    for (int j = 0; j < n; ++j) {
+        int i = order[j];
+        if (slotClear(plan[i].pos,fleet[ids[i]],kept,ids,placed,0)) placed[kept++] = i;
+        else pending[count++] = i;
+    }
+    // Center the search on the original formation slot.
+    // Keep one Hold tolerance of clear space. Prefer shorter travel among
+    // candidates on the nearest viable ring. Cap work on impossible maps.
+    constexpr int spacing = 8;
+    for (int j = 0; j < count; ++j) {
+        int i = pending[j];
+        const Ship &u = fleet[ids[i]];
+        Vec origin = at+slots[i], axis = (u.p-origin).unit();
+        bool found = false;
+        for (int radius = spacing; radius <= H/2 && !found; radius += spacing) {
+            Vec offset = axis*float(radius);
+            float best = INF;
+            for (int step = 0; step < 16; ++step) {
+                Vec p = Space::bounds(origin+offset,u.r);
+                float travel = (p-u.p).normSq();
+                if (travel < best && slotClear(p,u,kept,ids,placed,spacing)) {
+                    best = travel;
+                    plan[i].pos = p;
+                    found = true;
+                }
+                offset = offset*.92387953f + offset.right()*.38268343f;
+            }
+        }
+        if (!found) return false;
+        placed[kept++] = i;
+    }
+    return true;
+}
+
 // Preview and commit share selection filtering, matching, clamping and
 // collision checks. Nothing in the fleet changes until a whole plan is valid.
 static int arrange(int n, int kind, float x, float y, int focus,
@@ -393,6 +456,7 @@ static int arrange(int n, int kind, float x, float y, int focus,
     } else if (!targeted) {
         for (int i = 0; i < count; ++i)
             plan[i] = {float(ids[i]),space.freePoint(at+assigned[i],fleet[ids[i]].r),heading};
+        if (!repairPlan(count,ids,assigned,at)) return 0;
     }
     if (!commit) return count;
     for (int i = 0; i < count; ++i) {
@@ -556,6 +620,25 @@ static void decide(Ship &u) {
         u.goal = space.freePoint(enemy.p + u.slot.limit(u.range*.55f),u.r);
 }
 
+// Hull separation can push a ship past a route node. Two ships trying to
+// return to that same node can oppose each other indefinitely. Measure
+// actual movement, since the engines may still show full thrust.
+static bool needsDetour(Ship &u, bool sail) {
+    bool manual = u.order == Move || u.order == Regroup ||
+                  u.order == AttackMove || u.order == Retreat;
+    if (!sail || !manual || !u.route.active || u.v.normSq() <= sq(4)) {
+        u.stalledTicks = 0;
+        return false;
+    }
+    if (!u.stalledTicks || (u.p-u.checkpoint).normSq() > sq(2)) {
+        u.checkpoint = u.p;
+        u.stalledTicks = 0;
+    }
+    if (++u.stalledTicks < HZ) return false;
+    u.stalledTicks = 0;
+    return true;
+}
+
 static void steer(Ship &u) {
     Vec aim = u.facing, goalPos = u.goal;
     bool contact = false;
@@ -572,8 +655,9 @@ static void steer(Ship &u) {
     bool sail = u.speed > 0 && !(engage && contact) &&
                 (goalPos-u.p).normSq() > sq(u.order == Hold ? 8 : 2);
     float speed = u.thrust(), desired = 0;
+    bool detour = needsDetour(u,sail);
     if (sail) {
-        Vec next = space.steer(u.p,goalPos,u.r,u.route);
+        Vec next = space.steer(u.p,goalPos,u.r,u.route,detour);
         aim = (next-u.p).unit();
         desired = min(speed, (next-u.p).length()*3);
     }

@@ -1,0 +1,77 @@
+--- helm.cpp
++++ helm.cpp
+@@ -314,6 +314,66 @@
+     return false;
+ }
+
++// A projection out of one rock can land in another rock or on a neighbor's
++// destination. Reserve the least displaced slots first, then move only the
++// blocked ones. The moving fleet may pass through currently occupied space.
++static bool slotClear(Vec p, const Ship &u, int n, const int *ids, const int *placed, float pad) {
++    if (!space.clear(p,p,u.r+pad)) return false;
++    for (int j = 0; j < n; ++j) {
++        int i = placed[j];
++        if ((p-plan[i].pos).normSq() < sq(u.r+fleet[ids[i]].r+pad)) return false;
++    }
++    return true;
++}
++
++static bool repairPlan(int n, const int *ids, const Vec *slots, Vec at) {
++    // Stable insertion order breaks ties without changing ship IDs.
++    int order[MAX_SHIPS], placed[MAX_SHIPS], pending[MAX_SHIPS];
++    float displacement[MAX_SHIPS];
++    for (int i = 0; i < n; ++i) {
++        displacement[i] = (plan[i].pos-(at+slots[i])).normSq();
++        int j = i;
++        while (j && displacement[order[j-1]] > displacement[i]) {
++            order[j] = order[j-1];
++            --j;
++        }
++        order[j] = i;
++    }
++    int kept = 0, count = 0;
++    for (int j = 0; j < n; ++j) {
++        int i = order[j];
++        if (slotClear(plan[i].pos,fleet[ids[i]],kept,ids,placed,0)) placed[kept++] = i;
++        else pending[count++] = i;
++    }
++    // Center the search on the original formation slot.
++    // Keep one Hold tolerance of clear space. Prefer shorter travel among
++    // candidates on the nearest viable ring. Cap work on impossible maps.
++    constexpr int spacing = 8;
++    for (int j = 0; j < count; ++j) {
++        int i = pending[j];
++        const Ship &u = fleet[ids[i]];
++        Vec origin = at+slots[i], axis = (u.p-origin).unit();
++        bool found = false;
++        for (int radius = spacing; radius <= H/2 && !found; radius += spacing) {
++            Vec offset = axis*float(radius);
++            float best = INF;
++            for (int step = 0; step < 16; ++step) {
++                Vec p = Space::bounds(origin+offset,u.r);
++                float travel = (p-u.p).normSq();
++                if (travel < best && slotClear(p,u,kept,ids,placed,spacing)) {
++                    best = travel;
++                    plan[i].pos = p;
++                    found = true;
++                }
++                offset = offset*.92387953f + offset.right()*.38268343f;
++            }
++        }
++        if (!found) return false;
++        placed[kept++] = i;
++    }
++    return true;
++}
++
+ // Preview and commit share selection filtering, matching, clamping and
+ // collision checks. Nothing in the fleet changes until a whole plan is valid.
+ static int arrange(int n, int kind, float x, float y, int focus,
+@@ -396,6 +456,7 @@
+     } else if (!targeted) {
+         for (int i = 0; i < count; ++i)
+             plan[i] = {float(ids[i]),space.freePoint(at+assigned[i],fleet[ids[i]].r),heading};
++        if (!repairPlan(count,ids,assigned,at)) return 0;
+     }
+     if (!commit) return count;
+     for (int i = 0; i < count; ++i) {

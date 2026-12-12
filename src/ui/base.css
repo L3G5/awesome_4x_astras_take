@@ -144,3 +144,19 @@ kbd{border:1px solid currentColor;border-radius:3px;opacity:.68;padding:2px 5px;
 @media(pointer:coarse){kbd{display:none}.btn.tool{min-height:42px;width:42px}}
 @media(max-height:480px){#panel{--pad:12px}.panel-head{padding-block:9px}.panel-head h2{font-size:21px}.panel-head .eyebrow{display:none}.panel-foot{padding-block:8px}}
 button[data-guarded]{opacity:.72;transition:opacity .12s;cursor:wait}
+.panel-head:has(.share-btn)>.tool{order:2}
+.share-btn{margin-left:auto}
+.link-card h3,.link-card p{overflow-wrap:anywhere}
+.link-card .copy-status{font-size:14px}
+.link-card input{min-width:0;width:100%;font-size:16px}
+@media(max-width:560px){
+ .panel-head .share-btn{width:38px;min-height:38px;padding:0;flex:none}
+ .panel-head .share-btn span{display:none}
+ .panel-head .share-btn .ico{width:19px;height:19px}
+ .panel-head:has(.share-btn){column-gap:4px}
+ .setup .panel-head h2{font-size:clamp(17px,5.35vw,24px)}
+}
+.link-card input::selection{color:#071420;background:#8beafa}
+@media(max-width:365px){
+ .setup .panel-head .eyebrow{letter-spacing:.075em;font-size:9px}
+}

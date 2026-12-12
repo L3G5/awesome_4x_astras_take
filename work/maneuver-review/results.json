@@ -1,0 +1,1294 @@
+{
+  "wasm": {
+    "before": "e99c864b3a345d0517dd53037cd67399f3c26b3acadfc618393ec48d51d3fb89",
+    "after": "087bb5a5e5178f712eea9279a3cdccf1e9d3f3de1d11a24e9ca575372c32ad74"
+  },
+  "courses": {
+    "stats": {
+      "separated": {
+        "before": {
+          "runs": 150,
+          "ships": 1593,
+          "miss": 79,
+          "far": 67,
+          "farRuns": 23,
+          "stranded": 65,
+          "slotInRock": 4,
+          "hullOverlap": 2.7,
+          "rockOverlap": 0,
+          "longestOverlap": 18
+        },
+        "after": {
+          "runs": 150,
+          "ships": 1593,
+          "miss": 18,
+          "far": 9,
+          "farRuns": 7,
+          "stranded": 5,
+          "slotInRock": 4,
+          "hullOverlap": 7.8,
+          "rockOverlap": 0,
+          "longestOverlap": 31
+        }
+      },
+      "clear": {
+        "before": {
+          "runs": 146,
+          "ships": 1578,
+          "miss": 73,
+          "far": 63,
+          "farRuns": 20,
+          "stranded": 61,
+          "slotInRock": 0,
+          "hullOverlap": 2.7,
+          "rockOverlap": 0,
+          "longestOverlap": 18
+        },
+        "after": {
+          "runs": 146,
+          "ships": 1578,
+          "miss": 12,
+          "far": 5,
+          "farRuns": 4,
+          "stranded": 1,
+          "slotInRock": 0,
+          "hullOverlap": 7.8,
+          "rockOverlap": 0,
+          "longestOverlap": 31
+        }
+      },
+      "breach-clear": {
+        "before": {
+          "runs": 40,
+          "ships": 456,
+          "miss": 6,
+          "far": 6,
+          "farRuns": 3,
+          "stranded": 6,
+          "slotInRock": 0,
+          "hullOverlap": 1.5,
+          "rockOverlap": 0,
+          "longestOverlap": 2
+        },
+        "after": {
+          "runs": 40,
+          "ships": 456,
+          "miss": 0,
+          "far": 0,
+          "farRuns": 0,
+          "stranded": 0,
+          "slotInRock": 0,
+          "hullOverlap": 1.5,
+          "rockOverlap": 0,
+          "longestOverlap": 2
+        }
+      },
+      "forks-clear": {
+        "before": {
+          "runs": 37,
+          "ships": 402,
+          "miss": 9,
+          "far": 9,
+          "farRuns": 4,
+          "stranded": 9,
+          "slotInRock": 0,
+          "hullOverlap": 1.9,
+          "rockOverlap": 0,
+          "longestOverlap": 2
+        },
+        "after": {
+          "runs": 37,
+          "ships": 402,
+          "miss": 0,
+          "far": 0,
+          "farRuns": 0,
+          "stranded": 0,
+          "slotInRock": 0,
+          "hullOverlap": 1.9,
+          "rockOverlap": 0,
+          "longestOverlap": 2
+        }
+      },
+      "overlap": {
+        "before": {
+          "runs": 30,
+          "ships": 459,
+          "miss": 157,
+          "far": 83,
+          "farRuns": 24,
+          "stranded": 81,
+          "slotInRock": 6,
+          "hullOverlap": 6.4,
+          "rockOverlap": 1,
+          "longestOverlap": 960
+        },
+        "after": {
+          "runs": 30,
+          "ships": 459,
+          "miss": 122,
+          "far": 35,
+          "farRuns": 18,
+          "stranded": 23,
+          "slotInRock": 6,
+          "hullOverlap": 9,
+          "rockOverlap": 1,
+          "longestOverlap": 821
+        }
+      },
+      "invalid": {
+        "before": {
+          "runs": 34,
+          "ships": 474,
+          "miss": 163,
+          "far": 87,
+          "farRuns": 27,
+          "stranded": 85,
+          "slotInRock": 10,
+          "hullOverlap": 6.4,
+          "rockOverlap": 1,
+          "longestOverlap": 960
+        },
+        "after": {
+          "runs": 34,
+          "ships": 474,
+          "miss": 128,
+          "far": 39,
+          "farRuns": 21,
+          "stranded": 27,
+          "slotInRock": 10,
+          "hullOverlap": 9,
+          "rockOverlap": 1,
+          "longestOverlap": 821
+        }
+      },
+      "forks-invalid": {
+        "before": {
+          "runs": 3,
+          "ships": 54,
+          "miss": 6,
+          "far": 2,
+          "farRuns": 1,
+          "stranded": 2,
+          "slotInRock": 0,
+          "hullOverlap": 0.1,
+          "rockOverlap": 0,
+          "longestOverlap": 0
+        },
+        "after": {
+          "runs": 3,
+          "ships": 54,
+          "miss": 4,
+          "far": 0,
+          "farRuns": 0,
+          "stranded": 0,
+          "slotInRock": 0,
+          "hullOverlap": 0.1,
+          "rockOverlap": 0,
+          "longestOverlap": 0
+        }
+      },
+      "shadow-clear": {
+        "before": {
+          "runs": 29,
+          "ships": 276,
+          "miss": 35,
+          "far": 33,
+          "farRuns": 6,
+          "stranded": 33,
+          "slotInRock": 0,
+          "hullOverlap": 2.1,
+          "rockOverlap": 0,
+          "longestOverlap": 18
+        },
+        "after": {
+          "runs": 29,
+          "ships": 276,
+          "miss": 5,
+          "far": 1,
+          "farRuns": 1,
+          "stranded": 0,
+          "slotInRock": 0,
+          "hullOverlap": 7.8,
+          "rockOverlap": 0,
+          "longestOverlap": 31
+        }
+      },
+      "shadow-invalid": {
+        "before": {
+          "runs": 11,
+          "ships": 180,
+          "miss": 80,
+          "far": 51,
+          "farRuns": 11,
+          "stranded": 51,
+          "slotInRock": 0,
+          "hullOverlap": 6.4,
+          "rockOverlap": 0,
+          "longestOverlap": 960
+        },
+        "after": {
+          "runs": 11,
+          "ships": 180,
+          "miss": 54,
+          "far": 17,
+          "farRuns": 8,
+          "stranded": 9,
+          "slotInRock": 0,
+          "hullOverlap": 9,
+          "rockOverlap": 0,
+          "longestOverlap": 821
+        }
+      },
+      "haven-clear": {
+        "before": {
+          "runs": 40,
+          "ships": 444,
+          "miss": 23,
+          "far": 15,
+          "farRuns": 7,
+          "stranded": 13,
+          "slotInRock": 0,
+          "hullOverlap": 2.7,
+          "rockOverlap": 0,
+          "longestOverlap": 11
+        },
+        "after": {
+          "runs": 40,
+          "ships": 444,
+          "miss": 7,
+          "far": 4,
+          "farRuns": 3,
+          "stranded": 1,
+          "slotInRock": 0,
+          "hullOverlap": 2.7,
+          "rockOverlap": 0,
+          "longestOverlap": 11
+        }
+      },
+      "haven-invalid": {
+        "before": {
+          "runs": 20,
+          "ships": 240,
+          "miss": 77,
+          "far": 34,
+          "farRuns": 15,
+          "stranded": 32,
+          "slotInRock": 10,
+          "hullOverlap": 4.9,
+          "rockOverlap": 1,
+          "longestOverlap": 36
+        },
+        "after": {
+          "runs": 20,
+          "ships": 240,
+          "miss": 70,
+          "far": 22,
+          "farRuns": 13,
+          "stranded": 18,
+          "slotInRock": 10,
+          "hullOverlap": 4.9,
+          "rockOverlap": 1,
+          "longestOverlap": 36
+        }
+      }
+    },
+    "regressions": [
+      {
+        "id": "shadow/800/500/12/wedge",
+        "far": [
+          1,
+          1
+        ],
+        "miss": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "haven/800/244/heavy/line",
+        "far": [
+          3,
+          2
+        ],
+        "miss": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "haven/800/244/heavy/wedge",
+        "far": [
+          2,
+          2
+        ],
+        "miss": [
+          2,
+          4
+        ]
+      }
+    ],
+    "unresolved": [
+      {
+        "id": "shadow/1360/500/heavy/column",
+        "far": 1,
+        "stranded": 0
+      },
+      {
+        "id": "haven/800/500/3/line",
+        "far": 1,
+        "stranded": 1
+      },
+      {
+        "id": "haven/800/500/3/wedge",
+        "far": 1,
+        "stranded": 1
+      },
+      {
+        "id": "haven/800/500/6/loose",
+        "far": 2,
+        "stranded": 2
+      },
+      {
+        "id": "haven/800/500/18/line",
+        "far": 1,
+        "stranded": 0
+      },
+      {
+        "id": "haven/800/500/18/wedge",
+        "far": 1,
+        "stranded": 1
+      },
+      {
+        "id": "haven/800/244/heavy/loose",
+        "far": 2,
+        "stranded": 0
+      }
+    ]
+  },
+  "taps": {
+    "before": {
+      "runs": 49,
+      "farRuns": 35,
+      "worst": 2
+    },
+    "after": {
+      "runs": 49,
+      "farRuns": 0,
+      "worst": 0
+    }
+  },
+  "routes": {
+    "before": {
+      "direct": {
+        "arrived": null,
+        "handoff": [],
+        "far45": [
+          {
+            "id": 6,
+            "at": [
+              760.2,
+              692.9
+            ],
+            "target": [
+              1453,
+              520.7
+            ],
+            "distance": 713.9,
+            "velocity": [
+              -51.1,
+              12.2
+            ]
+          },
+          {
+            "id": 15,
+            "at": [
+              726.2,
+              701.1
+            ],
+            "target": [
+              1205,
+              520.7
+            ],
+            "distance": 511.7,
+            "velocity": [
+              51.1,
+              -12.2
+            ]
+          }
+        ],
+        "far90": [
+          {
+            "id": 6,
+            "at": [
+              760.2,
+              692.9
+            ],
+            "target": [
+              1453,
+              520.7
+            ],
+            "distance": 713.9,
+            "velocity": [
+              -51.1,
+              12.2
+            ]
+          },
+          {
+            "id": 15,
+            "at": [
+              726.2,
+              701.1
+            ],
+            "target": [
+              1205,
+              520.7
+            ],
+            "distance": 511.7,
+            "velocity": [
+              51.1,
+              -12.2
+            ]
+          }
+        ],
+        "overlap": 0,
+        "longest": 0
+      },
+      "north": {
+        "arrived": 30.2,
+        "handoff": [
+          {
+            "time": 11.3,
+            "far": []
+          }
+        ],
+        "far45": [],
+        "far90": [],
+        "overlap": 1.8,
+        "longest": 6
+      },
+      "south": {
+        "arrived": null,
+        "handoff": [
+          {
+            "time": 9.6,
+            "far": []
+          }
+        ],
+        "far45": [
+          0,
+          9
+        ],
+        "far90": [
+          0,
+          9
+        ],
+        "overlap": 1,
+        "longest": 1
+      },
+      "rescue": {
+        "arrived": 22.3,
+        "handoff": [
+          {
+            "time": 11.4,
+            "far": []
+          }
+        ],
+        "far45": [],
+        "far90": [],
+        "overlap": 0,
+        "longest": 0
+      },
+      "thereAndBack": {
+        "arrived": null,
+        "handoff": [
+          {
+            "time": 21.6,
+            "far": [
+              6,
+              15
+            ]
+          }
+        ],
+        "far45": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ],
+        "far90": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ],
+        "overlap": 12.3,
+        "longest": 1924
+      },
+      "boost": {
+        "arrived": null,
+        "handoff": [
+          {
+            "time": 21.6,
+            "far": [
+              6,
+              15
+            ]
+          }
+        ],
+        "far45": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ],
+        "far90": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ],
+        "overlap": 12.3,
+        "longest": 1924
+      },
+      "retreat": {
+        "arrived": null,
+        "handoff": [],
+        "far45": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          9,
+          10,
+          12,
+          13
+        ],
+        "far90": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          9,
+          10,
+          12,
+          13
+        ],
+        "overlap": 6.9,
+        "longest": 1331
+      }
+    },
+    "after": {
+      "direct": {
+        "arrived": 22.3,
+        "handoff": [],
+        "far45": [],
+        "far90": [],
+        "overlap": 0,
+        "longest": 0
+      },
+      "north": {
+        "arrived": 30.2,
+        "handoff": [
+          {
+            "time": 11.3,
+            "far": []
+          }
+        ],
+        "far45": [],
+        "far90": [],
+        "overlap": 1.8,
+        "longest": 6
+      },
+      "south": {
+        "arrived": 21.6,
+        "handoff": [
+          {
+            "time": 9.6,
+            "far": []
+          }
+        ],
+        "far45": [],
+        "far90": [],
+        "overlap": 1,
+        "longest": 1
+      },
+      "rescue": {
+        "arrived": 22.3,
+        "handoff": [
+          {
+            "time": 12.9,
+            "far": []
+          }
+        ],
+        "far45": [],
+        "far90": [],
+        "overlap": 0,
+        "longest": 0
+      },
+      "thereAndBack": {
+        "arrived": 71.2,
+        "handoff": [
+          {
+            "time": 21.6,
+            "far": []
+          }
+        ],
+        "far45": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          12,
+          13
+        ],
+        "far90": [],
+        "overlap": 8.3,
+        "longest": 264
+      },
+      "boost": {
+        "arrived": 61.5,
+        "handoff": [
+          {
+            "time": 21.6,
+            "far": []
+          }
+        ],
+        "far45": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          12,
+          14
+        ],
+        "far90": [],
+        "overlap": 12.7,
+        "longest": 341
+      },
+      "retreat": {
+        "arrived": 67.6,
+        "handoff": [],
+        "far45": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10,
+          12,
+          13,
+          14
+        ],
+        "far90": [],
+        "overlap": 10.2,
+        "longest": 275
+      }
+    }
+  },
+  "fleetRoutes": {
+    "before": {
+      "routes": 40,
+      "completed": 33,
+      "missedHandoffs": [
+        "breach/18/north",
+        "forks/18/south",
+        "shadow/18/thereAndBack",
+        "shadow/18/boost",
+        "haven/18/thereAndBack",
+        "haven/18/boost"
+      ],
+      "incomplete": [
+        {
+          "id": "forks/18/thereAndBack",
+          "arrived": null,
+          "handoffMisses": 0,
+          "far": 6,
+          "overlap": 5.7,
+          "longest": 250
+        },
+        {
+          "id": "forks/18/boost",
+          "arrived": null,
+          "handoffMisses": 0,
+          "far": 6,
+          "overlap": 5.7,
+          "longest": 250
+        },
+        {
+          "id": "forks/18/retreat",
+          "arrived": null,
+          "handoffMisses": 0,
+          "far": 13,
+          "overlap": 8.1,
+          "longest": 1775
+        },
+        {
+          "id": "shadow/18/south",
+          "arrived": null,
+          "handoffMisses": 0,
+          "far": 2,
+          "overlap": 1,
+          "longest": 1
+        },
+        {
+          "id": "shadow/18/thereAndBack",
+          "arrived": null,
+          "handoffMisses": 2,
+          "far": 12,
+          "overlap": 12.3,
+          "longest": 1924
+        },
+        {
+          "id": "shadow/18/boost",
+          "arrived": null,
+          "handoffMisses": 2,
+          "far": 12,
+          "overlap": 12.3,
+          "longest": 1924
+        },
+        {
+          "id": "shadow/18/retreat",
+          "arrived": null,
+          "handoffMisses": 0,
+          "far": 11,
+          "overlap": 6.9,
+          "longest": 1331
+        }
+      ],
+      "worstOverlap": {
+        "id": "shadow/18/thereAndBack",
+        "arrived": null,
+        "handoffMisses": 2,
+        "far": 12,
+        "overlap": 12.3,
+        "longest": 1924
+      },
+      "longestOverlap": {
+        "id": "shadow/18/thereAndBack",
+        "arrived": null,
+        "handoffMisses": 2,
+        "far": 12,
+        "overlap": 12.3,
+        "longest": 1924
+      }
+    },
+    "after": {
+      "routes": 40,
+      "completed": 40,
+      "missedHandoffs": [
+        "forks/18/south",
+        "haven/18/thereAndBack",
+        "haven/18/boost"
+      ],
+      "incomplete": [],
+      "worstOverlap": {
+        "id": "shadow/18/boost",
+        "arrived": 61.5,
+        "handoffMisses": 0,
+        "far": 0,
+        "overlap": 12.7,
+        "longest": 341
+      },
+      "longestOverlap": {
+        "id": "shadow/18/boost",
+        "arrived": 61.5,
+        "handoffMisses": 0,
+        "far": 0,
+        "overlap": 12.7,
+        "longest": 341
+      }
+    }
+  },
+  "live": {
+    "standard": {
+      "auto": {
+        "matches": 4,
+        "identical": 4,
+        "changed": [],
+        "changedWinner": []
+      },
+      "move": {
+        "matches": 4,
+        "identical": 3,
+        "changed": [
+          "siege"
+        ],
+        "changedWinner": []
+      },
+      "advance": {
+        "matches": 4,
+        "identical": 4,
+        "changed": [],
+        "changedWinner": []
+      }
+    },
+    "matches": [
+      {
+        "id": "shadow/18/1",
+        "before": {
+          "winner": 0,
+          "time": 9.4,
+          "reason": "elimination",
+          "stalled": []
+        },
+        "after": {
+          "winner": 0,
+          "time": 9.4,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/18/2",
+        "before": {
+          "winner": 0,
+          "time": 25.5,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 6,
+              "seconds": 18.7
+            },
+            {
+              "id": 15,
+              "seconds": 18.4
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 22.7,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/18/6",
+        "before": {
+          "winner": 0,
+          "time": 110,
+          "reason": "timeout",
+          "stalled": [
+            {
+              "id": 6,
+              "seconds": 103.2
+            },
+            {
+              "id": 15,
+              "seconds": 102.9
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 46.7,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/18/12",
+        "before": {
+          "winner": 1,
+          "time": 59.5,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 6,
+              "seconds": 9.5
+            },
+            {
+              "id": 15,
+              "seconds": 9.3
+            }
+          ]
+        },
+        "after": {
+          "winner": 1,
+          "time": 61.2,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/heavy/1",
+        "before": {
+          "winner": 0,
+          "time": 9.2,
+          "reason": "elimination",
+          "stalled": []
+        },
+        "after": {
+          "winner": 0,
+          "time": 9.2,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/heavy/2",
+        "before": {
+          "winner": 0,
+          "time": 30.2,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 0,
+              "seconds": 23
+            },
+            {
+              "id": 1,
+              "seconds": 24.3
+            },
+            {
+              "id": 9,
+              "seconds": 22.1
+            },
+            {
+              "id": 10,
+              "seconds": 24.1
+            },
+            {
+              "id": 12,
+              "seconds": 15.4
+            },
+            {
+              "id": 13,
+              "seconds": 18.4
+            },
+            {
+              "id": 14,
+              "seconds": 17.4
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 38.7,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/heavy/6",
+        "before": {
+          "winner": 0,
+          "time": 86,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 0,
+              "seconds": 78.8
+            },
+            {
+              "id": 1,
+              "seconds": 80.1
+            },
+            {
+              "id": 9,
+              "seconds": 77.9
+            },
+            {
+              "id": 10,
+              "seconds": 79.9
+            },
+            {
+              "id": 12,
+              "seconds": 38.8
+            },
+            {
+              "id": 13,
+              "seconds": 41.8
+            },
+            {
+              "id": 14,
+              "seconds": 40.2
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 33.3,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "shadow/heavy/12",
+        "before": {
+          "winner": 0,
+          "time": 110,
+          "reason": "timeout",
+          "stalled": [
+            {
+              "id": 0,
+              "seconds": 48.5
+            },
+            {
+              "id": 1,
+              "seconds": 54.9
+            },
+            {
+              "id": 9,
+              "seconds": 47.6
+            },
+            {
+              "id": 10,
+              "seconds": 55.6
+            },
+            {
+              "id": 12,
+              "seconds": 10.8
+            },
+            {
+              "id": 13,
+              "seconds": 13.8
+            },
+            {
+              "id": 14,
+              "seconds": 12.2
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 96.4,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "haven/12/1",
+        "before": {
+          "winner": 0,
+          "time": 8.2,
+          "reason": "elimination",
+          "stalled": []
+        },
+        "after": {
+          "winner": 0,
+          "time": 8.2,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "haven/12/2",
+        "before": {
+          "winner": 0,
+          "time": 20.3,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 8,
+              "seconds": 7
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 20,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "haven/12/6",
+        "before": {
+          "winner": 0,
+          "time": 58.4,
+          "reason": "elimination",
+          "stalled": [
+            {
+              "id": 8,
+              "seconds": 7.8
+            }
+          ]
+        },
+        "after": {
+          "winner": 0,
+          "time": 55.7,
+          "reason": "elimination",
+          "stalled": []
+        }
+      },
+      {
+        "id": "haven/12/12",
+        "before": {
+          "winner": 1,
+          "time": 56.4,
+          "reason": "control",
+          "stalled": []
+        },
+        "after": {
+          "winner": 1,
+          "time": 56.4,
+          "reason": "control",
+          "stalled": []
+        }
+      }
+    ]
+  },
+  "abilities": {
+    "before": {
+      "activation": [
+        {
+          "arena": "breach",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "forks",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "shadow",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "haven",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        }
+      ],
+      "boost": {
+        "normal": 72.9,
+        "slipstream": 134.9
+      },
+      "shields": [
+        0,
+        10,
+        10,
+        10,
+        0,
+        0,
+        0
+      ]
+    },
+    "after": {
+      "activation": [
+        {
+          "arena": "breach",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "forks",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "shadow",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        },
+        {
+          "arena": "haven",
+          "count": 18,
+          "ready": {
+            "scout": 19,
+            "frigate": 22,
+            "carrier": 25,
+            "cruiser": 25
+          }
+        }
+      ],
+      "boost": {
+        "normal": 72.9,
+        "slipstream": 134.9
+      },
+      "shields": [
+        0,
+        10,
+        10,
+        10,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

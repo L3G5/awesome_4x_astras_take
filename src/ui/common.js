@@ -51,7 +51,7 @@ export function dismiss() {
   sound.play('close');
   return true;
 }
-export function panel({ title,eyebrow,body,foot = '',size = '',onBack = null,focus = null }) {
+export function panel({ title,eyebrow,body,foot = '',size = '',onBack = null,focus = null,share = null }) {
   clearToast();
   const replacing = inDialog();
   if (!replacing) restoreFocus = document.activeElement;
@@ -63,10 +63,12 @@ export function panel({ title,eyebrow,body,foot = '',size = '',onBack = null,foc
   el.setAttribute('aria-labelledby','panel-title');
   el.innerHTML = `<div class="panel-frame">
       <header class="panel-head"><div>${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h2 id="panel-title"${focus==='#panel-title'?' tabindex="-1"':''}>${title}</h2></div>
-      ${back === false ? '' : tool('close-panel','close','Close')}</header>
+      ${back === false ? '' : tool('close-panel','close','Close')}
+        ${share?button('share','<span>Share</span>','link','share-btn small ghost','title="Share starting setup" aria-label="Share starting setup"'+(share.disabled?' disabled':'')):''}</header>
       <div class="panel-content">${body}</div>
       ${foot ? `<footer class="panel-foot">${foot}</footer>` : ''}
     </div>`;
+  if(share) $('[data-act="share"]',el).onclick=event=>{event.stopPropagation();share.open();};
   el.addEventListener('cancel',e=>{ e.preventDefault(); dismiss(); });
   el.addEventListener('click',e=>{
     if (e.target !== el) return;

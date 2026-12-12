@@ -1,0 +1,41 @@
+--- helm.cpp
++++ helm.cpp
+@@ -617,15 +617,28 @@
+     }
+ }
+
+-static void separate() {
++// Optional experiment. Resolve only residual overlap between manual allies.
++static bool manualGroup(const Ship &u) {
++    return u.order == Hold || u.order == Move || u.order == Regroup ||
++           u.order == AttackMove || u.order == Retreat;
++}
++
++static void separate(bool repair = false) {
+     for (int i = 0; i < size; ++i) {
+         Ship &u = fleet[i];
+-        if (!u.alive()) continue;
++        if (!u.alive() || (repair && !manualGroup(u))) continue;
+         for (int j = 0; j < i; ++j) {
+             Ship &v = fleet[j];
+             if (!v.alive() || (u.speed == 0 && v.speed == 0)) continue;
+             float separation = u.r+v.r+3;
+             Vec delta = u.p-v.p;
++            if (repair) {
++                if (u.side != v.side || !manualGroup(v)) continue;
++                // More than one unit of physical overlap left after the
++                // first pass. Restore a one-unit gap where possible.
++                if (delta.normSq() >= sq(separation-4)) continue;
++                separation -= 2;
++            }
+             if (delta.normSq() >= sq(separation)) continue;
+             float nudge = u.speed == 0 ? 0 : v.speed == 0 ? 1 : v.maxHp/(u.maxHp+v.maxHp);
+             Vec shift = delta.unit() * (separation-delta.length());
+@@ -745,6 +758,7 @@
+     for (int i = 0; i < size; ++i) if (fleet[i].alive()) steer(fleet[i]);
+     for (int i = 0; i < size; ++i) if (fleet[i].alive()) integrate(fleet[i]);
+     separate();
++    separate(true);
+     exchange();
+     for (int i = 0; i < size; ++i) fleet[i].active = decay(fleet[i].active);
+     capture();

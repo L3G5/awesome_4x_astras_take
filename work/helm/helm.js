@@ -45,13 +45,15 @@ export const FORMATIONS = Object.freeze(['line', 'wedge', 'column', 'loose']);
 const events = ['shot', 'hit', 'destroy', 'ability', 'escape', 'capture'];
 const reasons = [null, 'elimination', 'withdrawal', 'control', 'timeout'];
 
-// Load the previous engine only when watching a recording made before
-// the relay change. Independent slots keep current matches on current rules.
-export const HELM_VERSION = 2;
-const builds = new Map([[1,{}],[HELM_VERSION,{}]]);
+// Only watching or practicing an archived fight loads that engine. Keep
+// its module separate so current battles always get current rules.
+export const HELM_VERSION = 3;
+const builds = new Map([[1,{}],[2,{}],[HELM_VERSION,{}]]);
+export const knownHelm = version=>builds.has(version);
 async function load(bytes, version) {
   if (!bytes) {
     const url = version === 1 ? new URL('./legacy-v1.wasm', import.meta.url)
+      : version === 2 ? new URL('./legacy-v2.wasm', import.meta.url)
       : new URL('./helm.wasm', import.meta.url);
     if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
       const nodeFS = 'node:fs/promises';

@@ -1,3 +1,4 @@
+import { shareCampaign } from '../ui/share.js';
 import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
 import { fleetOf, at, navy, owned, stats, pactYield, forecast, workTurns, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
@@ -544,6 +545,7 @@ export function confrontation(s,staged=[]) {
 
 export function gameMenu(s) {
   panel({title:'Campaign menu',eyebrow:'Turn '+s.turn+' · '+e(s.seed),size:'compact',
+    share:{open:()=>shareCampaign({seed:s.seed,leader:s.admiral.id,level:s.level},()=>gameMenu(s))},
     body:`<div class="stack">
       ${button('skirmish','Standalone fleet battle','battle')}
       <div class="twocol">${button('guide','Field guide','book')+button('map-key','Map key','map')}</div>

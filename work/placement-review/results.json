@@ -1,0 +1,194 @@
+{
+  "builds": {
+    "base": {
+      "hash": "087bb5a5e5178f712eea9279a3cdccf1e9d3f3de1d11a24e9ca575372c32ad74",
+      "bytes": 21222
+    },
+    "local": {
+      "hash": "740f5366b646b650588e0a6cd1a8284018a2373a48b3b733837d4b4d25d350d6",
+      "bytes": 22657
+    },
+    "shift": {
+      "hash": "17d562f061ed61f5bdbf4731534b7ae4d1495c749830258a321560d20b6d7b4a",
+      "bytes": 22178
+    }
+  },
+  "courses": {
+    "original": {
+      "plans": 180,
+      "slots": 2052,
+      "hull": 30,
+      "rock": 10,
+      "border": 0,
+      "invalid": 34,
+      "affectedShips": 474,
+      "untouchedValid": 146,
+      "localMoved": 77,
+      "maxFromIdeal": 152,
+      "wholeMoved": 420,
+      "wholeFailed": 3,
+      "movement": {
+        "base": {
+          "miss40": 128,
+          "far40": 39,
+          "far90": 41,
+          "over100": 19
+        },
+        "local": {
+          "miss40": 42,
+          "far40": 20,
+          "far90": 14,
+          "over100": 4
+        },
+        "improved": 19,
+        "worse": 3
+      }
+    },
+    "relay": {
+      "plans": 600,
+      "slots": 6840,
+      "hull": 75,
+      "rock": 4,
+      "border": 0,
+      "invalid": 77,
+      "affectedShips": 1320,
+      "untouchedValid": 523,
+      "localMoved": 95,
+      "maxFromIdeal": 144,
+      "wholeMoved": 1320,
+      "wholeFailed": 0,
+      "movement": {
+        "base": {
+          "miss40": 145,
+          "far40": 42,
+          "far90": 41,
+          "over100": 13
+        },
+        "local": {
+          "miss40": 55,
+          "far40": 25,
+          "far90": 23,
+          "over100": 9
+        },
+        "improved": 16,
+        "worse": 7
+      }
+    },
+    "edge": {
+      "plans": 880,
+      "slots": 10032,
+      "hull": 31,
+      "rock": 5,
+      "border": 0,
+      "invalid": 35,
+      "affectedShips": 552,
+      "untouchedValid": 845,
+      "localMoved": 46,
+      "maxFromIdeal": 120,
+      "wholeMoved": 552,
+      "wholeFailed": 0,
+      "movement": {
+        "base": {
+          "miss40": 66,
+          "far40": 15,
+          "far90": 14,
+          "over100": 5
+        },
+        "local": {
+          "miss40": 25,
+          "far40": 13,
+          "far90": 12,
+          "over100": 3
+        },
+        "improved": 6,
+        "worse": 5
+      }
+    },
+    "terrain": {
+      "plans": 2900,
+      "slots": 33060,
+      "hull": 962,
+      "rock": 306,
+      "border": 0,
+      "invalid": 1091,
+      "affectedShips": 15303,
+      "untouchedValid": 1809,
+      "localMoved": 1812,
+      "maxFromIdeal": 160,
+      "wholeMoved": 15153,
+      "wholeFailed": 8
+    },
+    "scale": {
+      "plans": 192,
+      "slots": 14880,
+      "hull": 125,
+      "rock": 44,
+      "border": 0,
+      "invalid": 126,
+      "affectedShips": 11063,
+      "untouchedValid": 66,
+      "localMoved": 753,
+      "maxFromIdeal": 376,
+      "wholeMoved": 2975,
+      "wholeFailed": 80
+    },
+    "angles": {
+      "plans": 1200,
+      "slots": 81200,
+      "hull": 791,
+      "rock": 242,
+      "border": 0,
+      "invalid": 801,
+      "affectedShips": 64452,
+      "untouchedValid": 399,
+      "localMoved": 4518,
+      "maxFromIdeal": 416,
+      "wholeMoved": 17109,
+      "wholeFailed": 526
+    }
+  },
+  "combat": {
+    "standard": {
+      "matches": 12,
+      "changed": [],
+      "flips": []
+    },
+    "customs": {
+      "matches": 48,
+      "changed": [
+        "shadow/12/6/line/move",
+        "shadow/12/6/line/attackMove",
+        "shadow/12/6/wedge/move",
+        "shadow/12/6/wedge/attackMove",
+        "shadow/12/6/column/move",
+        "shadow/12/6/column/attackMove",
+        "shadow/12/12/line/move",
+        "shadow/12/12/line/attackMove",
+        "shadow/12/12/wedge/move",
+        "shadow/12/12/wedge/attackMove",
+        "shadow/12/12/column/move",
+        "shadow/12/12/column/attackMove",
+        "haven/heavy/6/line/move",
+        "haven/heavy/6/line/attackMove",
+        "haven/heavy/6/wedge/move",
+        "haven/heavy/6/wedge/attackMove",
+        "haven/heavy/12/line/move",
+        "haven/heavy/12/line/attackMove",
+        "haven/heavy/12/wedge/move",
+        "haven/heavy/12/wedge/attackMove"
+      ],
+      "flips": [
+        {
+          "label": "shadow/12/6/column/move",
+          "from": 1,
+          "to": 0
+        },
+        {
+          "label": "haven/heavy/12/line/move",
+          "from": 1,
+          "to": 0
+        }
+      ]
+    }
+  }
+}

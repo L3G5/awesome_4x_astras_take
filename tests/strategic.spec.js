@@ -253,24 +253,27 @@ test('two quick touches spend only one turn, then the button is ready again',asy
   expect((await state(page)).turn).toBe(3);
 });
 
-test('version 1 replay loads on demand and never changes current combat or the save',async({page})=>{
-  const requests=[];
-  page.on('request',request=>{if(request.url().includes('/legacy-v1-'))requests.push(request.url());});
-  const before=await resume(page,'dominion',{reduced:true});
-  expect(before.battles[0].replay.version).toBe(1);
-  expect(requests).toHaveLength(0);
-  await choose(page,'log','log/battles','record/0','view-replay');
-  await page.locator('#highlights').selectOption('end');
-  await expect(page.locator('#moment')).toHaveText('Replay complete');
-  expect(requests).toHaveLength(1);
-  await choose(page,'watch-practice','battle-menu','delegate');
-  await expect(page.locator('.practice-compare')).toContainText('Practice from 00:00');
-  await choose(page,'leave-battle');
-  await expect(page.locator('#moment')).toHaveText('Replay complete');
-  await choose(page,'watch-report','view-replay','watch-report');
-  expect(requests).toHaveLength(1);
-  expect(await state(page)).toEqual(before);
-});
+for(const [version,checkpoint] of [[1,'dominion'],[2,'passage']]) {
+  test(`version ${version} replay loads on demand and never changes current combat or the save`, async({page})=>{
+    const requests=[];
+    page.on('request',request=>{if(request.url().includes('/legacy-v'))requests.push(request.url());});
+    const before=await resume(page,checkpoint,{reduced:true});
+    expect(before.battles[0].replay.version).toBe(version);
+    expect(requests).toHaveLength(0);
+    await choose(page,'log','log/battles','record/0','view-replay');
+    await page.locator('#highlights').selectOption('end');
+    await expect(page.locator('#moment')).toHaveText('Replay complete');
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toContain('/legacy-v'+version+'-');
+    await choose(page,'watch-practice','battle-menu','delegate');
+    await expect(page.locator('.practice-compare')).toContainText('Practice from 00:00');
+    await choose(page,'leave-battle');
+    await expect(page.locator('#moment')).toHaveText('Replay complete');
+    await choose(page,'watch-report','view-replay','watch-report');
+    expect(requests).toHaveLength(1);
+    expect(await state(page)).toEqual(before);
+  });
+}
 test('the optional gate battle yields to an idle colony after withdrawal',async({page})=>{
   await page.setViewportSize({width:320,height:568});
   await page.goto('./');

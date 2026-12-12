@@ -42,9 +42,11 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Steer formations from the keyboard and guide focus through the first lesson.
 - [x] Give each new tactical puzzle a separate mission result, a hint, practice and a retry.
 - [x] Compare job management, support, collision and navigation under normal play and edge cases.
-- [ ] Resolve stalled routes in large formations, verify replay compatibility and check placements near rocks.
+- [x] Resolve stalled routes in large formations, verify replay compatibility and check placements near rocks.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
-- [ ] Make it easy to start a specific battle from a link and to share a fleet setup.
+- [x] Make it easy to start a specific battle from a link and to share a fleet setup.
+- [ ] Give Colonies and the Logbook a current-turn completion list with receiving fleet names.
+- [ ] Show the service behind each appointment, correct promotion text and remember the ship in the ending.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
@@ -136,3 +138,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 19:44 — New [command trials](work/drills/) start in real battles at a turning point. Trial success has its own requirements. Run plan executes the player's orders through the end of a battle, while Delegate hands the fleet back to Auto. Tested campaign confirmation, queued orders reaching the recording, all three victories, missed goals, replays and returning to the campaign with Undo intact. The new journeys passed locally in all three engines.
 - 19:44 — Asked for a midgame colony workload review in work/colony-review/ and a review of ship stories in work/voyage-review/. Next up are [stalled ships](work/maneuver-review/) and [formation placement](work/placement-review/).
 - 19:47 — All 53 local Chromium journeys passed for the trials build, alongside lint, the rule tests and both compiled simulation checks.
+- 19:48 — The third simulator kept valid formation destinations unchanged across 3,788 previews. All 5,952 destinations sampled as groups were legal after repair. In a direct 18-ship Column on Drift belt the new match ended in 46.7 seconds. An old recording still took 110 seconds. Rebuilt the two previous binaries from source, reproduced their hashes and matched the three comparisons byte for byte.
+- 19:51 — Six tactical checks passed locally in Chromium, Firefox and WebKit. The turn-11 ECHO-1 and turn-17 Dominion checkpoints each load only the original simulator when viewing a recording. Rewind and Practice here keep prior outcomes. In separate [timed navigation](work/maneuver-review/) and [placement](work/placement-review/) checks a small number of congested ships still arrived late.
+- 19:52 — The [colony review](work/colony-review/) measured missing construction news on 705 of 850 turns with completions in the 4–8 world sample. The [voyage review](work/voyage-review/) found one service counter described as battles despite requiring damage and survival. Both reviews suggest ways to find and recognize individual crews.
+- 19:53 — All 288 linked custom matchups reproduced the chosen deployment and seed. New link checks passed locally on Chrome, Firefox and WebKit. An existing campaign still requires confirmation to replace. A one-tap link during a campaign leaves it in progress. Verified all 18 WebAssembly checks, the native binary and matching Node and browser results on two sizes.
+- 19:56 — All 57 local Chromium journeys passed with engine 3, archived replays and sharing. Verified that the share dialog keeps the current fleet order and returns to the same custom setup when clipboard access is unavailable.
+- 19:59 — [0.14.0 from 7586c60 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49018340349). All 53 checks passed on three browser engines before deployment and in Chrome on the public site.

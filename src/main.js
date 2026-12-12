@@ -6,6 +6,8 @@ import { createCampaign } from './campaign/state.js';
 import { initHelm } from '../work/helm/helm.js';
 import { assertCampaign } from '../work/saves/check.js';
 import { ADMIRALS } from './campaign/catalog.js';
+import { readLink } from './links.js';
+import { skirmish } from './battle/scenarios.js';
 import { openSkirmish } from './battle/lobby.js';
 import { startPatrol } from './battle/patrol-view.js';
 import { startDrill } from '../work/drills/drills.js';
@@ -239,7 +241,25 @@ document.addEventListener('pointerover',event=>{
   const el = event.target.closest('.entry, .admiral');
   if (event.pointerType === 'mouse' && el && !el.contains(event.relatedTarget)) sound.play('hover');
 });
+function openSharedStart() {
+  if(!location.hash) return;
+  const link=readLink(location.hash);
+  // A pasted link should never take over an active game. Consume the
+  // fragment once so reloading still goes to the title and autosave.
+  history.replaceState(history.state,'',location.pathname+location.search);
+  if(mode!=='title' || inDialog() || loading) {
+    toast('Open the link from the title screen or in a new tab.');
+    return;
+  }
+  if(!link) {toast('This starting link is incomplete or unrecognized.','error');return;}
+  if(link.campaign) screen.fromLink(link.campaign);
+  else if(link.lesson) game.battle({...skirmish(),lesson:true,scenario:'first'},null,game.title);
+  else game.skirmish(link);
+}
+
 applyPreferences();
 game.title();
+window.addEventListener('hashchange',openSharedStart);
+openSharedStart();
 if (loadError) toast(loadError,'error');
 initHelm().catch(()=>{});

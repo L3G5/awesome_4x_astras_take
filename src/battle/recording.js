@@ -1,4 +1,4 @@
-import { createBattleSync, HELM_VERSION, HZ, FORMATIONS, ORDERS, LIMITS } from '../../work/helm/helm.js';
+import { createBattleSync, HELM_VERSION, knownHelm, HZ, FORMATIONS, ORDERS, LIMITS } from '../../work/helm/helm.js';
 import { ARENAS, setupBattle } from './scenarios.js';
 import { BIOMES } from '../campaign/catalog.js';
 
@@ -66,7 +66,7 @@ const bounded=(n,max=2000)=>Number.isFinite(n)&&n>=0&&n<=max;
 const angle=n=>Number.isFinite(n)&&Math.abs(n)<=10;
 export function playableTape(result) {
   const t=result?.replay;
-  if (!t || ![1,HELM_VERSION].includes(t.version) || !Object.hasOwn(ARENAS,t.arena) || !BIOMES[t.biome] ||
+  if (!t || !knownHelm(t.version) || !Object.hasOwn(ARENAS,t.arena) || !BIOMES[t.biome] ||
       !Number.isInteger(t.biome) || !Number.isSafeInteger(t.seed) ||
       !Number.isInteger(t.ticks) || !bounded(t.ticks,ARENAS[t.arena].duration*HZ) || !t.ticks ||
       !Array.isArray(t.initial) || t.initial.length!==result.ships.length || t.initial.length>LIMITS.ships ||

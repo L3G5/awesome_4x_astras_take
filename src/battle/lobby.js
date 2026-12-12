@@ -3,6 +3,8 @@ import { ARENAS, SKIRMISHES, skirmish, sideName } from './scenarios.js';
 import { SHIPS, FACTIONS } from '../campaign/catalog.js';
 import { newPatrol, patrolBattle } from '../../work/patrol/patrol.js';
 import { challengeSelection, trialAt } from './trials.js';
+import { battleLink, FLEET_LIMIT } from '../links.js';
+import { offerLink } from '../ui/share.js';
 import './lobby.css';
 
 export function arenaPreview(config) {
@@ -37,12 +39,12 @@ export function openSkirmish(onStart, onBack = null, previous = null) {
     ['passage',SKIRMISHES.passage,'fleet'],
     ['custom',{name:'Custom battle',difficulty:'Build both fleets'},'settings'],
   ];
-  const fleetPicker = (side)=>`<section class="custom-team"><h4 class="${side==='red' ? 'red':'cyan'}">${side==='red'?'Opponent':'Your fleet'} · ${custom[side].length}/18</h4>
+  const fleetPicker = (side)=>`<section class="custom-team"><h4 class="${side==='red' ? 'red':'cyan'}">${side==='red'?'Opponent':'Your fleet'} · ${custom[side].length}/${FLEET_LIMIT}</h4>
     ${Object.entries(SHIPS).map(([type,ship])=>{
       const count = custom[side].filter(u=>u===type).length;
       return `<div class="custom-row">${shipArt(type)}<span>${ship.name}</span>
       ${tool('lobby-minus/'+side+'/'+type,'minus','Remove '+ (side==='red'?'enemy ':'')+ship.name,'small',!count?'disabled':'')}
-      <b>${count}</b>${tool('lobby-plus/'+side+'/'+type,'plus','Add '+(side==='red'?'enemy ':'')+ship.name,'small',custom[side].length>=18?'disabled':'')}</div>`;
+      <b>${count}</b>${tool('lobby-plus/'+side+'/'+type,'plus','Add '+(side==='red'?'enemy ':'')+ship.name,'small',custom[side].length>=FLEET_LIMIT?'disabled':'')}</div>`;
     }).join('')}</section>`;
   function render(focus = null) {
     const patrol=key==='patrol',trials=key==='trials';
@@ -69,7 +71,19 @@ export function openSkirmish(onStart, onBack = null, previous = null) {
           <label>Opponent<select id="opponent">${FACTIONS.slice(1).map((c,i)=>`<option value="${i+1}" ${i+1===custom.enemy?'selected':''}>${c.short}</option>`).join('')}</select></label></div>
           <p>${config.objective}</p><div class="custom-fleets">${fleetPicker('blue')}${fleetPicker('red')}</div></section>`}
       </div>`;
-    const el = panel({title:'Fleet battle',eyebrow:trials?'Standalone challenges':patrol?'Standalone patrol':'Standalone skirmish',size:'large lobby',body,focus,onBack,
+    const share={disabled:key==='custom' && !ready,open:()=>{
+      const scroll=$('.panel-content',el).scrollTop;
+      const back=()=>{
+        render('[data-act="share"]');
+        $('.panel-content').scrollTop=scroll;
+      };
+      const name=trials?trial.name:patrol?run.title:config.name;
+      const detail=trials?trial.goal:patrol?'Start the three-battle patrol from the first crossing.':
+        ARENAS[config.arena].name+' · '+config.ships.filter(u=>!u.side).length+' vs '+config.ships.filter(u=>u.side).length+
+        ' · '+sideName(config,1)+'. Both fleets start in their original order.';
+      offerLink({name,detail,fragment:battleLink(key,trial.id,custom),back,lesson:key==='first'});
+    }};
+    const el = panel({title:'Fleet battle',share,eyebrow:trials?'Standalone challenges':patrol?'Standalone patrol':'Standalone skirmish',size:'large lobby',body,focus,onBack,
       foot:`<span class="push muted">Campaign progress stays untouched.</span>${key==='first'?button('lobby-learn','Flight school','book','lesson-btn','title="Guided first battle"'):''}${button('lobby-start',(trials?'Take command ':patrol?'Start patrol ':'Deploy fleet ')+icon('arrow'),null,'primary big',key==='custom' && !ready?'disabled':'')}` });
     if(trials && matchMedia('(max-width:650px) and (orientation:portrait)').matches) {
       const content=$('.panel-content',el),intro=$('.challenge-list',el);
