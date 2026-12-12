@@ -15,6 +15,7 @@ import { mountMap } from './galaxy/view.js';
 let screen, incoming, loading = false, mode = 'title';
 const game = {
   campaign:null,
+  get keyboard(){return keyboardFocus;},
   practice,
   save() {
     if (!game.campaign) return false;
@@ -160,13 +161,41 @@ document.addEventListener('click',event=>{
     default: screen?.click?.(key,arg,more,event,el);
   }
 });
-let keyboardFocus = false;
-document.addEventListener('pointerdown',()=>{keyboardFocus=false;},true);
+// A second tap can fall on a costly command that just appeared under the
+// same finger. Keep repeated taps within one screen and dialog unaffected.
+let keyboardFocus=false, tap, touch=false, blocked=false;
+document.addEventListener('pointerdown',event=>{
+  keyboardFocus=false;
+  touch=event.pointerType==='touch';
+  blocked=false;
+  if(!touch || !tap || performance.now()-tap.time>360 ||
+      Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>24 ||
+      (tap.screen===screen && tap.panel===$('#panel[open]'))) return;
+  const act=event.target.closest('[data-act]')?.dataset.act;
+  if(!['simulate','withdraw','command-battle','command/retreat','end-turn','start','import-confirm'].includes(act) &&
+      !(mode==='battle' && event.target.tagName==='CANVAS')) return;
+  blocked=true;
+  event.preventDefault();
+  event.stopPropagation();
+},true);
+document.addEventListener('click',event=>{
+  if(!event.detail || !touch) return;
+  if(blocked) {event.preventDefault();event.stopPropagation();return;}
+  if(event.target.closest('button')) tap={x:event.clientX,y:event.clientY,time:performance.now(),screen,panel:$('#panel[open]')};
+},true);
 document.addEventListener('keydown',event=>{
-  if (event.key === 'Tab') keyboardFocus = true;
+  if(event.key==='Enter' && event.repeat && (event.target.closest('button') || inDialog())) {
+    event.preventDefault();event.stopPropagation();
+  }
+},true);
+document.addEventListener('keydown',event=>{
+  if (event.key === 'Tab' || event.key==='Enter') keyboardFocus = true;
   if (inDialog() || event.altKey || event.target.matches('input,textarea,select')) return;
   if (event.key === '?' && mode !== 'battle') { manual();return; }
-  if (event.target.closest('button') && (event.key === 'Enter' || (event.key === ' ' && keyboardFocus))) return;
+  if(mode==='map' && (event.ctrlKey || event.metaKey) && event.key==='Enter') {
+    event.preventDefault();if(!event.repeat) screen.click('end-turn');return;
+  }
+  if (event.target.closest('button') && (event.key === 'Enter' || (event.key === ' ' && keyboardFocus && mode !== 'battle'))) return;
   // Native Escape cancels a modal on this same keystroke if we open it below.
   if (event.key === 'Escape') event.preventDefault();
   screen?.key?.(event);

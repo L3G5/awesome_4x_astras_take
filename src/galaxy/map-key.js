@@ -1,6 +1,7 @@
 import { button, icon, escape as e, label, panel } from '../ui/common.js';
 import { FACTIONS } from '../campaign/catalog.js';
 import { known, relation, fleetOf, sensor, at, hostile, surveyed } from '../campaign/state.js';
+import { publicLane } from '../campaign/passage.js';
 import { isGate } from '../campaign/atlas.js';
 
 const powers=s=>s.factions.filter(f=>!f.eliminated && (!f.id || relation(s,0,f.id).met));
@@ -14,6 +15,7 @@ export function legend(s) {
 
 export function mapKey(s,v) {
   const chart=s.worlds.filter(w=>known(s,w.id)), f=fleetOf(s,v.fleet);
+  const pair=publicLane(s);
   const n=chart.filter(w=>w.buildings.includes('beacon')).length;
   const groups=powers(s).map(f=>({id:f.id,heading:flag(f.id)}));
   groups.push({id:-1,heading:'Independent systems'});
@@ -38,6 +40,7 @@ export function mapKey(s,v) {
         <span><i class="key-bar"></i> Visitor</span>
       </div>
       <p>Shaded regions group colonies by flag. Control applies to the worlds. Travel follows the lanes. A trade pact lets ships visit, and only war lets you capture a rival colony.</p>
+      <div class="row wrap">${button('tide','Tide routes','gate','small')}${pair?`<span class="cyan">Twin line · ${e(s.worlds[pair.to].name)} ↔ ${e(s.worlds[pair.from].name)}</span>`:''}</div>
       ${label('Locate a system',f?'Routing '+e(f.name):'Select to inspect')}
       ${registry}
       </div>`,foot:button('victory','View races','crown','ghost push')+button('close-panel','Return to map','back')});

@@ -59,6 +59,12 @@ function checkMap(s, world) {
     graph[b].add(a)
     return true
   }), 'A starlane is duplicated or has invalid endpoints.')
+  const links = s.worlds.filter(w => w.heritage?.link != null)
+  check(links.length <= 1, 'Only one public lane can be opened.')
+  if (links.length) {
+    const w = links[0], to = w.heritage.link
+    check(s.turn >= 11 && world(to) && graph[w.id].has(to), 'The public lane is missing its connection.')
+  }
   const seen = new Set([0])
   for (const n of seen) for (const to of graph[n]) seen.add(to)
   check(seen.size === s.worlds.length, 'The starlane network is incomplete.')
@@ -173,6 +179,11 @@ export function assertCampaign(s) {
   const world = n => int(n, 0, s.worlds.length - 1)
   checkMap(s, world)
   checkEmpires(s, world)
+  for (const w of s.worlds) {
+    if (w.heritage?.link == null) continue
+    check(s.factions[PLAYER].surveyed.includes(w.id) && s.factions[PLAYER].known.includes(w.heritage.link),
+      'The public lane has no survey.')
+  }
   checkFleets(s, world)
   const a = s.admiral
   const dated = e => record(e) && int(e.turn, 1, s.turn) && (e.world === null || world(e.world))

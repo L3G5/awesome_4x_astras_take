@@ -319,6 +319,8 @@
 }
 @media(max-width:365px){
  .resource i{display:none}
+ .resource b{white-space:nowrap}
+ .resource:last-child>.ico{display:none}
  .nav-item:last-child{display:none}
  .sheet-title .planet-art{width:37px}
  .sheet-title b{font-size:15px}
@@ -490,3 +492,7 @@ body[data-screen=map]>#toast{top:auto;bottom:119px;left:calc(50% - 106px);max-wi
  .chart-legend button{white-space:nowrap;gap:10px;padding:8px 10px;font-size:11px;min-height:40px}
 }
 @media(max-width:350px){.chart-legend .key-flag svg{display:none}}
+/* Leave room for system-enlarged text in the scrolling phone toolbar. */
+@media(max-width:860px) and (orientation:portrait){
+ #map-nav .nav-item,#map-nav .officer{min-width:max-content;padding-inline:5px}
+}

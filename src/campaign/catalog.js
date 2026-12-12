@@ -101,7 +101,7 @@ export const DISCOVERIES = {
     ['Read them', 'Gain 28 science and 14 credits.', {science:28,credits:14}],
   ] },
   engine: { name:'An engine in the dusk', story:'A tireless mechanism pulls bright threads from the corona. A young engineer offers to climb inside and change its pattern.', choices:[
-    ['Weave a new lane', 'Open a permanent gate at this system for the Concord.', {gate:true}],
+    ['Weave a private gate', 'Open a permanent gate at this system for the Concord.', {gate:true}],
     ['Sell the threads', 'Gain 65 credits.', {credits:65}],
   ] },
 };

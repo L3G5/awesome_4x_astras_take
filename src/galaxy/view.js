@@ -10,13 +10,14 @@ import { header, navigation, inspector, dock, objective } from './hud.js';
 import { debrief } from '../campaign/dispatches.js';
 import { travelStep } from '../../work/routes/travel.js';
 import { mapKey, legend } from './map-key.js';
+import { tide, previewLane } from './tide.js';
 import { colonies } from './holdings.js';
 import * as panels from './panels.js';
 import './galaxy.css';
 
 const events = {
   jump:'jump', settle:'reward', build:'build', repair:'confirm', diplomacy:'confirm',
-  research:'research', discover:'reward',rank:'reward',promise:'confirm',appoint:'reward',
+  research:'research', discover:'reward',rank:'reward',promise:'confirm',appoint:'reward',passage:'reward',
 };
 
 export function mountMap(game) {
@@ -49,7 +50,7 @@ export function mountMap(game) {
   if (!current && v.world!==0) chart.local(v.world,true);
   const compact = matchMedia('(max-width:860px), (max-height:530px)');
   const dockItems = ()=>$('.dock-items');
-  let keepFocus,turnCooldown;
+  let focusAction=false,turnCooldown;
   const lockTurn=locked=>{
     for(const node of $$('.galaxy [data-act="end-turn"]')) node.disabled=locked;
   };
@@ -77,11 +78,14 @@ export function mountMap(game) {
     if(turnCooldown) lockTurn(true);
     $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span>`;
     chart.set(s,v);
-    if (was?.world && known(s,+was.world)) chart.nodes.get(+was.world)?.focus({preventScroll:true});
-    if (keepFocus) {
-      const active = $$('button[data-act]').find(b=>b.dataset.act===keepFocus);
-      active?.focus({preventScroll:true});keepFocus=null;
+    if(game.keyboard && !inDialog()) {
+      const command=()=>$$('#inspector button.primary:enabled').find(b=>b.getClientRects().length);
+      const target=focusAction?command():was?.world && known(s,+was.world)?chart.nodes.get(+was.world):null;
+      const focus=target || $('.directive:enabled') || command() || $('#resources [data-act="menu"]');
+      focus?.focus({preventScroll:true});
+      if(target && target.closest('#inspector')) target.scrollIntoView({block:'nearest'});
     }
+    focusAction=false;
   }
   function save() {
     game.campaign=s; game.viewState={ state:s,view:v,undo };
@@ -102,7 +106,7 @@ export function mountMap(game) {
     closePanel();
     v.world=id;v.expanded=false;
     if (!follow) v.fleet=null;
-    render();chart.focus(id);
+    focusAction=true;render();chart.focus(id);
   }
   function selectFleet(id,manual=false) {
     const team=fleetOf(s,id);
@@ -162,7 +166,12 @@ export function mountMap(game) {
     else { undo.push(previous);if(undo.length>20) undo.shift(); }
     if (result.fleet) v.fleet=result.fleet;
     if (action.type==='settle') { v.fleet=null;v.world=previous.state.fleets.find(f=>f.id===action.fleet).at; }
+    if (action.type==='passage') {
+      v.world=action.to;v.fleet=null;
+      chart.fit();
+    }
     if (action.type==='jump') {
+      focusAction=true;
       const from=fleetOf(previous.state,action.fleet);
       v.world=result.next;v.fleet=from.id;
       chart.transit([from.at,result.next],from.ships[0].type);
@@ -249,7 +258,9 @@ export function mountMap(game) {
       case 'colonies': colonies(s,arg);break;
       case 'research': panels.research(s);break;
       case 'study': apply({type:'research',key:arg});break;
-      case 'tide': panels.tide(s);break;
+      case 'tide': tide(s);break;
+      case 'preview-lane': previewLane(s,id,other);break;
+      case 'passage': apply({type:'passage',from:id,to:other});break;
       case 'log': {
         const notice=debrief(s);
         if(notice?.unread && (!arg || arg==='battles')) {

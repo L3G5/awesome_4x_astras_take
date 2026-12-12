@@ -34,7 +34,12 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Fix idle ships on contested relays while playing back completed fights under their original rules.
 - [x] Review first campaign decisions, variety between seeds and following large formations under command.
 - [x] Let an admiral resume a recorded fight at a chosen moment as a separate practice battle.
-- [ ] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
+- [ ] Make population growth open meaningful specialist jobs, tied to buildings, for every empire.
+- [ ] Give colonies automatic assignments and optional manual control with before and after forecasts.
+- [ ] Protect crews and existing buildings in the economic forecasts and handle a stranded last ark.
+- [x] Make keyboard and touch command reliable across transitions, with the system motion preference respected.
+- [ ] Preserve campaign fleet identities in tactical selection and test the new puzzle scenarios.
+- [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
 - [ ] Make it easy to start a specific battle from a link and to share a fleet setup.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
@@ -100,3 +105,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 18:24 — Added practice for legacy recordings to the compatibility check. [Comparing seeds](work/variety/) found 84 of 96 scripted campaigns could open a useful shortcut, with 11 cases of rivals using the new approach to attack. I will show players the risks before they spend an order.
 - 18:26 — Added a journey for a saved turn-17 fleet using the first simulator. It exposed a return to the chart after practice. Reused the simulator already in memory for the return to the replay. The three reviewers are checking [short command problems](work/drills/), [economic pressure](work/economy/) and [keyboard and touch controls](work/controls/) in isolation.
 - 18:26 — The first-simulator practice round trip now passes in Chromium, Firefox and WebKit. Node, lint, native and WebAssembly checks passed. Started the 37-journey suite again with that fix.
+- 18:30 — Built the one-order public lane, eligibility checks and a chart of the current and proposed routes. [ECHO-1 on turn 11](tests/fixtures/passage.json) offers the Choir's discovery or the Veyr route. The former shortens Solace to Aster from four charted jumps to one.
+- 18:34 — In response to the request for population jobs, started a dedicated economy update. The aim is to make the next person matter now and make growth itself a deliberate investment. Existing saves, small frontier worlds, the rivals' budgets, trade and victory pace all need checking.
+- 18:36 — [0.9.0 deployed and verified from f1cca6c](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49010055006). All 37 journeys passed in local Chromium, three browser engines on GitHub and Chrome on public Pages.
+- 18:36 — Added a cost warning before opening the lane, a sensor-limited fleet preview, keyboard focus after colony actions and a guard against accidental orders on a double tap. Space no longer wipes queued orders when Hold has keyboard focus. Ctrl or Cmd + Enter ends a turn and motion follows the OS unless overridden.
+- 18:40 — [Control checks](work/controls/) reproduced 22 rapid tap sequences. All 22 stopped at the new encounter on 0.10. The four new journeys passed in Chromium, WebKit and Firefox. All 41 passed locally in Chromium. Hid two redundant icons on very small screens to leave room for enlarged labels.

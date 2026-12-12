@@ -1,6 +1,5 @@
 import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
-import { tideOpen, isGate, nextTide } from '../campaign/atlas.js';
 import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
 import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
@@ -19,7 +18,6 @@ import { encounter, refuge, captureText, commandLabel } from '../campaign/confli
 import './panels.css';
 
 const back = (title='Back')=>button('close-panel',title,'back','ghost');
-const jumpTo = (w,label = null)=>button('goto/'+w.id,label || e(w.name),'move','small');
 const badges = (ore,sci)=>`<span class="price">${icon('ore',15)}${ore} ${icon('science',15)}${sci}</span>`;
 const qty = (n,unit)=>`${n} ${unit}${n===1?'':'s'}`;
 
@@ -394,17 +392,6 @@ export function logbook(s,tab='history') {
     foot:back(s.victory?'Campaign results':'Return') });
 }
 
-export function tide(s) {
-  const gates=s.worlds.filter(w=>known(s,w.id)&&isGate(w,0));
-  panel({title:tideOpen(s)?'High tide':'The Broken Tide',eyebrow:'Gate network · Turn '+s.turn,
-    body:`<div class="stack">
-      <p class="lead">${tideOpen(s)?'The tide gates are open through turn '+(s.turn+Number(s.turn%6===5))+'.':'High tide begins on turn '+(s.turn+nextTide(s))+'.'}</p>
-      <p>Every six turns the gates connect distant worlds for two turns. Fly to any charted gate, then choose another as your destination. Each crossing costs one jump and one order.</p>
-      <p>Survey a gate to chart the network. Research Foldspace to use it at low tide for 10 credits per crossing.</p>
-      ${label('Known gates')}<div class="row wrap">${gates.map(w=>jumpTo(w)).join('')}</div></div>`,
-    foot:back('Return') });
-}
-
 function raceBoard(s) {
   const active=networks(s);
   if (!active.length) return '';
@@ -488,7 +475,7 @@ export function confrontation(s) {
   const fallback = !deployed ? 'Local guards defend for this battle only.' : safe===null ? 'No safe fallback. Ships that retreat will be lost.' : 'Fallback · '+e(s.worlds[safe].name);
   const posture = w.vault ? 'Gate encounter' : p.invasion ? (team?'Invasion':'Colony under attack') : team?'Fleet encounter':'Fleet intercepted';
   const retreat = team && p.from!==p.world && p.attack.length===1 && safe===p.from;
-  panel({title:`Battle of ${e(w.name)}`,eyebrow:posture+' · Turn '+pad(s.turn),size:'medium encounter',onBack:false,
+  panel({title:`Battle of ${e(w.name)}`,eyebrow:posture+' · Turn '+pad(s.turn),size:'medium encounter',onBack:false,focus:'#panel-title',
     body:`<div class="encounter-grid">${arenaPreview(config)}
       <div class="stack">${lineUp(config,0)}${lineUp(config,1)}</div>
       </div>
@@ -507,7 +494,7 @@ export function gameMenu(s) {
     body:`<div class="stack">
       ${button('skirmish','Standalone fleet battle','battle')}
       <div class="twocol">${button('guide','Field guide','book')+button('map-key','Map key','map')}</div>
-      ${button('settings','Settings','settings')}
+      <div class="twocol">${button('tide','Tide routes','gate')+button('settings','Settings','settings')}</div>
       <div class="twocol">${button('export','Export save','download')+button('import','Load save','folder')}</div>
       ${button('title','Return to title','exit','ghost')}
     </div>`,foot:back('Resume') });

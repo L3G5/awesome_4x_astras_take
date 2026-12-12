@@ -1,5 +1,6 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { FACTIONS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP } from './catalog.js';
+import { passage } from './passage.js';
 import { pathsFrom } from './atlas.js';
 import { promise, appoint } from './voyages.js';
 import { startConflict } from './conflict.js';
@@ -146,6 +147,7 @@ export function perform(s,action,id = 0) {
   const c = s.factions[id], w = s.worlds[action.world], fleet = fleetOf(s,action.fleet);
   if (action.fleet !== undefined && fleet?.owner !== id) return fail('Choose one of your fleets');
   switch (action.type) {
+    case 'passage': return id===PLAYER ? passage(s,action.from,action.to) : fail('Unavailable');
     case 'promise': return id===PLAYER ? promise(s,action.choice) : fail('Admiral unavailable');
     case 'appoint': return id===PLAYER ? appoint(s,action.target) : fail('Admiral unavailable');
     case 'research': {

@@ -296,3 +296,38 @@ test('the four opening studies fit together on a small phone and rotate with the
   await expect(page.locator('.tech-item.current')).toContainText('Active');
   expect((await state(page)).factions[0].orders).toBe(4);
 });
+test('public lanes on a phone preview both ports and survive travel, undo and a reload',async({page})=>{
+  const before=await resume(page,'passage',{reduced:true});
+  await choose(page,'menu','tide');
+  await expect(page.locator('.lane-choice')).toHaveCount(2);
+  await choose(page,'preview-lane/20/0');
+  await expect(page.locator('.lane-risk')).toContainText('Enemies at Aster can reach Solace');
+  await expect(page.locator('.lane-port').nth(0)).toContainText('Kite 2');
+  await expect(page.locator('.lane-port').nth(1)).toContainText('Beyond sensor range');
+  await expect(page.locator('.lane-summary')).toContainText('4 charted jumps become 1');
+  await expect(page.locator('.lane-origin')).toContainText('Choir · Sell the threads');
+  for(const [width,height] of [[320,568],[740,360],[390,844]]) {
+    await page.setViewportSize({width,height});
+    await expect(page.locator('.lane-risk')).toBeInViewport({ratio:.98});
+    await expect(act(page,'passage/20/0')).toBeInViewport({ratio:.98});
+  }
+  expect(await state(page)).toEqual(before);
+  await choose(page,'passage/20/0');
+  const linked=await state(page);
+  expect(linked.lanes.at(-1)).toEqual([20,0]);
+  expect(linked.factions[0].orders).toBe(before.factions[0].orders-1);
+  await choose(page,'fleet/27','menu','map-key');
+  await expect(page.locator('#panel')).toContainText('Twin line · Solace ↔ Aster');
+  await choose(page,'inspect/20','jump/27/20');
+  expect((await state(page)).fleets.find(f=>f.id===27).at).toBe(20);
+  await choose(page,'undo');
+  expect(await state(page)).toEqual(linked);
+  await choose(page,'undo');
+  expect(await state(page)).toEqual(before);
+  await choose(page,'menu','tide','preview-lane/20/0','passage/20/0');
+  await page.reload();
+  await choose(page,'continue','menu','tide');
+  await expect(page.locator('.lane-open')).toContainText('Open permanently');
+  await expect(page.locator('.lane-choice')).toHaveCount(0);
+  expect(await state(page)).toEqual(linked);
+});

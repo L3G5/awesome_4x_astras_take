@@ -1,4 +1,5 @@
 import { escape as e, icon, button, tool, statusIcon, signed, portrait, shipArt, planetArt, bar, label, pad, disabled, hint } from '../ui/common.js';
+import { offers, publicLane } from '../campaign/passage.js';
 import { voyageStatus, postName } from '../campaign/voyages.js';
 import { debrief } from '../campaign/dispatches.js';
 import { itinerary } from '../campaign/planning.js';
@@ -105,8 +106,21 @@ export function objective(s,v) {
     const idle=owned(s).find(site=>!site.project && Object.keys(CATALOG).some(key=>!blueprint(s,site,key).reason));
     if(idle) return task('build/'+idle.id,'industry','Build at '+e(idle.name),'An idle colony can start work');
   }
+  if (offers(s).length) return task('tide','gate','High tide · New lane','Preview a public shortcut');
   if (tideOpen(s)) return task('tide','gate','High tide',s.turn%6===0?'Last turn for gate jumps':'Two turns of gate travel');
   return task('tide','gate','The Broken Tide',`Gates open in ${nextTide(s)} turn${nextTide(s)!==1?'s':''}`);
+}
+
+function linkNote(s,w) {
+  const p=publicLane(s);
+  const other=p && (p.to===w.id?p.from:p.from===w.id?p.to:null);
+  const choices=p?[]:offers(s).filter(pair=>pair.from===w.id||pair.to===w.id);
+  if (other==null && !choices.length) return '';
+  const action=choices.length===1?'preview-lane/'+choices[0].from+'/'+choices[0].to:'tide';
+  return `<button data-act="${action}" class="world-memory">
+      <b>${icon('jump',17)} ${p?'Public lane to '+e(s.worlds[other].name):'Open a public lane'}</b>
+      <small>${p?'Permanent · Both directions':'Preview · High tide only'} ${icon('right',14)}</small>
+    </button>`;
 }
 
 export function fleetCandidate(s,w,preferred) {
@@ -254,7 +268,7 @@ export function inspector(s,v) {
     ${issue}
     ${lines}
     ${ordered ? body : ''}
-    ${detail}${danger}
+    ${detail}${danger}${linkNote(s,w)}
     ${w.post?`<div class="world-memory"><b>${icon('star',17)} ${postName(w.post)}</b></div>`:''}
     ${explored && w.heritage?.id===0 ? `<button data-act="memory/${w.id}" class="world-memory">
         <b>${icon('journal',17)} ${DISCOVERIES[w.heritage.key].name}</b>

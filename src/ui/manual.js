@@ -13,7 +13,8 @@ export function settings(back) {
       ${flag('autoPause','Pause on critical hull','Pause once per ship below 30% hull while you command.')}
       ${flag('autoMinor','Delegate minor invasions','Automatically simulate battles against a lone scout garrison. Results appear in the log.')}
       ${flag('shake','Impact shake','Brief camera movement when a ship is lost.')}
-      ${flag('reduced','Reduce motion','Disable interface animation, background drift and camera shake.')}`,
+      <label class="preference"><div>Motion<p>Reduced motion disables interface animation, background drift and camera shake.</p></div>
+        <select data-pref="motion">${[['system','System'],['reduce','Reduced'],['full','Full']].map(([key,label])=>`<option value="${key}" ${prefs.motion===key?'selected':''}>${label}</option>`).join('')}</select></label>`,
     foot:button('close-panel','Done','check','primary') });
   for (const input of $$('[data-pref]',el)) {
     input.oninput = ()=>{
@@ -21,7 +22,8 @@ export function settings(back) {
         input.nextElementSibling.value = input.value;
         prefs[input.dataset.pref] = Number(input.value)/100;
         prefs.muted = false; $('[data-pref="muted"]',el).checked = false;
-      } else prefs[input.dataset.pref] = input.checked;
+      } else if(input.dataset.pref==='motion') prefs.motion=input.value;
+      else prefs[input.dataset.pref] = input.checked;
       applyPreferences(); sound.unlock();
     };
     if (input.dataset.pref === 'effects') input.onchange = ()=>sound.play('confirm');
@@ -41,6 +43,7 @@ const guide = [
   ['Reading the map','Press 0 or use View all systems for borders. Gold diamonds mark beacons on small screens. Blue and red triangles mark friendly and hostile ships. A white dash marks a visitor. Press M or open Map key in the campaign menu for a list of charted systems.'],
   ['Plotting a course','Choose a fleet, then a world to preview the route. Use Jump or right-click the world to go there. On a long journey you move one lane at a time. Continue advances your plotted course. Scout groups have two jumps. Most fleets have one.'],
   ['The tide','Every six turns the old gates link for two turns. Survey a gate to chart them. During high tide, travel between gates in a single jump. Foldspace permits a closed crossing for 10 credits.'],
+  ['Public lane','Open Tide routes in the campaign menu. At high tide from turn 11, you can spend one order to link a shipyard to a distant discovery resolved by you or a trading partner. Review the old route and the ships in sensor range before deciding. The new lane works both ways forever. Enemies can use it.'],
   ['Economy','Each order funds one jump, landing, building project, diplomatic move, refit, split or merge. Research, discoveries, voyages and promotions are free. Science carries over. Credits pay upkeep. Running short costs a ship. Alloy pays for ships and infrastructure.'],
   ['Travel from Fleets','For an existing course, Travel shows the stops and maximum orders it will spend. It leaves one order free and pauses before fees, surveys, settlements or new decisions. Use Locate for a single jump or a different destination. Undo reverses one jump at a time.'],
   ['Ports and repair','A larger population adds production and building slots. Each ship repairs 24 hull per turn in a friendly port or 60 with a yard. New warships join a local combat fleet with room. A fleet holds 12 ships. Your empire supports 24 including construction.'],
@@ -69,8 +72,8 @@ const guide = [
   ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
  ]],
  ['Controls',[
-  ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, F to select the next ready fleet and Space to end the turn. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
-  ['Fleet battle','Space pauses. D arranges a deployment. A selects all. 1–9 recall groups. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X advances, T focuses, C escorts, V lists targets, H holds, E uses abilities and R regroups. Q queues the next order and Backspace clears waypoints. Press Escape for battle options.'],
+  ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, F to select the next ready fleet and Ctrl or Cmd + Enter to end the turn. Space also ends it when no keyboard button is focused. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
+  ['Fleet battle','Space pauses or resumes even with a button focused. Enter activates that button. D arranges a deployment. A selects all. 1–9 recall groups. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X advances, T focuses, C escorts, V lists targets, H holds, E uses abilities and R regroups. Q queues the next order and Backspace clears waypoints. Press Escape for battle options.'],
   ['On a phone','Tap a ship or use the ship roster if targets overlap. Tap empty space to move. Use two fingers to pan and pinch to zoom. Tap the minimap when zoomed in to move the camera. The full map button recenters the view. Landscape gives a wider field.'],
  ]],
 ];

@@ -156,7 +156,10 @@ export class Board {
       const d = this.drag;
       if (d.radar) {this.jumpRadar(p);return;}
       d.pos = p;
-      if (screenDistance(p,d.start) > (d.touch ? 11 : 5)) d.moved = true;
+      // A thumb can shift while lifting. Require a deliberate drag to
+      // redirect ships, especially when the whole fleet starts selected.
+      const threshold=d.touch ? (d.unit && !d.unit.side ? 22 : 11) : 5;
+      if (screenDistance(p,d.start) > threshold) d.moved = true;
       if (d.moved && (d.button === 1 || (d.touch && !d.unit && !this.handlers.aim()))) {
         d.panning = true;
         this.pan(p.x-old.x,p.y-old.y);

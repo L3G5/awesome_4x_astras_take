@@ -28,11 +28,13 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Political map | 0 for the full chart, M to list charted destinations, V for victory races | Tap View all systems. Map key is also in the campaign menu. |
-| Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
+| Campaign | F for a ready fleet, Ctrl/Cmd + Enter to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
 
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
+
+**A shortcut can work both ways.** At high tide from turn 11, look in Campaign menu → Tide routes. Once per campaign, spend an order to open a public lane between a shipyard and a distant discovery made by you or your trading partner. Compare the two routes and inspect the local traffic. Rivals can still use the shortcut after trade ends.
 
 **Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. The browser loads the original version of the simulator when watching earlier recordings. Older saves and very long order histories can have reports without a recording.
 
@@ -65,6 +67,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
+- [Keyboard and touch checks](work/controls/) reproduce rapid commands, focus, motion and large-text cases. [The map experiment](work/variety/) follows changes in trade and conquest after one new lane.
 - [Following a wing](work/combat-feel/) compares how ships, orders and impacts look in crowded fights on two screen sizes.
 - [Relay behavior](work/tactics-review/) records paired tactical trials on the current and previous simulator, along with effects on The Bell Run.
 - [Chart readability](work/chart-review/) and the [endgame review](work/final-review/) follow the overview through a real turn-17 decision. Exported saves reproduce the branches.

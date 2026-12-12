@@ -62,7 +62,7 @@ export function panel({ title,eyebrow,body,foot = '',size = '',onBack = null,foc
   el.className = size;
   el.setAttribute('aria-labelledby','panel-title');
   el.innerHTML = `<div class="panel-frame">
-      <header class="panel-head"><div>${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h2 id="panel-title">${title}</h2></div>
+      <header class="panel-head"><div>${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}<h2 id="panel-title"${focus==='#panel-title'?' tabindex="-1"':''}>${title}</h2></div>
       ${back === false ? '' : tool('close-panel','close','Close')}</header>
       <div class="panel-content">${body}</div>
       ${foot ? `<footer class="panel-foot">${foot}</footer>` : ''}
@@ -90,11 +90,16 @@ export function read(key, fallback) {
 export function write(key,value) {
   try { localStorage.setItem('tide.'+key,JSON.stringify(value)); return true; } catch { return false; }
 }
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const previous = read('preferences',{});
 export const prefs = {
-  music:.42, effects:.65, muted:false, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-  autoMinor:false, autoPause:true, shake:true, ...read('preferences',{}),
+  music:.42, effects:.65, muted:false, reduced:false,
+  autoMinor:false, autoPause:true, shake:true, ...previous,
+  motion:['system','reduce','full'].includes(previous.motion)?previous.motion:previous.reduced?'reduce':'system',
 };
+systemMotion.addEventListener('change',()=>{ if (prefs.motion==='system') applyPreferences(); });
 export function applyPreferences() {
+  prefs.reduced=prefs.motion==='system'?systemMotion.matches:prefs.motion==='reduce';
   document.documentElement.classList.toggle('reduce',prefs.reduced);
   sound.volume(prefs.muted ? 0 : prefs.music,prefs.muted ? 0 : prefs.effects);
   for (const el of $$('[data-act="mute"]')) {

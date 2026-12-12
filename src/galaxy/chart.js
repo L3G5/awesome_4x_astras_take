@@ -295,6 +295,7 @@ export class Chart {
     const lane = (a,b,express=false)=>{
       const knownA=known(s,a),knownB=known(s,b);
       if(!knownA && !knownB) return;
+      const publicRoute = !express && (s.worlds[a].heritage?.link===b || s.worlds[b].heritage?.link===a);
       const active = a === this.fleet?.at || b === this.fleet?.at;
       const highlighted=this.path.some((n,i)=>(n===a && this.path[i+1]===b)||(n===b && this.path[i+1]===a));
       const lit = a===this.view.world || b===this.view.world;
@@ -307,7 +308,15 @@ export class Chart {
         grad.addColorStop(0,'#8cadcd57');grad.addColorStop(1,'#8cadcd0e');
         c.strokeStyle=grad;c.setLineDash([3,6]);
       } else if (express) c.setLineDash([9,7]);
-      c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();c.setLineDash([]);
+      c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);
+      if (publicRoute) {
+        c.save();
+        c.lineWidth=8;c.strokeStyle='#07162cb0';c.stroke();
+        c.lineWidth=5.3;c.strokeStyle=highlighted?amber:active||lit?'#a1f1ff':'#6adcf3dc';c.stroke();
+        c.lineWidth=2.1;c.strokeStyle='#091629';c.stroke();
+        c.restore();
+      } else c.stroke();
+      c.setLineDash([]);
       if (highlighted || (active && !this.path.length)) {
         const sign=(highlighted ? this.path.indexOf(a) < this.path.indexOf(b) : a===this.fleet.at);
         const f = (phase*.3+.35)%1, k=sign ? f:1-f;

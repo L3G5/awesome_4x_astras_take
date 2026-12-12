@@ -1,0 +1,54 @@
+.tide-panel .panel-head .eyebrow,.lane-review .panel-head .eyebrow{letter-spacing:.1em}
+.lane-open,.lane-offers{display:grid;gap:11px;padding-bottom:16px;margin-bottom:6px;border-bottom:1px solid var(--edge)}
+.lane-open .row-label span,.lane-offers .row-label span{color:var(--cyan)}
+.lane-choice{display:grid;grid-template-columns:74px 1fr auto auto;gap:10px;align-items:center;border:1px solid var(--edge);border-radius:5px;padding:12px;text-align:left;background:#497bac11}
+.lane-choice:hover{border-color:var(--cyan);background:#6ee5ff09}
+.lane-choice,.lane-plan,.lane-port{min-width:0;overflow-wrap:anywhere}
+.lane-worlds{display:flex;align-items:center}
+.lane-worlds .planet-art{width:44px;flex:none}
+.lane-worlds .planet-art+.planet-art{margin-left:-15px;filter:drop-shadow(-3px 1px 3px #04111f)}
+.lane-choice strong{font-size:16px;font-family:var(--display)}
+.lane-choice small,.lane-origin small,.lane-port small{display:block;margin-top:4px;font-size:13px;color:var(--muted);letter-spacing:0;font-family:var(--body)}
+.lane-choice>svg{color:var(--gold)}
+.lane-distance{font:500 15px var(--mono);color:var(--cyan);text-align:right}
+.lane-plan{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:20px;align-items:center}
+.lane-diagram{margin:0;background:linear-gradient(#03132599,#081b31ab),url('/art/sky.webp') center/cover;border:1px solid var(--edge);border-radius:6px;overflow:hidden}
+.lane-diagram svg{display:block;width:100%}
+.lane-diagram figcaption{display:flex;justify-content:center;gap:18px;background:#061225a8;padding:8px;font-size:13px}
+.lane-port,.lane-risk,.lane-origin{display:flex;gap:12px;align-items:center}
+.lane-port{padding-block:5px}
+.lane-port .planet-art{width:58px;flex:none}
+.lane-port strong{font:600 20px var(--display)}
+.lane-review .lane-summary,.lane-review .lane-risk{font-size:15px;color:#c2d5e8}
+.lane-risk{padding:12px 14px;background:#ffbc7410;border:1px solid #ffbd7e44;border-radius:5px;line-height:1.5}
+.lane-risk svg,.lane-risk b{color:var(--gold)}
+.lane-origin{padding-block:6px;color:var(--muted)}
+.lane-origin strong{font-weight:500;color:#d3e4f3}
+.lane-review .panel-head h2{overflow-wrap:anywhere}
+@media(max-width:655px) and (orientation:portrait){
+ .lane-plan{grid-template-columns:1fr;gap:6px}
+ .lane-diagram svg{max-height:clamp(95px,21dvh,164px)}
+ .lane-plan .stack{gap:0}
+ .lane-port{padding-block:6px}
+ .lane-port .planet-art{width:39px}
+ .lane-port strong{font-size:16px}
+ .lane-port small{margin-top:2px}
+ .lane-choice{padding:10px;gap:7px;grid-template-columns:48px 1fr auto auto}
+ .lane-worlds .planet-art{width:31px}
+ .lane-choice strong{font-size:14px}
+ .lane-choice small,.lane-origin small,.lane-port small{font-size:12px}
+ .lane-choice .lane-distance{font-size:13px}
+ .lane-review .lane-summary,.lane-review .lane-risk{font-size:14px}
+}
+@media(max-width:370px){
+ .lane-choice{grid-template-columns:1fr auto auto}
+ .lane-worlds{display:none}
+ .lane-review .panel-foot{gap:4px}
+ .lane-review .panel-foot .btn{padding-inline:10px}
+}
+@media(max-height:525px){
+ .lane-diagram svg{max-height:120px}
+ .lane-port .planet-art{width:38px}
+ .lane-port strong{font-size:16px}
+ .lane-plan .stack{gap:0}
+}

@@ -66,7 +66,8 @@
  .lobby .panel-foot:has(.lesson-btn) .btn{flex:1;min-height:45px;padding-inline:5px;width:auto;font-size:14px}
 }
 @media(max-width:370px){
- .lobby .panel-foot:has(.lesson-btn) .btn{font-size:13px;gap:5px}
+ .lobby .panel-foot:has(.lesson-btn) .btn{font-size:13px;gap:5px;padding-inline:2px}
+ .lobby .panel-foot:has(.lesson-btn) .ico{display:none}
 }
 .vignette.bell:before{background-image:url('/art/bell.webp')}
 .patrol-intro .lead{margin-top:9px}
