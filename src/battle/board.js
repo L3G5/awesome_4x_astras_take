@@ -30,7 +30,7 @@ export class Board {
     this.handlers = handlers;
     this.controls();
   }
-  home() { this.zoom = 1; this.cx = WIDTH/2; this.cy = HEIGHT/2; }
+  home() { this.dirty=true; this.zoom = 1; this.cx = WIDTH/2; this.cy = HEIGHT/2; }
   resize() {
     const box = this.canvas.getBoundingClientRect();
     this.w = box.width; this.h = box.height;
@@ -46,6 +46,7 @@ export class Board {
   }
   get scale() { return this.base*this.zoom; }
   constrain() {
+    this.dirty=true;
     const left = Math.min(WIDTH/2,(this.tall ? this.h : this.w)/2/this.scale);
     const above = Math.min(HEIGHT/2,(this.tall ? this.w : this.h)/2/this.scale);
     this.cx = clamp(this.cx,left,WIDTH-left);
@@ -107,6 +108,9 @@ export class Board {
   }
   controls() {
     const canvas = this.canvas;
+    for(const type of ['pointerdown','pointerup','pointermove','pointerleave','pointercancel']) {
+      canvas.addEventListener(type,()=>{this.dirty=true;},{passive:true});
+    }
     const client = event=>{
       const b = canvas.getBoundingClientRect();
       return { x:event.clientX-b.left,y:event.clientY-b.top };
@@ -206,6 +210,7 @@ export class Board {
   render(now,selected,aim) {
     const { c,w,h,dpr,scale:sc } = this;
     if (!w || !h) return;
+    this.dirty=false;
     this.now = prefs.reduced ? 0 : now*.001;
     c.setTransform(dpr,0,0,dpr,0,0);
     c.clearRect(0,0,w,h);

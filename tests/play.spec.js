@@ -285,3 +285,47 @@ test.describe('Narrow phone',()=>{
     await expect(act(page,'new')).toBeVisible();
   });
 });
+test('The Bell Run carries ship damage, previews both choices and returns to a working campaign',async({page})=>{
+  await choose(page,'new','start','build/0','commission/0/lab','menu');
+  const saved=await state(page);
+  await choose(page,'skirmish','lobby-scenario/patrol','lobby-start','battle-menu','abandon-patrol');
+  await expect(page.locator('#panel-title')).toHaveText('Leave the patrol?');
+  await choose(page,'close-panel','delegate');
+  const kite=page.locator('[data-crew="1"]');
+  await expect(kite).toContainText('75 / 82');
+  await expect(page.locator('.patrol-ship.lost')).toHaveCount(1);
+  await choose(page,'patrol-watch','watch-report','close-panel','patrol-choice/escort');
+  await expect(kite).toContainText('75 / 82');
+  await expect(page.locator('[data-crew="7"]')).toContainText('Rook');
+  await choose(page,'patrol-back','patrol-choice/yard');
+  await expect(kite).toContainText('82 / 82');
+  await expect(page.locator('[data-crew="7"]')).toHaveCount(0);
+  await choose(page,'patrol-depart');
+  await expect(page.locator('.unit-card')).toHaveCount(5);
+  await expect(act(page,'unit/0')).toHaveAttribute('title',/\+6% damage/);
+  await choose(page,'battle-menu','delegate','patrol-choice/refit');
+  await expect(kite).toContainText('71 shield');
+  await choose(page,'patrol-back','patrol-choice/pilots','patrol-depart','battle-menu','delegate');
+  await expect(page.locator('#panel-title')).toHaveText('Rescue complete');
+  await expect(page.locator('.patrol-record button')).toHaveCount(3);
+  await expect(kite).toContainText('★★');
+  await choose(page,'patrol-report/0','view-replay','watch-report','close-panel','patrol-home');
+  await expect(page.locator('.galaxy')).toBeVisible();
+  expect(await state(page)).toEqual(saved);
+  await choose(page,'undo');
+  expect((await state(page)).worlds[0].project).toBeNull();
+});
+
+test.describe('Patrol on a phone',()=>{
+  test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('a withdrawal ends the run, a volunteer joins and leaving needs confirmation',async({page})=>{
+    await choose(page,'skirmish','lobby-scenario/patrol','lobby-start','command/retreat','battle-menu','delegate');
+    await expect(page.locator('#panel-title')).toHaveText('Patrol lost');
+    await choose(page,'patrol-again','battle-menu','delegate','patrol-abort','close-panel','patrol-choice/escort','patrol-depart');
+    await expect(page.locator('.units')).toContainText('Rook');
+    await expect(act(page,'unit/0')).toHaveAttribute('title',/75\/82 hull/);
+    await choose(page,'battle-menu','delegate','patrol-abort','leave-battle');
+    await expect(act(page,'new')).toBeVisible();
+    expect(await state(page)).toBeNull();
+  });
+});

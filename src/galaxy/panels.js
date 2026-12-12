@@ -1,4 +1,4 @@
-import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled } from '../ui/common.js';
+import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
 import { tideOpen, isGate, nextTide } from '../campaign/atlas.js';
 import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
@@ -48,10 +48,6 @@ export function settlement(s,id) {
     foot:`<span class="push row">${statusIcon('credits','15')}${statusIcon('orders','1 order')}</span>${back('Cancel')}` });
 }
 
-function vignette(index,sheet='voyages',caption='') {
-  return `<figure class="vignette ${sheet}" style="--tile-x:${index%2*100}%;--tile-y:${Math.floor(index/2)*50}%">
-    ${caption?`<figcaption>${caption}</figcaption>`:''}</figure>`;
-}
 const signalImage=key=>vignette(Object.keys(DISCOVERIES).indexOf(key),'signals');
 
 export function memory(s,id) {

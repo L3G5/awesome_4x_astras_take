@@ -29,7 +29,7 @@
 .custom-row .btn.tool{background-color:#ffffff0d;border-color:var(--edge)}
 @media(max-width:920px){
  .battle-lobby{display:block;overflow:visible}
- .battle-lobby nav{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:15px}
+ .battle-lobby nav{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:15px}
  .scenario{padding:8px;gap:7px;justify-content:center}
  .scenario b{font-size:14px}
  .scenario .i-right,.scenario small{display:none}
@@ -41,7 +41,6 @@
  .scenario{justify-content:start;padding:8px 5px;gap:6px;border-color:var(--edge);min-height:38px}
  .scenario b{font-size:13px}
  .scenario .ico{width:16px;height:16px}
- .scenario:last-child{grid-column:1/-1;justify-content:center}
  .lobby-top{gap:12px;grid-template-columns:44% 1fr;padding-bottom:12px}
  .lobby-intel .stack{gap:6px}
  .lobby-intel .stack .row-label,.lobby .panel-foot span{display:none}
@@ -68,4 +67,17 @@
 }
 @media(max-width:370px){
  .lobby .panel-foot:has(.lesson-btn) .btn{font-size:13px;gap:5px}
+}
+.vignette.bell:before{background-image:url('/art/bell.webp')}
+.patrol-intro .lead{margin-top:9px}
+.patrol-intro .vignette{max-height:220px}
+@media(max-width:650px){
+ .patrol-intro .vignette{aspect-ratio:2.5}
+ .patrol-intro .row-label{display:flex}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .patrol-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+ .patrol-intro .vignette{grid-row:1/3}
+ .patrol-intro p.gold{grid-column:1/-1}
+ .patrol-intro p{font-size:13px}
 }

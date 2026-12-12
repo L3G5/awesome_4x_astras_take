@@ -1,0 +1,26 @@
+{
+  "browser": "148.0.7778.96",
+  "seed": "Bell-17",
+  "phase": "won",
+  "battles": [
+    {
+      "name": "A bell in the static",
+      "phase": "choice",
+      "match": true
+    },
+    {
+      "name": "Pilgrim Yard",
+      "phase": "choice",
+      "match": true
+    },
+    {
+      "name": "Bring her home",
+      "phase": "won",
+      "match": true
+    }
+  ],
+  "unchanged": true,
+  "keys": [
+    "tide.campaign"
+  ]
+}

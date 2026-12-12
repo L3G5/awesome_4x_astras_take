@@ -25,7 +25,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Add multi-step tactical orders for fleet and individual command.
 - [x] Make individual targets and relay orders accessible by name and keyboard.
 - [ ] Measure repeated travel, then streamline long journeys without spending orders by surprise.
-- [ ] Add an independent patrol with branching choices, surviving ships and a final test of command.
+- [x] Add an independent patrol with branching choices, surviving ships and a final test of command.
 - [x] Verify a colony comparison, itinerary, pact warnings and voyage records across saves.
 - [x] Give players a hands-on way to learn tactical command.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
@@ -69,3 +69,6 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 17:14 — [Queue review](work/orders/review/) reproduced a destructive tap on narrow screens. Adding a waypoint moved Clear to where Queue used to be. Anchored the controls, corrected labels on merged ship routes and repaired the replay layout at 320 pixels.
 - 17:21 — First contact now offers Flight school. It watches the actual simulation for a scout order, engine boost, escort and fleet command, and pauses for the first exchange. The Targets list offers keyboard and touch selection by name. All four new browser journeys passed. Verified the queue placement across 11 phone layouts and adjusted notices away from the initial enemy line. Battle records now distinguish hands-on command, a handoff and Auto. Began testing diplomacy choices in work/treaties/.
 - 17:22 — All 22 Chromium browser journeys, lint, the Node suites and native simulator checks passed locally for 0.4.0. The unavailable self-escort row is now dimmed and marked Selected. Starting a frame timing review for 1×, 4× and paused play in work/performance/.
+- 17:29 — [0.4.0 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49003334408). Twenty-two journeys passed in all three engines and on public Pages in Chrome. [The Bell Run](work/patrol/) now has a playable menu entry, six illustrations, a brass bell cue, route previews and replayable dispatches. Seven patrol tests and two full browser journeys passed. The latter cover losses, withdrawals, abandoned routes, three battle reports and returning to an unchanged campaign with undo.
+- 17:29 — In one CPU-rendered Chromium trial the replay dropped to 19 fps while blurring the background. Removed the replay blur, reduced idle drawing in paused combat, and only redraw paused replays on input, resize or a visual change. Helm is measuring the new build.
+- 17:32 — The 0.5.0 build passed all 24 local browser journeys. Headless desktop replay improved from 14.6–18.4 to 53.9–60 redraws per second. The [comparison and limitations](work/performance/) include the setup for reproducing the measurement.

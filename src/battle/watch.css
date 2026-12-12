@@ -73,3 +73,6 @@
  .transport .btn,.transport select{min-height:31px;height:31px}
  .transport .row{gap:5px}
 }
+/* The replay covers the screen. Keep its animated canvas out of a full
+   viewport blur compositing pass, especially on high-DPI phones. */
+#panel.watch::backdrop{background:#020812eb;backdrop-filter:none}

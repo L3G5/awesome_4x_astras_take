@@ -7,6 +7,7 @@ import { initHelm } from '../work/helm/helm.js';
 import { assertCampaign } from '../work/saves/check.js';
 import { ADMIRALS } from './campaign/catalog.js';
 import { openSkirmish } from './battle/lobby.js';
+import { startPatrol } from './battle/patrol-view.js';
 import { mountBattle } from './battle/view.js';
 import { mountMap } from './galaxy/view.js';
 
@@ -30,9 +31,10 @@ const game = {
   title:()=>change('title',mountTitle),
   map:()=>ready(()=>change('map',mountMap)),
   battle:(config,finish,exit)=>ready(()=>change('battle',mountBattle,{ config,finish,exit })),
+  sortie:(config,exit)=>config.patrol ? startPatrol(game,exit) : game.battle(config,null,exit),
   skirmish:()=>{
     const origin = screen;
-    openSkirmish(config=>game.battle(config,null,()=>{
+    openSkirmish(config=>game.sortie(config,()=>{
       if (origin === screen) return;
       if (origin?.isMap) game.map();
       else game.title();

@@ -12,6 +12,8 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
+**For a short story**, choose **Fleet battle → The Bell Run**. Lead a patrol in search of a missing ferry across three fights. Repair at Pilgrim Yard or let a volunteer lead you through an asteroid belt. Experienced crews deal more damage, survivors keep their injuries and losses are permanent. You can preview both options at each stop. Finish in one sitting as leaving the patrol or reloading ends it.
+
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
@@ -57,6 +59,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
 - [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
+- [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - The [midgame study](work/midgame/) and [conflict review](work/conflict-review/) document repeated orders, tradeoffs and campaign corrections. [Saved checkpoints](tests/fixtures/) reproduce the specific turns used in browser tests.
 - Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

@@ -1,0 +1,624 @@
+{
+  "source": {
+    "./patrol.js": "261e392b20ea14e0",
+    "../helm/helm.wasm": "fcd3e390ec0504cd",
+    "../helm/helm.js": "75640ddfad917b54",
+    "../../src/battle/scenarios.js": "7d57f98ad20f9057",
+    "../../src/battle/recording.js": "9b232ec7a0beab96",
+    "./plans.mjs": "b806693b30831e26"
+  },
+  "seeds": [
+    "Bell-17"
+  ],
+  "plans": [
+    "delegate",
+    "line",
+    "wedge",
+    "flank",
+    "screen",
+    "wings",
+    "tack",
+    "focus",
+    "line/line/wings"
+  ],
+  "totals": {
+    "delegate": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 13,
+        "home": 5,
+        "time": 28
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 108,
+        "home": 4,
+        "time": 52
+      },
+      "yr": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 54
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 559,
+        "home": 4,
+        "time": 42
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 3,
+        "damage": 111,
+        "home": 3,
+        "time": 42
+      },
+      "er": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 34
+      },
+      "ep": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 49
+      }
+    },
+    "line": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 249,
+        "home": 6,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 52,
+        "home": 5,
+        "time": 37
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 224,
+        "home": 5,
+        "time": 32
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 7,
+        "damage": 232,
+        "home": 5,
+        "time": 29
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 187,
+        "home": 3,
+        "time": 33
+      },
+      "er": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 278,
+        "home": 3,
+        "time": 48
+      },
+      "ep": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 50
+      }
+    },
+    "wedge": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 57,
+        "home": 5,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 103,
+        "home": 4,
+        "time": 50
+      },
+      "yr": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 64
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 212,
+        "home": 3,
+        "time": 46
+      },
+      "escort": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 45
+      },
+      "er": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      },
+      "ep": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      }
+    },
+    "flank": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 57,
+        "home": 5,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 226,
+        "home": 5,
+        "time": 44
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 329,
+        "home": 5,
+        "time": 36
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 489,
+        "home": 3,
+        "time": 51
+      },
+      "escort": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 45
+      },
+      "er": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      },
+      "ep": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      }
+    },
+    "screen": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 179,
+        "home": 6,
+        "time": 25
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 88,
+        "home": 5,
+        "time": 37
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 227,
+        "home": 5,
+        "time": 36
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 112,
+        "home": 4,
+        "time": 32
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 2,
+        "damage": 248,
+        "home": 2,
+        "time": 45
+      },
+      "er": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 29
+      },
+      "ep": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 27
+      }
+    },
+    "wings": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 249,
+        "home": 6,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 157,
+        "home": 6,
+        "time": 31
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 11,
+        "home": 5,
+        "time": 28
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 8,
+        "damage": 223,
+        "home": 6,
+        "time": 27
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 187,
+        "home": 3,
+        "time": 33
+      },
+      "er": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 50
+      },
+      "ep": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 3,
+        "damage": 149,
+        "home": 1,
+        "time": 49
+      }
+    },
+    "tack": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 249,
+        "home": 6,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 52,
+        "home": 5,
+        "time": 37
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 151,
+        "home": 5,
+        "time": 32
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 7,
+        "damage": 155,
+        "home": 5,
+        "time": 29
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 140,
+        "home": 3,
+        "time": 28
+      },
+      "er": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 50
+      },
+      "ep": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 335,
+        "home": 3,
+        "time": 32
+      }
+    },
+    "focus": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 148,
+        "home": 4,
+        "time": 27
+      },
+      "yard": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 65
+      },
+      "yr": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      },
+      "yp": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      },
+      "escort": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 27
+      },
+      "er": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      },
+      "ep": {
+        "n": 0,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": null
+      }
+    },
+    "line/line/wings": {
+      "start": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 6,
+        "damage": 249,
+        "home": 6,
+        "time": 26
+      },
+      "yard": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 5,
+        "damage": 52,
+        "home": 5,
+        "time": 37
+      },
+      "yr": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 137,
+        "home": 4,
+        "time": 36
+      },
+      "yp": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 7,
+        "damage": 214,
+        "home": 5,
+        "time": 28
+      },
+      "escort": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 4,
+        "damage": 187,
+        "home": 3,
+        "time": 33
+      },
+      "er": {
+        "n": 1,
+        "w": 0,
+        "draw": 0,
+        "alive": null,
+        "damage": null,
+        "home": null,
+        "time": 50
+      },
+      "ep": {
+        "n": 1,
+        "w": 1,
+        "draw": 0,
+        "alive": 3,
+        "damage": 149,
+        "home": 1,
+        "time": 49
+      }
+    }
+  },
+  "records": {
+    "Bell-17": {
+      "delegate": "54-53--",
+      "line": "655744-",
+      "wedge": "54-5-··",
+      "flank": "5555-··",
+      "screen": "65562--",
+      "wings": "66584-3",
+      "tack": "65574-5",
+      "focus": "4-··-··",
+      "line/line/wings": "65474-3"
+    }
+  }
+}

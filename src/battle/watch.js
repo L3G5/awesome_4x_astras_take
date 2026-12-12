@@ -125,6 +125,7 @@ export function watchBattle(result,back) {
     elapsed=Math.max(0,Math.min(ticks,t));
     player.seek(elapsed);
     board.sim=player.sim;board.hover=null;
+    board.dirty=true;board.shake=0;
     board.fx=[];board.trails=board.sim.ships.map(()=>[]);
     if(player.tick===ticks) playing=false;
     display();
@@ -140,6 +141,7 @@ export function watchBattle(result,back) {
   }
   function play(now) {
     if(!el.isConnected)return;
+    const draw=playing || board.dirty || board.shake>.1;
     if(playing && last) {
       elapsed=Math.min(ticks,elapsed+Math.min(100,now-last)*speed*HZ/1000);
       if(Math.floor(elapsed)>player.tick) {
@@ -150,8 +152,10 @@ export function watchBattle(result,back) {
       if (player.tick>=ticks)playing=false;
     }
     last=now;
-    display();
-    board.render(now,selected,'');
+    if(draw) {
+      display();
+      board.render(now,selected,'');
+    }
     frame=requestAnimationFrame(play);
   }
   slider.oninput=()=>{playing=false;seek(+slider.value);};

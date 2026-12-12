@@ -46,6 +46,7 @@ const guide = [
   ['Sensors','Your colonies and fleets see ships up to one lane away. Charted worlds reveal their flag. Survey to learn their yields. Unknown forces may intercept you outside sensor range.'],
  ]],
  ['Battles',[
+  ['The Bell Run','Choose The Bell Run from Fleet battle for a three-battle patrol. Crews carry hull damage and earn up to two stars. Damaging the enemy and staying through a victory earns a star worth 6% more damage. After a win, preview either route before committing. Leaving or refreshing ends the patrol.'],
   ['Flight school','From Fleet battle, choose First contact and Flight school to practice at the central relay. Follow the gold markers at your own pace. Close the instruction strip to continue on your own.'],
   ['Plan while paused','You command the blue side. Start with all ships on Auto. Use the fleet button or a wing to select a group, or choose any hull on the map or roster. Drag a box or Shift-click for a custom selection. Orders affect only the highlighted ships.'],
   ['Arrange a deployment','Before starting, select a ship or group, choose a formation and press Arrange. Place it in the blue zone. Right-drag to set facing. An arranged group returns to Auto, ready for new orders. The reset arrow restores all starting positions and abilities.'],

@@ -104,3 +104,7 @@ export function applyPreferences() {
   }
   write('preferences',prefs);
 }
+export function vignette(index,sheet='voyages',caption='') {
+  return `<figure class="vignette ${sheet}" style="--tile-x:${index%2*100}%;--tile-y:${Math.floor(index/2)*50}%">
+    ${caption?`<figcaption>${caption}</figcaption>`:''}</figure>`;
+}

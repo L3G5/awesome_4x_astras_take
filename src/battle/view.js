@@ -11,6 +11,7 @@ import { wingName, groupEditor } from './groups.js';
 import { ARENAS, ordersText, sideName } from './scenarios.js';
 import { battleReport } from './report.js';
 import { describeBattle } from '../campaign/conflict.js';
+import { confirmExit } from './patrol-view.js';
 import { openSkirmish } from './lobby.js';
 import './battle.css';
 
@@ -56,7 +57,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     button('groups','Groups','split','wing-editor');
   $('#app').innerHTML = `<section class="combat">
       <header class="combat-header">
-        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
           <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
@@ -92,7 +93,7 @@ export function mountBattle(game,{ config,finish,exit }) {
           <div class="wings">${wingButtons()}</div>
           <div class="units" role="group" aria-label="Your ships">
             ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${FACTIONS[u.owner].short} · ${e(u.name)} · ${SHIPS[u.type].name}">
-              ${u.post?'<i class="ship-post" aria-label="'+postName(u.post)+'">'+icon('star',13)+'</i>':''}${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
+              ${u.post?'<i class="ship-post" aria-label="'+postName(u.post)+'">'+icon('star',13)+'</i>':config.patrol && u.rank?'<i class="ship-post" aria-label="Patrol rank '+u.rank+'">'+icon('star',12).repeat(u.rank)+'</i>':''}${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
               <small>Auto</small></button>`).join('')}
           </div>
         </div>
@@ -314,6 +315,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     }
   }
   function status(force=false) {
+    if (force) board.dirty=true;
     teach();
     const squad = selection(), ship = squad.length===1 ? squad[0] : null;
     const friendly = all().length;
@@ -359,7 +361,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       row.dataset.queued=String(pending);
       const small = $('small',row);
       if (small.textContent !== text) small.textContent = text;
-      row.title = `${FACTIONS[u.owner].short} · ${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}${u.post?' · '+postName(u.post):''}`;
+      row.title = `${FACTIONS[u.owner].short} · ${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}${u.post?' · '+postName(u.post):config.patrol && u.rank?' · +'+u.rank*6+'% damage':''}`;
       row.dataset.order = u.order;
     }
     for (const row of $$('.wing')) {
@@ -411,6 +413,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     board.render(performance.now(),new Set(),null);
     if (config.campaign) { finish(sim); return; }
     sound.scene(sim.winner === -1 ? 'map' : won ? 'victory':'defeat');
+    if (config.patrol) { finish(describeBattle(config,sim));return; }
     battleReport(describeBattle(config,sim));
   }
   function delegate() {
@@ -423,7 +426,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     panel({ title:'Battle paused',eyebrow:e(config.name),size:'compact',
       body:`<div class="stack"><p>${ordersText(config)}</p>
         ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')+button('delegate','Delegate remaining battle','auto')}
-        ${config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+        ${config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
       </div>`,
       foot:button('close-panel','Back to orders','back','primary'),
     });
@@ -485,11 +488,12 @@ export function mountBattle(game,{ config,finish,exit }) {
       }
       case 'delegate-confirm': delegate();break;
       case 'reset-battle':case 'rematch': game.battle(config,finish,exit);break;
+      case 'abandon-patrol':confirmExit(options);break;
       case 'leave-battle': exit?.();break;
       case 'leave-campaign':
         ask('Return to title?', 'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
         break;
-      case 'another': openSkirmish(spec=>game.battle(spec,null,exit),()=>battleReport(describeBattle(config,sim)),config);break;
+      case 'another': openSkirmish(spec=>game.sortie(spec,exit),()=>battleReport(describeBattle(config,sim)),config);break;
     }
   }
   function key(event) {
@@ -566,7 +570,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       }
       if (changed || now-statusAt>115) { status(changed);statusAt=now; }
     }
-    if (!paused || now-lastDraw >= 33) {
+    if (!inDialog() && (!paused || board.dirty || board.shake>.1 || now-lastDraw>=84)) {
       board.render(now,selected,aim);lastDraw=now;
     }
     frame = requestAnimationFrame(run);

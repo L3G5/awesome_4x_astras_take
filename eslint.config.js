@@ -1,7 +1,7 @@
 import globals from 'globals';
 
 export default [{
-  files: ['src/**/*.js','tests/**/*.js','scripts/**/*.mjs','work/helm/helm.js','work/audio/*.js','work/orders/*.js','work/saves/check.js'],
+  files: ['src/**/*.js','tests/**/*.js','scripts/**/*.mjs','work/helm/helm.js','work/audio/*.js','work/orders/*.js','work/saves/check.js','work/patrol/patrol.js'],
   languageOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',

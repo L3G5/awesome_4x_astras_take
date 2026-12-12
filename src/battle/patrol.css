@@ -1,0 +1,85 @@
+.patrol-page{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:26px}
+.patrol-brief,.patrol-right{display:flex;flex-flow:column;gap:17px;min-width:0}
+.patrol-brief .lead{color:var(--sand);font-size:16px}
+.patrol-brief .vignette{aspect-ratio:2.36}
+.patrol-plan{display:grid;grid-template-columns:minmax(132px,.62fr) minmax(0,1fr);gap:14px;align-items:center}
+.patrol-plan p{margin-top:5px}
+.patrol-plan .row-label{letter-spacing:.04em}
+.patrol-brief .twocol{gap:16px;grid-template-columns:1fr 1fr}
+.patrol-brief .lineup .spread{flex-wrap:wrap;gap:6px}
+.patrol-brief .lineup p{font-size:13px}
+.patrol-choices{display:grid;gap:8px}
+.btn.patrol-choice{min-height:86px;white-space:normal;justify-content:flex-start;text-align:left;
+ gap:14px;padding:12px 14px;background-color:#ffaa4409;border-color:#e0ac7059}
+.patrol-choice .ico,.patrol-choice strong{color:var(--gold)}
+.patrol-choice strong{font-size:17px;font-weight:550}
+.patrol-choice small{color:#ccdaec;display:block;font-size:13px;font-weight:400;line-height:1.45;margin-top:4px}
+.patrol-choice:hover{box-shadow:inset 2px 0 var(--gold)}
+.patrol-crew{display:grid;grid-template-columns:1fr 1fr;gap:8px 13px;margin:12px 0}
+.patrol-ship{display:flex;align-items:center;gap:6px;padding:9px 0;border-block-start:1px solid var(--edge)}
+.patrol-ship .ship-art{width:39px}
+.patrol-ship h4{font-size:14px}
+.patrol-ship .grade{color:var(--gold);font:500 11px var(--body)}
+.patrol-ship .spread{gap:0;flex-wrap:wrap}
+.patrol-ship small{font-size:11px;color:#b0c1d5}
+.patrol-ship .tiny{letter-spacing:0;font-size:10px;white-space:nowrap;font-weight:500}
+.patrol-ship .bar{height:3px;margin:5px 0}
+.patrol-ship.lost .ship-art{filter:grayscale(1);opacity:.55}
+.patrol-manifest>p{font-size:13px}
+.patrol-record{display:grid;gap:6px}
+.patrol-record .row-label{margin-bottom:5px}
+.patrol-record .row-label span+span{font-size:10px;letter-spacing:.04em}
+.patrol-record .btn{width:100%;text-align:left;justify-content:flex-start;font-size:13px}
+.patrol-record .btn .i-check{color:var(--green)}
+@media(max-width:960px){
+ .patrol-page{grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);gap:20px}
+ .patrol-ship .ship-art{display:none}
+ .patrol-ship h4{font-size:13px}
+ .patrol-ship .tiny{font-size:10px}
+ .patrol-record .row-label span+span{display:none}
+ .patrol-plan{grid-template-columns:42% auto}
+}
+@media(max-width:700px){
+ .patrol-page{display:flex;flex-direction:column;gap:24px}
+ .patrol-brief,.patrol-right{gap:12px}
+ .patrol-brief .vignette{aspect-ratio:2.8;max-height:23dvh}
+ .patrol-brief .lead{font-size:15px}
+ .btn.patrol-choice{padding:10px;gap:9px}
+ .patrol-choice strong{font-size:16px}
+ .patrol-choice small{line-height:1.4}
+ .patrol-ship h4{font-size:14px}
+ .patrol-record .btn{min-height:40px}
+ .patrol .panel-foot .btn{min-height:43px;gap:6px;padding-inline:8px}
+}
+@media(min-width:440px) and (max-width:700px){
+ .patrol-ship .ship-art{display:block}
+}
+@media(max-width:359px){
+ .patrol .panel-foot .btn{font-size:12px;padding-inline:8px;gap:5px}
+ .patrol .panel-foot .btn.ghost .ico{display:none}
+ .patrol-crew{column-gap:9px}
+ .patrol-ship h4{font-size:13px}
+ .patrol-ship small{font-size:10px}
+ .patrol-brief .lineup h4{font-size:14px}
+ .patrol-plan p{font-size:13px}
+ .patrol-brief .vignette figcaption{font-size:18px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .patrol .panel-head>div{display:flex;align-items:center;flex-flow:row-reverse wrap;gap:8px 16px}
+ .patrol .panel-head .eyebrow{display:block;letter-spacing:.08em;margin:0}
+ .patrol-page{display:flex;flex-direction:column}
+ .patrol-brief{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:10px 18px;align-items:center}
+ .patrol-brief .vignette{max-height:100px}
+ .patrol-brief .vignette figcaption{font-size:15px;padding:16px 8px 8px}
+ .patrol-brief .lead{font-size:13px}
+ .patrol-choices{grid-column:1/-1;grid-template-columns:1fr 1fr}
+ .btn.patrol-choice{min-height:auto;padding:9px;gap:8px}
+ .patrol-choice .i-right{display:none}
+ .patrol-choice strong{font-size:14px}
+ .patrol-choice small,.patrol-plan p{font-size:12px}
+ .patrol-brief .patrol-record,.patrol-brief .patrol-plan{grid-column:1/-1}
+ .patrol-plan{grid-template-columns:25% auto}
+ .patrol-brief .twocol{grid-column:1/-1}
+ .patrol-ship .ship-art{display:block}
+ .patrol-crew{grid-template-columns:repeat(3,1fr)}
+}

@@ -1,0 +1,1250 @@
+{
+  "source": {
+    "./patrol.js": "261e392b20ea14e0",
+    "../helm/helm.wasm": "fcd3e390ec0504cd",
+    "../helm/helm.js": "75640ddfad917b54",
+    "../../src/battle/scenarios.js": "7d57f98ad20f9057",
+    "../../src/battle/recording.js": "9b232ec7a0beab96",
+    "./plans.mjs": "b806693b30831e26"
+  },
+  "seeds": [
+    "Breakwater-1",
+    "Breakwater-2",
+    "Breakwater-3",
+    "Breakwater-4",
+    "Breakwater-5",
+    "Breakwater-6",
+    "Breakwater-7",
+    "Breakwater-8",
+    "Breakwater-9",
+    "Breakwater-10",
+    "Breakwater-11",
+    "Breakwater-12",
+    "Breakwater-13",
+    "Breakwater-14",
+    "Breakwater-15",
+    "Breakwater-16",
+    "Breakwater-17",
+    "Breakwater-18",
+    "Breakwater-19",
+    "Breakwater-20",
+    "Breakwater-21",
+    "Breakwater-22",
+    "Breakwater-23",
+    "Breakwater-24",
+    "Breakwater-25",
+    "Breakwater-26",
+    "Breakwater-27",
+    "Breakwater-28",
+    "Breakwater-29",
+    "Breakwater-30",
+    "Breakwater-31",
+    "Breakwater-32",
+    "Breakwater-33",
+    "Breakwater-34",
+    "Breakwater-35",
+    "Breakwater-36",
+    "Breakwater-37",
+    "Breakwater-38",
+    "Breakwater-39",
+    "Breakwater-40",
+    "Breakwater-41",
+    "Breakwater-42",
+    "Breakwater-43",
+    "Breakwater-44",
+    "Breakwater-45",
+    "Breakwater-46",
+    "Breakwater-47",
+    "Breakwater-48",
+    "Breakwater-49",
+    "Breakwater-50",
+    "Breakwater-51",
+    "Breakwater-52",
+    "Breakwater-53",
+    "Breakwater-54",
+    "Breakwater-55",
+    "Breakwater-56",
+    "Breakwater-57",
+    "Breakwater-58",
+    "Breakwater-59",
+    "Breakwater-60",
+    "Breakwater-61",
+    "Breakwater-62",
+    "Breakwater-63",
+    "Breakwater-64"
+  ],
+  "plans": [
+    "delegate",
+    "line",
+    "wedge",
+    "flank",
+    "screen",
+    "wings",
+    "tack",
+    "focus"
+  ],
+  "totals": {
+    "delegate": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.06,
+        "damage": 116.08,
+        "home": 5.06,
+        "time": 28.28
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 4.27,
+        "damage": 216.45,
+        "home": 4.27,
+        "time": 49.47
+      },
+      "yr": {
+        "n": 64,
+        "w": 17,
+        "draw": 0,
+        "alive": 4.88,
+        "damage": 184.24,
+        "home": 4.88,
+        "time": 45.8
+      },
+      "yp": {
+        "n": 64,
+        "w": 43,
+        "draw": 0,
+        "alive": 5.47,
+        "damage": 369.93,
+        "home": 3.77,
+        "time": 40.66
+      },
+      "escort": {
+        "n": 64,
+        "w": 28,
+        "draw": 0,
+        "alive": 3.11,
+        "damage": 227.32,
+        "home": 2.82,
+        "time": 43.3
+      },
+      "er": {
+        "n": 28,
+        "w": 8,
+        "draw": 0,
+        "alive": 4.38,
+        "damage": 256.63,
+        "home": 3.88,
+        "time": 31
+      },
+      "ep": {
+        "n": 28,
+        "w": 8,
+        "draw": 0,
+        "alive": 4.88,
+        "damage": 302.25,
+        "home": 2.5,
+        "time": 35.61
+      }
+    },
+    "line": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.86,
+        "damage": 221.67,
+        "home": 5.86,
+        "time": 24.89
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 4.95,
+        "damage": 105.55,
+        "home": 4.95,
+        "time": 38.14
+      },
+      "yr": {
+        "n": 64,
+        "w": 60,
+        "draw": 0,
+        "alive": 4.73,
+        "damage": 182.87,
+        "home": 4.73,
+        "time": 35.83
+      },
+      "yp": {
+        "n": 64,
+        "w": 60,
+        "draw": 0,
+        "alive": 6.6,
+        "damage": 233.78,
+        "home": 4.67,
+        "time": 32.48
+      },
+      "escort": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 3.59,
+        "damage": 164.61,
+        "home": 3.19,
+        "time": 36.2
+      },
+      "er": {
+        "n": 64,
+        "w": 25,
+        "draw": 0,
+        "alive": 3.6,
+        "damage": 177.04,
+        "home": 3.44,
+        "time": 40.66
+      },
+      "ep": {
+        "n": 64,
+        "w": 35,
+        "draw": 0,
+        "alive": 4.63,
+        "damage": 292.46,
+        "home": 2.49,
+        "time": 39.31
+      }
+    },
+    "wedge": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.28,
+        "damage": 95.08,
+        "home": 5.28,
+        "time": 25.98
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 4.3,
+        "damage": 105.61,
+        "home": 4.3,
+        "time": 46.67
+      },
+      "yr": {
+        "n": 64,
+        "w": 34,
+        "draw": 0,
+        "alive": 3.76,
+        "damage": 178.03,
+        "home": 3.76,
+        "time": 53.14
+      },
+      "yp": {
+        "n": 64,
+        "w": 59,
+        "draw": 0,
+        "alive": 4.98,
+        "damage": 275.27,
+        "home": 3.22,
+        "time": 42.92
+      },
+      "escort": {
+        "n": 64,
+        "w": 44,
+        "draw": 0,
+        "alive": 4.09,
+        "damage": 252.89,
+        "home": 3.77,
+        "time": 39.67
+      },
+      "er": {
+        "n": 44,
+        "w": 23,
+        "draw": 0,
+        "alive": 4.04,
+        "damage": 179.09,
+        "home": 3.74,
+        "time": 38.68
+      },
+      "ep": {
+        "n": 44,
+        "w": 29,
+        "draw": 0,
+        "alive": 4.62,
+        "damage": 272.59,
+        "home": 2.55,
+        "time": 37.7
+      }
+    },
+    "flank": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.28,
+        "damage": 95.08,
+        "home": 5.28,
+        "time": 25.98
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.02,
+        "damage": 168.66,
+        "home": 5.02,
+        "time": 42.2
+      },
+      "yr": {
+        "n": 64,
+        "w": 62,
+        "draw": 0,
+        "alive": 4.32,
+        "damage": 216.34,
+        "home": 4.32,
+        "time": 43.83
+      },
+      "yp": {
+        "n": 64,
+        "w": 62,
+        "draw": 0,
+        "alive": 5.02,
+        "damage": 265.73,
+        "home": 3.37,
+        "time": 43.94
+      },
+      "escort": {
+        "n": 64,
+        "w": 44,
+        "draw": 0,
+        "alive": 4.09,
+        "damage": 252.89,
+        "home": 3.77,
+        "time": 39.67
+      },
+      "er": {
+        "n": 44,
+        "w": 29,
+        "draw": 0,
+        "alive": 3.83,
+        "damage": 258.1,
+        "home": 3.59,
+        "time": 41.05
+      },
+      "ep": {
+        "n": 44,
+        "w": 25,
+        "draw": 0,
+        "alive": 4.16,
+        "damage": 317.24,
+        "home": 2.52,
+        "time": 43.5
+      }
+    },
+    "screen": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.58,
+        "damage": 150.55,
+        "home": 5.58,
+        "time": 25.94
+      },
+      "yard": {
+        "n": 64,
+        "w": 63,
+        "draw": 0,
+        "alive": 3.62,
+        "damage": 111.76,
+        "home": 3.62,
+        "time": 53.38
+      },
+      "yr": {
+        "n": 63,
+        "w": 34,
+        "draw": 0,
+        "alive": 4.62,
+        "damage": 123.59,
+        "home": 4.62,
+        "time": 31.52
+      },
+      "yp": {
+        "n": 63,
+        "w": 36,
+        "draw": 0,
+        "alive": 6.19,
+        "damage": 234.42,
+        "home": 4.28,
+        "time": 30.05
+      },
+      "escort": {
+        "n": 64,
+        "w": 61,
+        "draw": 0,
+        "alive": 3.84,
+        "damage": 173.59,
+        "home": 3.51,
+        "time": 37.17
+      },
+      "er": {
+        "n": 61,
+        "w": 34,
+        "draw": 0,
+        "alive": 4.32,
+        "damage": 200.79,
+        "home": 3.85,
+        "time": 37.21
+      },
+      "ep": {
+        "n": 61,
+        "w": 42,
+        "draw": 0,
+        "alive": 5.29,
+        "damage": 288.36,
+        "home": 3.1,
+        "time": 37.64
+      }
+    },
+    "wings": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.86,
+        "damage": 221.67,
+        "home": 5.86,
+        "time": 24.89
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.64,
+        "damage": 171.77,
+        "home": 5.64,
+        "time": 35.38
+      },
+      "yr": {
+        "n": 64,
+        "w": 62,
+        "draw": 0,
+        "alive": 5.34,
+        "damage": 47.71,
+        "home": 5.34,
+        "time": 33.31
+      },
+      "yp": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 6.88,
+        "damage": 219.08,
+        "home": 4.88,
+        "time": 30.13
+      },
+      "escort": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 3.59,
+        "damage": 164.61,
+        "home": 3.19,
+        "time": 36.2
+      },
+      "er": {
+        "n": 64,
+        "w": 28,
+        "draw": 0,
+        "alive": 3.36,
+        "damage": 174.86,
+        "home": 3,
+        "time": 40.7
+      },
+      "ep": {
+        "n": 64,
+        "w": 35,
+        "draw": 0,
+        "alive": 4.51,
+        "damage": 257.03,
+        "home": 2.31,
+        "time": 40.05
+      }
+    },
+    "tack": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 5.86,
+        "damage": 221.67,
+        "home": 5.86,
+        "time": 24.89
+      },
+      "yard": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 4.95,
+        "damage": 105.55,
+        "home": 4.95,
+        "time": 38.14
+      },
+      "yr": {
+        "n": 64,
+        "w": 59,
+        "draw": 0,
+        "alive": 4.81,
+        "damage": 192.19,
+        "home": 4.81,
+        "time": 36.11
+      },
+      "yp": {
+        "n": 64,
+        "w": 63,
+        "draw": 0,
+        "alive": 6.4,
+        "damage": 216.89,
+        "home": 4.51,
+        "time": 31.72
+      },
+      "escort": {
+        "n": 64,
+        "w": 62,
+        "draw": 0,
+        "alive": 3.37,
+        "damage": 139.81,
+        "home": 3.11,
+        "time": 36.19
+      },
+      "er": {
+        "n": 62,
+        "w": 14,
+        "draw": 0,
+        "alive": 2.57,
+        "damage": 136.21,
+        "home": 2.57,
+        "time": 39.76
+      },
+      "ep": {
+        "n": 62,
+        "w": 37,
+        "draw": 0,
+        "alive": 4.3,
+        "damage": 349.65,
+        "home": 2.51,
+        "time": 44.58
+      }
+    },
+    "focus": {
+      "start": {
+        "n": 64,
+        "w": 64,
+        "draw": 0,
+        "alive": 4.22,
+        "damage": 126.42,
+        "home": 4.22,
+        "time": 25.48
+      },
+      "yard": {
+        "n": 64,
+        "w": 33,
+        "draw": 0,
+        "alive": 3.42,
+        "damage": 216.18,
+        "home": 3.42,
+        "time": 51.52
+      },
+      "yr": {
+        "n": 33,
+        "w": 9,
+        "draw": 0,
+        "alive": 2.78,
+        "damage": 86.89,
+        "home": 2.78,
+        "time": 38.42
+      },
+      "yp": {
+        "n": 33,
+        "w": 11,
+        "draw": 0,
+        "alive": 3.82,
+        "damage": 358.82,
+        "home": 2.73,
+        "time": 35.52
+      },
+      "escort": {
+        "n": 64,
+        "w": 16,
+        "draw": 0,
+        "alive": 1.81,
+        "damage": 158.63,
+        "home": 1.63,
+        "time": 36.08
+      },
+      "er": {
+        "n": 16,
+        "w": 1,
+        "draw": 0,
+        "alive": 3,
+        "damage": 79,
+        "home": 3,
+        "time": 25.13
+      },
+      "ep": {
+        "n": 16,
+        "w": 1,
+        "draw": 0,
+        "alive": 2,
+        "damage": 211,
+        "home": 1,
+        "time": 25.88
+      }
+    }
+  },
+  "records": {
+    "Breakwater-1": {
+      "delegate": "54--2--",
+      "line": "6656435",
+      "wedge": "54353--",
+      "flank": "54343-2",
+      "screen": "6557435",
+      "wings": "6545415",
+      "tack": "66663--",
+      "focus": "3-··-··"
+    },
+    "Breakwater-2": {
+      "delegate": "64-42--",
+      "line": "6557545",
+      "wedge": "6557546",
+      "flank": "6648546",
+      "screen": "6557434",
+      "wings": "6667555",
+      "tack": "65572--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-3": {
+      "delegate": "64-6-··",
+      "line": "65574-3",
+      "wedge": "54-42--",
+      "flank": "55522--",
+      "screen": "6557444",
+      "wings": "6668442",
+      "tack": "65573-5",
+      "focus": "42---··"
+    },
+    "Breakwater-4": {
+      "delegate": "44---··",
+      "line": "542-2--",
+      "wedge": "54-3-··",
+      "flank": "5554-··",
+      "screen": "53--557",
+      "wings": "54-42--",
+      "tack": "54153--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-5": {
+      "delegate": "5555-··",
+      "line": "66573--",
+      "wedge": "6557545",
+      "flank": "665755-",
+      "screen": "6546556",
+      "wings": "66673--",
+      "tack": "66663-5",
+      "focus": "55-4-··"
+    },
+    "Breakwater-6": {
+      "delegate": "44---··",
+      "line": "65574-5",
+      "wedge": "54-53--",
+      "flank": "55553--",
+      "screen": "64434--",
+      "wings": "66574-6",
+      "tack": "65574-2",
+      "focus": "42---··"
+    },
+    "Breakwater-7": {
+      "delegate": "54-43--",
+      "line": "65574--",
+      "wedge": "54154-1",
+      "flank": "541-4-4",
+      "screen": "6556555",
+      "wings": "66684--",
+      "tack": "65563--",
+      "focus": "54-4-··"
+    },
+    "Breakwater-8": {
+      "delegate": "655754-",
+      "line": "66564-3",
+      "wedge": "5432-··",
+      "flank": "5446-··",
+      "screen": "6555557",
+      "wings": "6668423",
+      "tack": "66663--",
+      "focus": "44---··"
+    },
+    "Breakwater-9": {
+      "delegate": "6556667",
+      "line": "54252--",
+      "wedge": "54---··",
+      "flank": "5555-··",
+      "screen": "6445556",
+      "wings": "54252--",
+      "tack": "54161--",
+      "focus": "41---··"
+    },
+    "Breakwater-10": {
+      "delegate": "65561--",
+      "line": "54314-1",
+      "wedge": "65564-2",
+      "flank": "6657444",
+      "screen": "53--2--",
+      "wings": "53-54-1",
+      "tack": "54-32--",
+      "focus": "3-··-··"
+    },
+    "Breakwater-11": {
+      "delegate": "64-5-··",
+      "line": "6557446",
+      "wedge": "54-3545",
+      "flank": "5435543",
+      "screen": "63-4667",
+      "wings": "6667416",
+      "tack": "65573-3",
+      "focus": "4-··-··"
+    },
+    "Breakwater-12": {
+      "delegate": "54-44--",
+      "line": "6557554",
+      "wedge": "54-543-",
+      "flank": "555243-",
+      "screen": "53--2--",
+      "wings": "6668545",
+      "tack": "65473--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-13": {
+      "delegate": "44---··",
+      "line": "65573-5",
+      "wedge": "54344--",
+      "flank": "555544-",
+      "screen": "6446556",
+      "wings": "66673--",
+      "tack": "65573-5",
+      "focus": "4-··-··"
+    },
+    "Breakwater-14": {
+      "delegate": "44---··",
+      "line": "66563-4",
+      "wedge": "54-2-··",
+      "flank": "5555-··",
+      "screen": "6557556",
+      "wings": "66673-3",
+      "tack": "66663--",
+      "focus": "54--1--"
+    },
+    "Breakwater-15": {
+      "delegate": "54-51--",
+      "line": "6557546",
+      "wedge": "6556545",
+      "flank": "6657554",
+      "screen": "52---··",
+      "wings": "6668556",
+      "tack": "6557545",
+      "focus": "4-··-··"
+    },
+    "Breakwater-16": {
+      "delegate": "54-5-··",
+      "line": "6557545",
+      "wedge": "5435-··",
+      "flank": "5446-··",
+      "screen": "6547544",
+      "wings": "6667556",
+      "tack": "6557415",
+      "focus": "3-··-··"
+    },
+    "Breakwater-17": {
+      "delegate": "54-63--",
+      "line": "65573--",
+      "wedge": "6557668",
+      "flank": "6656626",
+      "screen": "6557556",
+      "wings": "66663--",
+      "tack": "6547415",
+      "focus": "5534532"
+    },
+    "Breakwater-18": {
+      "delegate": "65571--",
+      "line": "65574--",
+      "wedge": "6557546",
+      "flank": "6657543",
+      "screen": "6557436",
+      "wings": "6668422",
+      "tack": "65564--",
+      "focus": "43---··"
+    },
+    "Breakwater-19": {
+      "delegate": "54-43--",
+      "line": "65574-3",
+      "wedge": "54---··",
+      "flank": "5554-··",
+      "screen": "52--1--",
+      "wings": "66664-5",
+      "tack": "655742-",
+      "focus": "4-··-··"
+    },
+    "Breakwater-20": {
+      "delegate": "44---··",
+      "line": "65571--",
+      "wedge": "54-5-··",
+      "flank": "5543-··",
+      "screen": "52--2--",
+      "wings": "66571--",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-21": {
+      "delegate": "54-5-··",
+      "line": "65574-3",
+      "wedge": "5415545",
+      "flank": "5556552",
+      "screen": "53--3-5",
+      "wings": "6668415",
+      "tack": "65574-3",
+      "focus": "55352--"
+    },
+    "Breakwater-22": {
+      "delegate": "64-6-··",
+      "line": "54--3--",
+      "wedge": "6556666",
+      "flank": "6638646",
+      "screen": "6546666",
+      "wings": "54233--",
+      "tack": "54323--",
+      "focus": "42---··"
+    },
+    "Breakwater-23": {
+      "delegate": "44---··",
+      "line": "65572--",
+      "wedge": "54-63--",
+      "flank": "55443--",
+      "screen": "52--1--",
+      "wings": "65462--",
+      "tack": "6557535",
+      "focus": "4-··-··"
+    },
+    "Breakwater-24": {
+      "delegate": "44---··",
+      "line": "6557546",
+      "wedge": "54-2-··",
+      "flank": "5553-··",
+      "screen": "52--3--",
+      "wings": "6668546",
+      "tack": "65573-5",
+      "focus": "43---··"
+    },
+    "Breakwater-25": {
+      "delegate": "54-62--",
+      "line": "6557424",
+      "wedge": "54-52--",
+      "flank": "544-2--",
+      "screen": "53--3-5",
+      "wings": "66674-3",
+      "tack": "6557434",
+      "focus": "55351--"
+    },
+    "Breakwater-26": {
+      "delegate": "44---··",
+      "line": "542-1--",
+      "wedge": "6557656",
+      "flank": "6658657",
+      "screen": "6557658",
+      "wings": "54141--",
+      "tack": "54--3--",
+      "focus": "3-··-··"
+    },
+    "Breakwater-27": {
+      "delegate": "55462--",
+      "line": "65574--",
+      "wedge": "54-6-··",
+      "flank": "5543-··",
+      "screen": "52--2--",
+      "wings": "6668434",
+      "tack": "6557545",
+      "focus": "4-··-··"
+    },
+    "Breakwater-28": {
+      "delegate": "6556534",
+      "line": "65574--",
+      "wedge": "54-54--",
+      "flank": "55344--",
+      "screen": "52--3-2",
+      "wings": "66684-2",
+      "tack": "65574-5",
+      "focus": "4-··-··"
+    },
+    "Breakwater-29": {
+      "delegate": "6557-··",
+      "line": "6557425",
+      "wedge": "54-52--",
+      "flank": "55552--",
+      "screen": "51--3--",
+      "wings": "6668415",
+      "tack": "6557424",
+      "focus": "4-··-··"
+    },
+    "Breakwater-30": {
+      "delegate": "54---··",
+      "line": "54-52--",
+      "wedge": "54-5-··",
+      "flank": "5445-··",
+      "screen": "6-··431",
+      "wings": "54262--",
+      "tack": "54-53--",
+      "focus": "54-51--"
+    },
+    "Breakwater-31": {
+      "delegate": "54-5445",
+      "line": "65573--",
+      "wedge": "54--4-4",
+      "flank": "5436435",
+      "screen": "65564-1",
+      "wings": "66673--",
+      "tack": "65573-4",
+      "focus": "4-··-··"
+    },
+    "Breakwater-32": {
+      "delegate": "54-53--",
+      "line": "6557546",
+      "wedge": "5421424",
+      "flank": "5555433",
+      "screen": "53--434",
+      "wings": "6658555",
+      "tack": "6557545",
+      "focus": "54--1--"
+    },
+    "Breakwater-33": {
+      "delegate": "54-53-3",
+      "line": "65573--",
+      "wedge": "54-5444",
+      "flank": "5435442",
+      "screen": "6557444",
+      "wings": "66673--",
+      "tack": "6557546",
+      "focus": "55341--"
+    },
+    "Breakwater-34": {
+      "delegate": "54-5545",
+      "line": "54-3546",
+      "wedge": "5425-··",
+      "flank": "54-6-··",
+      "screen": "52--3--",
+      "wings": "5436556",
+      "tack": "54-3-··",
+      "focus": "3-··-··"
+    },
+    "Breakwater-35": {
+      "delegate": "54-4-··",
+      "line": "65574-4",
+      "wedge": "5415-··",
+      "flank": "5553-··",
+      "screen": "65572--",
+      "wings": "6667424",
+      "tack": "65573-1",
+      "focus": "55341--"
+    },
+    "Breakwater-36": {
+      "delegate": "6556667",
+      "line": "65472--",
+      "wedge": "54-53--",
+      "flank": "55453--",
+      "screen": "65573--",
+      "wings": "66682--",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-37": {
+      "delegate": "44---··",
+      "line": "6557535",
+      "wedge": "6556546",
+      "flank": "6656545",
+      "screen": "53--3--",
+      "wings": "6657555",
+      "tack": "65473-5",
+      "focus": "5523-··"
+    },
+    "Breakwater-38": {
+      "delegate": "64---··",
+      "line": "65572--",
+      "wedge": "54-62--",
+      "flank": "55512--",
+      "screen": "6557445",
+      "wings": "65462--",
+      "tack": "65573-5",
+      "focus": "4-··-··"
+    },
+    "Breakwater-39": {
+      "delegate": "54---··",
+      "line": "65573-2",
+      "wedge": "5546-··",
+      "flank": "5435-··",
+      "screen": "53--3--",
+      "wings": "66663--",
+      "tack": "65574--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-40": {
+      "delegate": "65572--",
+      "line": "6557433",
+      "wedge": "6557654",
+      "flank": "6657647",
+      "screen": "65473-4",
+      "wings": "666641-",
+      "tack": "65573--",
+      "focus": "53--1--"
+    },
+    "Breakwater-41": {
+      "delegate": "54-5-··",
+      "line": "6657547",
+      "wedge": "6556546",
+      "flank": "6647554",
+      "screen": "65572--",
+      "wings": "6667554",
+      "tack": "66673-4",
+      "focus": "41---··"
+    },
+    "Breakwater-42": {
+      "delegate": "54-23--",
+      "line": "65574--",
+      "wedge": "6556546",
+      "flank": "66475-6",
+      "screen": "6556557",
+      "wings": "66674--",
+      "tack": "6556414",
+      "focus": "55222--"
+    },
+    "Breakwater-43": {
+      "delegate": "44---··",
+      "line": "6557444",
+      "wedge": "54-4-··",
+      "flank": "5554-··",
+      "screen": "53--2--",
+      "wings": "6668426",
+      "tack": "65563-5",
+      "focus": "41---··"
+    },
+    "Breakwater-44": {
+      "delegate": "6557543",
+      "line": "6557434",
+      "wedge": "543--··",
+      "flank": "5545-··",
+      "screen": "6557444",
+      "wings": "6667445",
+      "tack": "65574-4",
+      "focus": "4-··-··"
+    },
+    "Breakwater-45": {
+      "delegate": "5556-··",
+      "line": "6557546",
+      "wedge": "5425-··",
+      "flank": "53-5-··",
+      "screen": "6445416",
+      "wings": "6667545",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-46": {
+      "delegate": "44---··",
+      "line": "65574-4",
+      "wedge": "54244-1",
+      "flank": "544542-",
+      "screen": "53--3-4",
+      "wings": "66684-2",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-47": {
+      "delegate": "44---··",
+      "line": "65573--",
+      "wedge": "54-4434",
+      "flank": "5553444",
+      "screen": "52--444",
+      "wings": "66683--",
+      "tack": "6557416",
+      "focus": "4-··-··"
+    },
+    "Breakwater-48": {
+      "delegate": "54-3445",
+      "line": "6656425",
+      "wedge": "54-1-··",
+      "flank": "5435-··",
+      "screen": "52---··",
+      "wings": "6667425",
+      "tack": "66663--",
+      "focus": "53--3--"
+    },
+    "Breakwater-49": {
+      "delegate": "44---··",
+      "line": "65573--",
+      "wedge": "543-4-4",
+      "flank": "543544-",
+      "screen": "6446657",
+      "wings": "66663--",
+      "tack": "65563-3",
+      "focus": "55321--"
+    },
+    "Breakwater-50": {
+      "delegate": "65572--",
+      "line": "6557546",
+      "wedge": "65563--",
+      "flank": "66573--",
+      "screen": "63-5556",
+      "wings": "6547546",
+      "tack": "65563-4",
+      "focus": "54--2--"
+    },
+    "Breakwater-51": {
+      "delegate": "65573--",
+      "line": "6557557",
+      "wedge": "6556545",
+      "flank": "6656526",
+      "screen": "51--3--",
+      "wings": "6668557",
+      "tack": "65573-4",
+      "focus": "4-··-··"
+    },
+    "Breakwater-52": {
+      "delegate": "44---··",
+      "line": "655643-",
+      "wedge": "54-44-5",
+      "flank": "5542433",
+      "screen": "52--3-2",
+      "wings": "66674--",
+      "tack": "6557424",
+      "focus": "42---··"
+    },
+    "Breakwater-53": {
+      "delegate": "65561--",
+      "line": "65573--",
+      "wedge": "6557556",
+      "flank": "6646543",
+      "screen": "65572--",
+      "wings": "66683--",
+      "tack": "6557546",
+      "focus": "4-··-··"
+    },
+    "Breakwater-54": {
+      "delegate": "54-53--",
+      "line": "65572--",
+      "wedge": "54-5445",
+      "flank": "554343-",
+      "screen": "51--667",
+      "wings": "66662--",
+      "tack": "65573--",
+      "focus": "42--1--"
+    },
+    "Breakwater-55": {
+      "delegate": "54-63--",
+      "line": "6557545",
+      "wedge": "54-53--",
+      "flank": "55543--",
+      "screen": "6556446",
+      "wings": "6668554",
+      "tack": "65573-1",
+      "focus": "54--3--"
+    },
+    "Breakwater-56": {
+      "delegate": "54-6-··",
+      "line": "65572--",
+      "wedge": "5424423",
+      "flank": "5553442",
+      "screen": "6446547",
+      "wings": "66672--",
+      "tack": "65574-5",
+      "focus": "54--3--"
+    },
+    "Breakwater-57": {
+      "delegate": "54-5-··",
+      "line": "6557546",
+      "wedge": "65574-3",
+      "flank": "664643-",
+      "screen": "6446436",
+      "wings": "6667546",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-58": {
+      "delegate": "44---··",
+      "line": "65573-3",
+      "wedge": "54-5-··",
+      "flank": "5543-··",
+      "screen": "65574-5",
+      "wings": "66683-2",
+      "tack": "65573-4",
+      "focus": "553--··"
+    },
+    "Breakwater-59": {
+      "delegate": "54---··",
+      "line": "65573--",
+      "wedge": "5433-··",
+      "flank": "5554-··",
+      "screen": "6444668",
+      "wings": "66673--",
+      "tack": "65573--",
+      "focus": "4-··-··"
+    },
+    "Breakwater-60": {
+      "delegate": "64-5-··",
+      "line": "54132--",
+      "wedge": "54-5-··",
+      "flank": "5554-··",
+      "screen": "52--2--",
+      "wings": "54362--",
+      "tack": "5414-··",
+      "focus": "42---··"
+    },
+    "Breakwater-61": {
+      "delegate": "6546-··",
+      "line": "655743-",
+      "wedge": "54-32--",
+      "flank": "54462--",
+      "screen": "6446668",
+      "wings": "66574--",
+      "tack": "65574-5",
+      "focus": "4-··-··"
+    },
+    "Breakwater-62": {
+      "delegate": "44---··",
+      "line": "65572--",
+      "wedge": "54-53--",
+      "flank": "55443--",
+      "screen": "6557415",
+      "wings": "66682--",
+      "tack": "65573-3",
+      "focus": "42---··"
+    },
+    "Breakwater-63": {
+      "delegate": "54-5-··",
+      "line": "54--546",
+      "wedge": "6556545",
+      "flank": "6657554",
+      "screen": "51---··",
+      "wings": "5416536",
+      "tack": "54-12--",
+      "focus": "42---··"
+    },
+    "Breakwater-64": {
+      "delegate": "6557-··",
+      "line": "65562--",
+      "wedge": "6557544",
+      "flank": "6657553",
+      "screen": "53--556",
+      "wings": "66662--",
+      "tack": "65573-5",
+      "focus": "4-··-··"
+    }
+  }
+}

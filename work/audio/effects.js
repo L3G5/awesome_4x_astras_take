@@ -7,7 +7,12 @@ const key = (note, delay, peak, length, pan = 0) =>
   tone(440 * 2 ** ((note - 69) / 12) / 330, 0, length, peak, delay, pan, .008, 'felt')
 const cue = (interval, ...parts) => ({interval, parts})
 
+// The ferry's bell has a low hum and two close, slightly detuned partials.
 const rack = {
+  bell: cue(1.5, air(.077,.087,0,0,.002,'brush'),
+    tone(293,293,2.5,.063,0,-.1,.003), tone(587,587,2.2,.09,0,.08,.003),
+    tone(588.7,588.7,1.9,.055,0,-.04,.003), tone(756,756,.88,.041,0,.1,.002),
+    tone(1201,1201,1.32,.037,0,-.08,.002),tone(1731,1731,.5,.027,0,.09,.002)),
   click: cue(.045, air(.054,.094,0,0,.002,'brush'), tone(420,315,.072,.071,0,0,.002)),
   hover: cue(.13, tone(677,631,.055,.027,0,0,.003), air(.044,.046)),
   open: cue(.12, air(.19,.084), tone(252,439,.194,.079), key(69,.052,.093,.28,.14)),
