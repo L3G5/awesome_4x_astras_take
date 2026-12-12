@@ -1,0 +1,380 @@
+import { $, $$, escape as e, button, tool, icon, panel, ask, toast, hint, closePanel, inDialog, sound, shipArt, prefs, timeText } from '../ui/common.js';
+import { FACTIONS, SHIPS } from '../campaign/catalog.js';
+import { createBattleSync, FORMATIONS } from '../../work/helm/helm.js';
+import { Board } from './board.js';
+import { SQUAD_NAMES, ARENAS, ordersText } from './scenarios.js';
+import { battleReport } from './report.js';
+import { describeBattle } from '../campaign/conflict.js';
+import { openSkirmish } from './lobby.js';
+import './battle.css';
+
+const commands = [
+  ['move','Move','move','M','Set a destination. The fleet fires on the move.'],
+  ['attackMove','Advance','battle','X','Stop to engage contacts along a route.'],
+  ['focus','Focus','focus','T','Pursue one enemy ship.'],
+  ['escort','Escort','escort','','Protect a friendly ship.'],
+  ['hold','Hold','hold','H','Defend current positions.'],
+  ['regroup','Regroup','regroup','R','Reform at the center of the selection.'],
+  ['auto','Auto','auto','G','Let the captains maneuver and use abilities.'],
+  ['retreat','Retreat','retreat','','Escape from your edge of the battlefield.'],
+];
+const names = Object.fromEntries(commands.map(([key,label])=>[key,label]));
+const prompts = {
+  move:'Choose a destination', attackMove:'Set an advance destination', focus:'Choose an enemy to pursue',
+  escort:'Pick the friendly ship to protect',
+};
+function orderButton([key,label,glyph,shortcut,desc]) {
+  return `<button data-act="command/${key}" class="battle-command" title="${desc}${shortcut ? ' ['+shortcut+']':''}" aria-label="${label}">
+    ${icon(glyph,20)}<span>${label}</span>${shortcut ? hint(shortcut):''}</button>`;
+}
+const speeds = [.5,1,2,4];
+const wingName = n=>SQUAD_NAMES[n] || 'Wing '+(n+1);
+const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria-pressed="${speed===1}">${speed}×</button>`;
+
+export function mountBattle(game,{ config,finish,exit }) {
+  const sim = createBattleSync(config);
+  const ours = sim.ships.filter(u=>u.side === 0);
+  const wings = [...new Set(ours.map(u=>u.squad))];
+  const all = ()=>ours.filter(u=>u.alive).map(u=>u.id);
+  const groups = new Map(wings.map(i=>[i,ours.filter(u=>u.squad===i).map(u=>u.id)]));
+  let selected = new Set(all()), paused = true, speed = 1, started = false, over = false, aim = '', formation = 'line', manual = false;
+  let feedbackTime = 0, frame, lastFrame = 0, statusAt = 0, lastDraw = 0;
+  const warnings = new Set();
+  const groupButton = (id,label,key)=>`<button data-act="wing/${id}" class="wing" aria-pressed="${id==='all'}">${icon(id==='all'?'fleet':'ship',17)}${label} ${hint(key)}</button>`;
+  $('#app').innerHTML = `<section class="combat">
+      <header class="combat-header">
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="scoreboard">
+          <div class="b-team blue-team"><span>Concord</span><b id="blue-score"></b></div>
+          <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
+          <div class="b-team red-team"><b id="red-score"></b><span>${FACTIONS[config.enemy].short}</span></div>
+        </div>
+        <div class="combat-tools"><div class="speed-switch">${speeds.map(speedButton).join('')}</div>
+        ${button('pause','Begin','play','primary','id="pause" title="Begin battle [Space]"')}${tool('battle-menu','menu','Battle options')}</div>
+      </header>
+      <div class="theatre">
+        <canvas id="battle-board" aria-label="Fleet battlefield. Use the ship roster to select a ship, then choose orders."></canvas>
+        <div class="target-text">${icon(sim.goal?'beacon':'battle',17)}
+          <span>${sim.goal ? (sim.points.length===1 ? 'Hold the relay' : 'Capture relays') + ' · '+sim.goal+' pts' : 'Defeat the enemy fleet'}</span>
+        </div>
+        <div class="instant-message" id="battle-notice" role="status"></div>
+        <div class="battle-hint" id="b-hint"></div>
+        <div class="b-camera">${tool('b-zoom-in','plus','Zoom in')+tool('b-home','full','Fit battlefield')+tool('b-zoom-out','minus','Zoom out')}</div>
+      </div>
+      <section class="bridge" aria-label="Fleet orders">
+        <div class="b-roster">
+          <div class="wings">${groupButton('all','Fleet','A')}${wings.map(i=>groupButton(i,wingName(i),i+1)).join('')}</div>
+          <div class="units" role="group" aria-label="Your ships">
+            ${ours.map(u=>`<button data-act="unit/${u.id}" data-unit="${u.id}" class="unit-card" title="${e(u.name)} · ${SHIPS[u.type].name}">
+              ${shipArt(u.type)}<span class="unit-label">${e(u.name)}</span><span class="unit-health"><i></i><i></i></span>
+              <small>Auto</small></button>`).join('')}
+          </div>
+        </div>
+        <div class="b-command">
+          <div id="selection"></div>
+          <div class="order-list">${commands.map(orderButton).join('')}</div>
+          <div class="specials">
+            <button data-act="formation" id="formation" aria-label="Formation"></button>
+            <button data-act="ability" id="ability" aria-label="Activate ability" title="Use ready abilities [E]"></button>
+          </div>
+        </div>
+      </section>
+    </section>`;
+  const unitRows = $$('.unit-card');
+  const orderRows = $$('.battle-command');
+  const board = new Board($('#battle-board'),sim,config,{ select,tap,ground });
+  const selection = ()=>Array.from(selected,id=>sim.ships[id]).filter(u=>u?.alive);
+  const setText = (sel,value)=>{
+    const node = $(sel);
+    if (node.textContent !== String(value)) node.textContent = value;
+  };
+  const orderState = (node,val)=>{ if (node.getAttribute('aria-pressed') !== String(val)) node.setAttribute('aria-pressed',val); };
+  const toggle = ()=>{
+    if (over) return;
+    paused = !paused;
+    if (!started && !paused) sound.play('deploy');
+    started = true;
+    status(true);
+  };
+  const announce = (message,kind='')=>{
+    const box = $('#battle-notice'); box.textContent = message;box.className = 'instant-message show '+kind;
+    feedbackTime = performance.now()+2600;
+  };
+  function select(ids,add = false) {
+    if (over) return;
+    const newSet = add ? new Set(selected) : new Set();
+    for (const id of ids) {
+      const u = sim.ships[id];
+      if (!u || u.side || !u.alive) continue;
+      if (add && newSet.has(id)) newSet.delete(id);
+      else newSet.add(id);
+    }
+    selected = newSet;
+    aim = '';
+    if (selected.size) sound.play('select');
+    status(true);
+  }
+  function issue(which,options = {}) {
+    if (!selected.size || over) return;
+    const count = sim.order(selected,which,{...options,formation});
+    if (!count) { announce('Choose a different target');return; }
+    manual = true;
+    aim = '';
+    sound.play('order');
+    status(true);
+  }
+  function tap(u,add,right) {
+    if (over) return;
+    if (u.side) {
+      if (aim==='escort') return announce('Escort a friendly ship');
+      issue('focus',{target:u.id});
+    } else if (aim==='escort' || right) issue('escort',{target:u.id});
+    else if (aim==='focus') announce('Pick a red ship to focus');
+    else select([u.id],add);
+  }
+  function ground(p,heading) {
+    if (over) return;
+    if (!selected.size) return announce('Select a ship or the whole fleet first');
+    if (aim==='focus'||aim==='escort') return announce(prompts[aim]);
+    issue(aim==='attackMove' ? 'attackMove':'move',{ ...p,heading });
+  }
+  function orderMode(which) {
+    if (prompts[which]) {
+      aim = which === aim ? '' : which;
+      status(true);
+    } else issue(which);
+  }
+  function wing(id) {
+    const ids = id==='all' ? all() : groups.get(+id) || [];
+    select(ids);
+    if (selection().length) board.reveal(selection()[0]);
+  }
+  function ability() {
+    if (!selected.size) return;
+    const count = sim.ability(selected);
+    if (!count) { announce('Abilities recharging');return; }
+    manual = true;
+    announce(count === 1 ? 'Ability engaged' : count+' abilities engaged','good');
+    status(true);
+  }
+  function changeSpeed(n) {
+    speed = n;
+    for (const el of $$('.speed')) orderState(el,+el.dataset.act.split('/')[1]===n);
+  }
+  function status(force=false) {
+    const squad = selection(), ship = squad.length===1 ? squad[0] : null;
+    const friendly = all().length;
+    const enemy = sim.ships.filter(u=>u.side && u.alive).length;
+    setText('#clock',timeText(Math.max(0,Math.ceil(sim.duration-sim.time))));
+    setText('#blue-score',sim.goal ? Math.floor(sim.score[0]) : friendly);
+    setText('#red-score',sim.goal ? Math.floor(sim.score[1]) : enemy);
+    const scope = $('#selection');
+    const order = squad.every(u=>u.order===squad[0].order) ? names[squad[0]?.order] : 'Mixed orders';
+    const wingIndex = [...groups].find(([i,ids])=>ids.filter(id=>sim.ships[id]?.alive).length === squad.length && squad.every(u=>ids.includes(u.id)))?.[0];
+    const title = !squad.length ? 'Select ships' : ship ? ship.name : squad.length===friendly ? 'Entire fleet' : wingIndex !== undefined ? wingName(wingIndex) : 'Selection';
+    const detail = ship ? `${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
+    const desc = squad.length ? `<b>${e(title)}</b><span>${detail} · ${order}</span>` : '<b>Select ships</b><span>Choose a fleet or ship</span>';
+    if (scope.innerHTML !== desc) scope.innerHTML=desc;
+    for (const [i,row] of unitRows.entries()) {
+      const u = ours[i];
+      orderState(row,selected.has(u.id));
+      row.disabled = !u.alive;
+      row.classList.toggle('low',u.hp/u.maxHp<.3);
+      const [shield,health] = $$('i',row);
+      shield.style.width = Math.round(100*u.shield/Math.max(1,u.maxShield))+'%';
+      health.style.width = Math.round(100*u.hp/u.maxHp)+'%';
+      const text = u.escaped ? 'Escaped' : u.alive ? names[u.order] : 'Lost';
+      const small = $('small',row);
+      if (small.textContent !== text) small.textContent = text;
+      row.title = `${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}`;
+      row.dataset.order = u.order;
+    }
+    for (const row of $$('.wing')) {
+      const key = row.dataset.act.split('/')[1];
+      orderState(row,!!squad.length && (key==='all' ? squad.length===friendly : squad.length< friendly && Number(key)===wingIndex));
+      row.disabled = key==='all' ? !friendly : !groups.get(+key)?.some(id=>sim.ships[id]?.alive);
+    }
+    for (const row of orderRows) {
+      row.disabled = !squad.length;
+      const orderKey = row.dataset.act.split('/')[1];
+      orderState(row,aim ? orderKey===aim : !!squad.length && squad.every(u=>u.order===orderKey));
+    }
+    const active = squad.filter(u=>u.abilityCooldown<=0).length;
+    const name = ship ? ship.ability : 'Abilities';
+    const cooldown = Math.ceil(Math.min(...squad.map(u=>u.abilityCooldown)));
+    const abilityText = `${icon('skill',17)}<span>${name}</span><b>${active ? (ship ? 'E':active+'/'+squad.length) : squad.length?cooldown+'s':'–'}</b>`;
+    const abilityButton = $('#ability');
+    if (force || abilityButton.dataset.text !== abilityText) {
+      abilityButton.innerHTML=abilityText;
+      abilityButton.dataset.text=abilityText;
+      abilityButton.title = ship ? ship.description+' [E]' : 'Trigger ready abilities on selected ships [E]';
+    }
+    abilityButton.disabled = !active;
+    if (force) {
+      const pause = $('#pause');
+      pause.innerHTML = icon(paused?'play':'pause',17)+'<span>'+(!started?'Begin':paused?'Resume':'Pause')+'</span>'+hint('Space');
+      pause.title = (paused?'Resume':'Pause')+' battle [Space]';
+      pause.classList.toggle('primary',paused);
+      $('#formation').innerHTML = icon(formation,18)+`<span>${formation}</span>`+icon('up',14);
+      $('#formation').disabled = selected.size<2;
+      $('.combat').classList.toggle('paused',paused);
+      const cue = $('#b-hint');
+      const body = aim ? prompts[aim] : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+      cue.innerHTML = (paused ? `<strong>${started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
+      cue.hidden = !paused && !body;
+    }
+  }
+  function finishBattle() {
+    if (over) return;
+    over = true;paused = true;
+    status(true);
+    const won = sim.winner === 0;
+    sound.play(won ? 'win' : 'lose');
+    board.render(performance.now(),new Set(),null);
+    if (config.campaign) { finish(sim); return; }
+    sound.scene(won ? 'victory':'defeat');
+    battleReport(describeBattle(config,sim));
+  }
+  function delegate() {
+    closePanel();
+    sim.resolve(); finishBattle();
+  }
+  function options() {
+    if (over) return;
+    paused = true; status(true);
+    panel({ title:'Battle paused',eyebrow:e(config.name),size:'compact',
+      body:`<div class="stack"><p>${ordersText(config)}</p>
+        ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')+button('delegate','Delegate remaining battle','auto')}
+        ${config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+      </div>`,
+      foot:button('close-panel','Back to orders','back','primary'),
+    });
+  }
+  function formations() {
+    const wasPlaying = !paused;
+    paused = true;status(true);
+    const back = ()=>{ closePanel();if (wasPlaying) toggle(); };
+    const items = [
+      'Spread across the direction of travel.',
+      'Point the center forward and trail the flanks.',
+      'Travel one behind another.',
+      'Leave more space between ships.',
+    ];
+    const el = panel({title:'Formation',eyebrow:'Next group order',size:'compact',onBack:back,
+      body:`<div class="stack">${FORMATIONS.map((key,i)=>button('layout/'+key,`<span class="grow">${key}<small>${items[i]}</small></span>`,key,'formation-choice '+(formation===key?'chosen':''))).join('')}</div>` });
+    for (const node of $$('[data-act^="layout/"]',el)) node.onclick = evt=>{
+      evt.stopPropagation();
+      formation = node.dataset.act.split('/')[1];
+      back();status(true);sound.play('select');
+    };
+  }
+  function click(key,arg,more,event) {
+    switch (key) {
+      case 'pause':toggle();break;
+      case 'b-zoom-in':board.magnify(1.28);break;
+      case 'b-zoom-out':board.magnify(1/1.28);break;
+      case 'b-home':board.home();break;
+      case 'unit': {
+        const unit = sim.ships[+arg];
+        if (aim === 'escort') { tap(unit,false,false); break; }
+        select([unit.id],event.shiftKey||event.ctrlKey||event.metaKey);
+        board.reveal(unit);break;
+      }
+      case 'wing':wing(arg); break;
+      case 'command': orderMode(arg);break;
+      case 'formation': formations();break;
+      case 'speed': changeSpeed(+arg); break;
+      case 'ability': ability();break;
+      case 'battle-menu': options();break;
+      case 'delegate': {
+        if (config.campaign) ask('Hand over command?', 'Your captains will finish from current positions. Ships already retreating will continue. The result counts in the campaign.', 'delegate-confirm','Delegate',{onBack:options});
+        else delegate();
+        break;
+      }
+      case 'delegate-confirm': delegate();break;
+      case 'reset-battle':case 'rematch': game.battle(config,finish,exit);break;
+      case 'leave-battle': exit?.();break;
+      case 'leave-campaign':
+        ask('Return to title?', 'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
+        break;
+      case 'another': openSkirmish(spec=>game.battle(spec,null,exit),()=>battleReport(describeBattle(config,sim)));break;
+    }
+  }
+  function key(event) {
+    const k = event.key.toLowerCase();
+    if (over) return;
+    if (k===' ') { event.preventDefault(); if (!event.repeat) toggle();return; }
+    if (k==='escape' || k==='?') { if (aim) { aim='';status(true); } else options();return; }
+    if (k==='a' && !event.ctrlKey && !event.metaKey) wing('all');
+    if (/^[1-9]$/.test(k)) {
+      const n = +k-1;
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        if (selected.size) {
+          groups.set(n,[...selected]);
+          announce('Group '+(n+1)+' assigned · '+selected.size+' ships');
+        }
+      } else if (groups.has(n)) wing(n);
+    }
+    if (event.ctrlKey || event.metaKey) return;
+    if (k === 'e') ability();
+    if (k === 'home') board.home();
+    if (k === '+' || k==='=') board.magnify(1.28);
+    if (k === '-') board.magnify(1/1.28);
+    const move = {arrowleft:[66,0],arrowright:[-66,0],arrowup:[0,66],arrowdown:[0,-66]}[k];
+    if (move) { event.preventDefault(); board.pan(...move); }
+    const cmd = commands.find(([, , , shortcut])=>shortcut && shortcut.toLowerCase()===k);
+    if (cmd) orderMode(cmd[0]);
+  }
+  function visibility() {
+    if (document.hidden && !over) { paused=true;status(true); }
+    lastFrame=0;
+  }
+  function run(now) {
+    if (over) return;
+    const dt = lastFrame ? Math.min(.1,(now-lastFrame)/1000) : 0;
+    lastFrame = now;
+    if (feedbackTime && now>feedbackTime) { $('#battle-notice').className='instant-message';feedbackTime=0; }
+    if (!paused && !inDialog() && dt>0) {
+      sim.step(dt*speed);
+      board.update(sim.events);
+      let changed = false;
+      for (const evt of sim.events) {
+        const pan = (board.screen(evt).x/board.w-.5)*1.3;
+        if (evt.type !== 'escape') sound.play(evt.type,{pan});
+        if (evt.type === 'destroy' || evt.type === 'escape') {
+          const unit = sim.ships[evt.type==='destroy' ? evt.target:evt.source];
+          if (unit && !unit.side) {
+            selected.delete(unit.id);changed = true;
+            announce(unit.name+(evt.type==='destroy' ? ' lost':' withdrew'),evt.type==='destroy'?'bad':'');
+          }
+        }
+        if (evt.type==='capture') announce(`Relay ${String.fromCharCode(65+evt.target)} ${evt.side?'lost':'secured'}`,evt.side?'bad':'good');
+      }
+      if (sim.winner !== null) { finishBattle();return; }
+      if (prefs.autoPause && manual) {
+        const risk = ours.find(u=>u.alive && u.hp/u.maxHp<.3 && !warnings.has(u.id) && u.order!=='retreat');
+        if (risk) {
+          warnings.add(risk.id);paused=true;changed=true;
+          announce(risk.name+' critically damaged · paused','bad');
+          sound.play('warning');
+        }
+      }
+      if (changed || now-statusAt>115) { status(changed);statusAt=now; }
+    }
+    if (!paused || now-lastDraw >= 33) {
+      board.render(now,selected,aim);lastDraw=now;
+    }
+    frame = requestAnimationFrame(run);
+  }
+  status(true);
+  frame = requestAnimationFrame(run);
+  document.addEventListener('visibilitychange',visibility);
+  return {
+    click,key,backToPause:options,
+    destroy() {
+      cancelAnimationFrame(frame); board.destroy();
+      document.removeEventListener('visibilitychange',visibility);
+    },
+  };
+}

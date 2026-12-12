@@ -1,0 +1,230 @@
+import { FACTIONS, SHIPS, PLAYER, WARDENS, CATALOG, TECH, SHIP_NAMES, FLEET_CAP, RANKS, NAVY_CAP } from './catalog.js';
+import { TYPES } from '../../work/helm/helm.js';
+import { galaxy, pathsFrom, path, foldPrice } from './atlas.js';
+
+export const fleetOf = (s, id) => s.fleets.find(f => f.id === id);
+export const owned = (s, id = PLAYER) => s.worlds.filter(w => w.owner === id);
+export const navy = (s, id = PLAYER) => s.fleets.filter(f => f.owner === id);
+export const at = (s, world) => s.fleets.filter(f => f.at === world);
+export const has = (s, id, tech) => !!s.factions[id]?.tech.includes(tech);
+export const isLeader = (s,id,leader) => id === PLAYER && s.admiral.id === leader;
+export const perk = (s,id,key) => id === PLAYER && s.admiral.perks.includes(key);
+export const availableRank = s => {
+  const rank = RANKS[s.admiral.perks.length];
+  return rank && s.admiral.xp >= rank.xp ? rank : null;
+};
+export const known = (s, world, id = PLAYER) => s.factions[id].known.includes(world);
+export const surveyed = (s, world, id = PLAYER) => s.factions[id].surveyed.includes(world);
+export const playerNearby = (s,world) => s.worlds[world].owner === PLAYER || at(s,world).some(f=>f.owner === PLAYER);
+export const sensor = (s, world, id = PLAYER) => [world,...pathsFrom(s,world)].some(w=>s.worlds[w].owner === id || at(s,w).some(f=>f.owner === id));
+export const keyPair = (a,b) => Math.min(a,b) * 10 + Math.max(a,b);
+export const relation = (s,a,b) => s.relations[keyPair(a,b)];
+export function hostile(s,a,b) {
+  if (a === b || a < 0 || b < 0) return false;
+  return a === WARDENS || b === WARDENS || relation(s,a,b)?.status === 'war';
+}
+export const dangerous = (s,id,w) => hostile(s,id,w.owner) || at(s,w.id).some(f=>hostile(s,id,f.owner));
+export const isArmed = f => f.ships.some(ship=>!['scout','colony'].includes(ship.type));
+export const health = ship => ship.hp / TYPES[ship.type].maxHp;
+export const stars = ship => Number(ship.veterancy >= 2) + Number(ship.veterancy >= 5);
+export const power = f => f.ships.reduce((sum,ship)=>sum+SHIPS[ship.type].power*(.4+.6*health(ship))*(1+.06*stars(ship)),0);
+export const navalSize = (s,id) => navy(s,id).reduce((sum,f)=>sum+f.ships.length,0);
+export const capacityUsed = (s,id) => navalSize(s,id) + owned(s,id).filter(w=>SHIPS[w.project?.key]).length;
+export const maxMoves = (s,id,ships) => (ships.every(ship=>ship.type === 'scout') ? 2 + Number(perk(s,id,'pilot')) : 1) + Number(has(s,id,'drive'));
+export const maxOrders = (s,id) => 4 + Number(has(s,id,'network')) + Number(perk(s,id,'command'));
+export const slots = (s,w) => 3 + Number(w.pop >= 6) + Number(has(s,w.owner,'forge'));
+export const repairAmount = (s,id,w) => w.owner === id ? (w.buildings.includes('yard') ? 60 : 24) + (isLeader(s,id,0) ? 15 : 0) : perk(s,id,'medic') ? 12 : 0;
+
+export function log(s, text, kind = 'news', world = null) {
+  s.history.unshift({ turn:s.turn,text,kind,world });
+  s.history.length = Math.min(s.history.length, 160);
+}
+
+export function gainXP(s, amount, deed, world = null) {
+  const before = availableRank(s);
+  s.admiral.xp += amount;
+  s.admiral.deeds.unshift({ turn:s.turn, amount, deed, world });
+  if (!before && availableRank(s)) log(s,'Promotion available. Choose a new command skill.', 'rank',world);
+}
+
+export function contact(s,id,other) {
+  if (id === other || other === -1 || other === WARDENS) return;
+  const r = relation(s,id,other);
+  if (r.met) return;
+  r.met = true;
+  if (!id || !other) log(s,`First contact with ${FACTIONS[id || other].name}. Diplomacy is open.`, 'diplomacy');
+}
+
+export function chart(s, world, id) {
+  const f = s.factions[id];
+  if (!f.known.includes(world)) f.known.push(world);
+  const w = s.worlds[world];
+  contact(s,id,w.owner);
+  if (sensor(s,world,id)) for (const fleet of at(s,world)) contact(s,id,fleet.owner);
+}
+
+export function survey(s, world, id, initial = false) {
+  const f = s.factions[id], w = s.worlds[world];
+  chart(s,world,id);
+  for (const n of pathsFrom(s,world)) chart(s,n,id);
+  if (f.surveyed.includes(world)) return;
+  f.surveyed.push(world);
+  if (initial) return;
+  if (w.gate) for (const gate of s.worlds.filter(g=>g.gate)) chart(s,gate.id,id);
+  if (id !== PLAYER) return;
+  const bonus = [];
+  if (isLeader(s,id,2)) { f.science += 10; bonus.push('+10 science'); }
+  if (perk(s,id,'prospect')) { f.ore += 8; bonus.push('+8 alloy'); }
+  if (w.gate) {
+    bonus.push('tide gates charted');
+  }
+  if (w.event) bonus.push('signal found');
+  log(s,`Surveyed ${w.name}${bonus.length ? ' · ' + bonus.join(' · ') : ''}.`,'survey',world);
+  gainXP(s,1,`Surveyed ${w.name}`,world);
+}
+
+export function makeShip(s,type,name = null) {
+  const uid = s.serial++;
+  return { uid, type, name:name || (SHIP_NAMES[(uid-1)%SHIP_NAMES.length] + (uid > SHIP_NAMES.length ? ' ' + Math.ceil(uid/SHIP_NAMES.length) : '')), hp:TYPES[type].maxHp,veterancy:0,kills:0 };
+}
+export function makeFleet(s,owner,world,ships,name = null,moves = null) {
+  const id = s.nextFleet++;
+  const fleet = { id,owner,at:world,ships,name:name || `${FACTIONS[owner].short} ${id}`, moves:moves ?? maxMoves(s,owner,ships), destination:null };
+  s.fleets.push(fleet);
+  return fleet;
+}
+export function launch(s,id,world,ship) {
+  const escort = at(s,world).find(f=>f.owner === id && f.ships.length < FLEET_CAP && isArmed(f) && !['scout','colony'].includes(ship.type));
+  if (escort) { escort.ships.push(ship); return escort; }
+  return makeFleet(s,id,world,[ship],ship.name);
+}
+
+export function createCampaign({ seed = 'ASTERION', leader = 0, level = 'standard' } = {}) {
+  seed = String(seed).trim().slice(0,32) || 'ASTERION';
+  const s = {
+    version:1,seed,level,turn:1,phase:'player',acting:0,serial:1,nextFleet:1,
+    ...galaxy(seed), factions:[],fleets:[],relations:{},history:[],battles:[],
+    admiral:{id:leader,xp:0,perks:[],deeds:[]},pending:null,report:null,victory:null,
+  };
+  for (let id=0; id<4; id++) {
+    const bonus = (!id && level === 'calm') ? 55 : 0;
+    s.factions.push({ id,credits:110+bonus,ore:90+bonus,science:0,research:null,tech:[],orders:4,
+      known:[],surveyed:[],alignment:0,eliminated:false,marks:0 });
+    for (let other=0;other<id;other++) s.relations[keyPair(id,other)] = {
+      status:'peace',trust:[other,id].includes(2)?-10:10, met:false, since:0, truce:0, gift:0,
+    };
+  }
+  for (let id=0;id<4;id++) {
+    const home = id*7;
+    makeFleet(s,id,home,['frigate','frigate','frigate','scout'].map(type=>makeShip(s,type)),['First Light','Gilded Sun','Red Guard','The Hymn'][id]);
+    makeFleet(s,id,home,[makeShip(s,'colony')],id ? 'Seedship' : 'Haven');
+    makeFleet(s,id,home,[makeShip(s,'scout')],id ? 'Lookout' : 'Wayfarer');
+    for (const i of [0,1,2]) survey(s,home+i,id,true);
+    chart(s,home+3,id);
+    if (id) s.factions[id].research = ['','drive','shield','physics'][id];
+  }
+  for (const w of s.worlds.filter(w=>w.vault)) {
+    const types = w.id === 28 ? ['cruiser','frigate','frigate','carrier','scout','scout'] : ['frigate','frigate','scout'];
+    makeFleet(s,WARDENS,w.id,types.map((type,i)=>makeShip(s,type,`Warden ${i+1}`)), 'Gate watch',0);
+  }
+  log(s,'Two worlds stand ready for an ark. A Warden fleet holds the nearest tide gate.','story',0);
+  return s;
+}
+export function output(s,w) {
+  const id = w.owner, built = k=>w.buildings.includes(k);
+  return {
+    credits: 4 + w.pop * 2 + (built('market') ? (has(s,id,'guilds') ? 12 : 8) : 0) + (w.charter === 'learning' ? 3 : 0),
+    ore: w.ore + Math.floor(w.pop/3) + (built('mine') ? 5 : 0) + (w.charter === 'industry' ? 2 : 0),
+    science: w.science + Math.floor(w.pop/2) + (built('lab') ? (has(s,id,'physics') ? 9 : 5) : 0) + (w.charter === 'learning' ? 3 : 0) + w.insight,
+    work: 4 + w.pop + (w.charter === 'industry' ? 3 : 0) + (has(s,id,'forge') ? 3 : 0) + w.works,
+    growth: (w.harsh ? 14 : 24) * (has(s,id,'bios') ? 2 : 1),
+  };
+}
+export function stats(s,id = PLAYER) {
+  const f = s.factions[id], worlds = owned(s,id), fleets = navy(s,id);
+  const colonies = worlds.length, beacons = worlds.filter(w=>w.buildings.includes('beacon')).length;
+  const yields = worlds.map(w=>output(s,w));
+  const sum = key=>yields.reduce((v,y)=>v+y[key],0);
+  const military = Math.round(fleets.reduce((v,team)=>v+power(team),0));
+  const upkeep = fleets.flatMap(team=>team.ships).reduce((v,ship)=>v+SHIPS[ship.type].upkeep - Number(perk(s,id,'logistics')),0);
+  const trade = s.factions.filter(other=>other.id !== id && !other.eliminated && relation(s,id,other.id).status === 'trade').length;
+  const population = worlds.reduce((v,w)=>v+w.pop,0);
+  const modifier = !id ? 1 : s.level === 'fierce' ? 1.2 : s.level === 'calm' ? .85 : 1;
+  const partners = trade * (7 + Number(has(s,id,'guilds'))*6 + Number(perk(s,id,'embassy'))*7);
+  const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - upkeep;
+  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * (perk(s,id,'embassy') ? 4 : 0);
+  const capitals = worlds.filter(w=>w.home !== -1).length;
+  const score = colonies * 15 + population * 2 + f.tech.length * 9 + f.marks * 9 + beacons * 22 + Math.floor(military / 5) + f.surveyed.length * 2 + trade * 8;
+  return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep,military,beacons,capitals,score };
+}
+
+export function researchOptions(s,id = PLAYER) {
+  const f = s.factions[id];
+  return Object.entries(TECH).map(([key,tech])=>{
+    const missing = (tech.requires || []).filter(x=>!has(s,id,x));
+    return { ...tech,key,missing,done:has(s,id,key), active:f.research === key };
+  });
+}
+
+export function blueprint(s,w,key,id = PLAYER,replace = null) {
+  const f = s.factions[id], item = CATALOG[key], ship = Object.hasOwn(SHIPS,key);
+  const credits = item.credits, ore = Math.ceil(item.ore * (isLeader(s,id,1) ? .8 : 1));
+  const turns = Math.ceil(item.work / output(s,w).work);
+  const full = w.buildings.length >= slots(s,w);
+  let reason = '';
+  if (w.owner !== id) reason = 'Select a friendly colony';
+  else if (w.project) reason = 'Construction underway';
+  else if (!ship && w.buildings.includes(key)) reason = 'Built';
+  else if (item.requires && !has(s,id,item.requires)) reason = 'Requires ' + TECH[item.requires].name;
+  else if (ship && !w.buildings.includes('yard')) reason = 'Requires a shipyard';
+  else if (ship && capacityUsed(s,id) >= NAVY_CAP) reason = 'Navy at capacity';
+  else if (!ship && full && !replace) reason = 'Select a building to replace';
+  else if (replace && (ship || !w.buildings.includes(replace) || !full)) reason = 'Invalid replacement';
+  else if (credits > f.credits || ore > f.ore) reason = 'Insufficient supplies';
+  else if (!f.orders) reason = 'No orders left';
+  return { ...item,key,credits,ore,turns,ship,reason };
+}
+
+export function settleReason(s,w,id = PLAYER) {
+  if (w.owner !== -1) return 'Already settled';
+  if (w.harsh && !has(s,id,'bios')) return 'Requires Living domes';
+  if (dangerous(s,id,w)) return 'Clear hostiles first';
+  if (s.factions[id].credits < 15) return 'Requires 15 credits';
+  if (!s.factions[id].orders) return 'No orders left';
+  return '';
+}
+export function route(s,f,to) {
+  if (!f || !s.worlds[to] || !known(s,to,f.owner)) return null;
+  const id = f.owner;
+  return path(s,f.at,to,id,(n,last)=>{
+    if (!known(s,n,id)) return false;
+    if (last) return true;
+    const w = s.worlds[n];
+    if (w.owner !== -1 && w.owner !== id && relation(s,id,w.owner).status !== 'trade') return false;
+    return !sensor(s,n,id) || !dangerous(s,id,w);
+  });
+}
+
+export function flight(s,f,to) {
+  if (!f || f.owner === WARDENS) return { reason:'Choose a fleet' };
+  const id = f.owner, course = route(s,f,to);
+  if (!course?.length) return { reason:to === f.at ? 'Already here' : 'No open route' };
+  const next = course[0], w = s.worlds[next];
+  const cost = foldPrice(s,f.at,next,id);
+  const seen = sensor(s,next,id) || w.vault;
+  const threat = hostile(s,id,w.owner) || (seen && dangerous(s,id,w));
+  let reason = '';
+  if (w.owner !== -1 && w.owner !== id && relation(s,id,w.owner).status === 'peace') reason = 'Closed border';
+  else if (hostile(s,id,w.owner) && !isArmed(f)) reason = 'A warship must lead an invasion';
+  else if (f.moves < 1) reason = 'No jumps left';
+  else if (!s.factions[id].orders) reason = 'No orders left';
+  else if (cost > s.factions[id].credits) reason = 'Insufficient credits';
+  return { course,next,cost,seen,threat,reason };
+}
+
+export function garrison(w) {
+  if (w.owner === -1) return [];
+  const units = w.home !== -1 ? ['frigate','frigate'] : ['scout'];
+  if (w.buildings.includes('bastion')) units.push('frigate','frigate');
+  return units;
+}

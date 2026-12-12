@@ -1,0 +1,384 @@
+import { clamp, prefs } from '../ui/common.js';
+import { TAU, asteroid, starLayer, hull, world, glow, circle } from '../ui/art.js';
+import { BIOMES } from '../campaign/catalog.js';
+import { WIDTH, HEIGHT } from '../../work/helm/helm.js';
+
+const blue = '#70e6ff', red = '#ff8277', gold = '#ffc782';
+const tint = unit => unit.side ? red : blue;
+const scaleHull = {scout:3.6,frigate:4.1,cruiser:4.3,carrier:4.4,colony:4};
+const engines = {scout:[0],frigate:[-.063,.063],cruiser:[-.125,0,.125],carrier:[-.15,0,.15],colony:[-.075,.075],warden:[-.122,0,.122]};
+const screenDistance = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+export class Board {
+  constructor(canvas,sim,config,handlers) {
+    this.canvas = canvas;
+    this.c = canvas.getContext('2d');
+    this.sim = sim;
+    this.config = config;
+    this.fx = [];
+    this.smoke = new Map();
+    this.dpr = 1; this.w = 0; this.h = 0;
+    this.pointers = new Map();
+    this.rocks = sim.rocks.map((r,i)=>asteroid(i));
+    this.trails = sim.ships.map(()=>[]);
+    this.drag = null;
+    this.shake = 0;
+    this.home();
+    this.resize();
+    this.observer = new ResizeObserver(()=>this.resize());
+    this.observer.observe(canvas);
+    this.handlers = handlers;
+    this.controls();
+  }
+  home() { this.zoom = 1; this.cx = WIDTH/2; this.cy = HEIGHT/2; }
+  resize() {
+    const box = this.canvas.getBoundingClientRect();
+    this.w = box.width; this.h = box.height;
+    if (!this.w || !this.h) return;
+    this.dpr = Math.min(2,window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(this.w*this.dpr);this.canvas.height = Math.round(this.h*this.dpr);
+    this.tall = this.h > this.w * 1.16;
+    this.base = this.tall ? Math.min(this.h/HEIGHT/1.56,this.w/970) : Math.min(this.w/1540,this.h/970);
+    this.stars = starLayer(this.w*this.dpr,this.h*this.dpr,this.config.seed);
+    this.constrain();
+  }
+  get scale() { return this.base*this.zoom; }
+  constrain() {
+    const left = Math.min(WIDTH/2,(this.tall ? this.h : this.w)/2/this.scale);
+    const above = Math.min(HEIGHT/2,(this.tall ? this.w : this.h)/2/this.scale);
+    this.cx = clamp(this.cx,left,WIDTH-left);
+    this.cy = clamp(this.cy,above,HEIGHT-above);
+  }
+  screen(p) {
+    const x = (p.x-this.cx)*this.scale, y = (p.y-this.cy)*this.scale;
+    return { x:this.w/2+(this.tall ? y : x),y:this.h/2+(this.tall ? -x : y) };
+  }
+  point(pos) {
+    const x = (pos.x-this.w/2)/this.scale, y = (pos.y-this.h/2)/this.scale;
+    return { x:this.cx+(this.tall ? -y : x),y:this.cy+(this.tall ? x : y) };
+  }
+  magnify(factor,pos = {x:this.w/2,y:this.h/2}) {
+    const old = this.point(pos);
+    this.zoom = clamp(this.zoom*factor,1,3.6);
+    const after = this.point(pos);
+    this.cx += old.x-after.x; this.cy += old.y-after.y;
+    this.constrain();
+  }
+  pan(dx,dy) {
+    this.cx -= (this.tall ? -dy : dx)/this.scale;
+    this.cy -= (this.tall ? dx : dy)/this.scale;
+    this.constrain();
+  }
+  reveal(unit) {
+    if (!unit) return;
+    const screen = this.screen(unit);
+    if (screen.x<35 || screen.y<35 || screen.x>this.w-35 || screen.y>this.h-35) {
+      this.cx = unit.x;this.cy = unit.y;this.constrain();
+    }
+  }
+  hit(pos,touch) {
+    let picked = null, nearest = Infinity;
+    for (const unit of this.sim.ships.filter(u=>u.alive)) {
+      const d = screenDistance(pos,this.screen(unit));
+      if (d<Math.max(touch ? 23 : 15,unit.r*this.scale*1.7) && d<nearest) { nearest=d;picked=unit; }
+    }
+    return picked;
+  }
+  controls() {
+    const canvas = this.canvas;
+    const client = event=>{
+      const b = canvas.getBoundingClientRect();
+      return { x:event.clientX-b.left,y:event.clientY-b.top };
+    };
+    canvas.oncontextmenu = e=>e.preventDefault();
+    canvas.onwheel = e=>{
+      e.preventDefault(); this.magnify(Math.exp(-e.deltaY*.0014),client(e));
+    };
+    canvas.onpointerdown = event=>{
+      event.preventDefault();
+      const p = client(event), touch = event.pointerType !== 'mouse';
+      canvas.setPointerCapture(event.pointerId);
+      this.pointers.set(event.pointerId,p);
+      if (this.pointers.size >= 2) { this.drag = null; this.pinch = true;return; }
+      this.drag = { start:p,pos:p,unit:this.hit(p,touch),button:event.button,touch,
+        additive:event.shiftKey || event.ctrlKey || event.metaKey, moved:false };
+    };
+    canvas.onpointermove = event=>{
+      const p = client(event), old = this.pointers.get(event.pointerId);
+      if (!old) {
+        this.hover = event.pointerType === 'mouse' ? this.hit(p,false) : null;
+        canvas.style.cursor = this.hover ? 'pointer' : 'crosshair';
+        return;
+      }
+      this.pointers.set(event.pointerId,p);
+      if (this.pinch) {
+        const other = [...this.pointers].find(([id])=>id!==event.pointerId)?.[1];
+        if (other) {
+          this.magnify(screenDistance(p,other)/Math.max(1,screenDistance(old,other)),other);
+          this.pan((p.x-old.x)/2,(p.y-old.y)/2);
+        }
+        return;
+      }
+      if (!this.drag) return;
+      const d = this.drag;
+      d.pos = p;
+      if (screenDistance(p,d.start) > (d.touch ? 11 : 5)) d.moved = true;
+      if (d.moved && (d.button === 1 || (d.touch && !d.unit))) {
+        d.panning = true;
+        this.pan(p.x-old.x,p.y-old.y);
+      }
+    };
+    canvas.onpointerup = event=>{
+      const d = this.drag;
+      this.pointers.delete(event.pointerId);
+      if (!this.pointers.size) this.pinch = false;
+      this.drag = null;
+      if (!d || d.panning || d.button === 1) return;
+      const p = client(event), start = this.point(d.start), end = this.point(p);
+      if (d.moved && d.button === 2) {
+        this.handlers.ground(start,Math.atan2(end.y-start.y,end.x-start.x));
+      } else if (d.moved && d.touch && d.unit) {
+        if (!d.unit.side && d.unit.alive) {
+          this.handlers.select([d.unit.id]);this.handlers.ground(end);
+        }
+      } else if (d.moved) {
+        const x = Math.min(start.x,end.x), y = Math.min(start.y,end.y);
+        const ids = this.sim.ships.filter(u=>!u.side && u.alive && u.x>=x && u.y>=y &&
+          u.x<=Math.max(start.x,end.x) && u.y<=Math.max(start.y,end.y)).map(u=>u.id);
+        if (ids.length) this.handlers.select(ids,d.additive);
+      } else if (d.unit?.alive) this.handlers.tap(d.unit,d.additive,d.button===2);
+      else this.handlers.ground(end);
+    };
+    canvas.onpointercancel = e=>{
+      this.pointers.delete(e.pointerId);this.drag=null;if (!this.pointers.size) this.pinch=false;
+    };
+    canvas.onpointerleave = ()=>{ this.hover = null; };
+  }
+  update(events) {
+    for (const event of events) {
+      if (event.type === 'destroy' && prefs.shake && !prefs.reduced) this.shake = 4;
+      this.fx.push({ ...event,life:event.type === 'shot' ? .2 : event.type === 'hit' ? .34 : 1.6 });
+    }
+    this.fx = this.fx.filter(f=>f.time + f.life > this.sim.time).slice(-360);
+    for (const unit of this.sim.ships) {
+      const trail = this.trails[unit.id];
+      if (unit.alive && (!trail.length || screenDistance(unit,trail.at(-1)) >= 8)) trail.push({x:unit.x,y:unit.y,t:this.sim.time});
+      while (trail.length && this.sim.time - trail[0].t > .95) trail.shift();
+    }
+  }
+  render(now,selected,aim) {
+    const { c,w,h,dpr,scale:sc } = this;
+    if (!w || !h) return;
+    this.now = prefs.reduced ? 0 : now*.001;
+    c.setTransform(dpr,0,0,dpr,0,0);
+    c.clearRect(0,0,w,h);
+    c.drawImage(this.stars,0,0,w,h);
+    const radius = Math.max(w,h)*.29;
+    const px = w-.35*radius - (this.cx-800)*.055, py = h+radius*.29-(this.cy-500)*.05;
+    c.globalAlpha = .26;
+    glow(c,px,py,radius*1.3,BIOMES[this.config.biome].color);
+    world(c,this.config.biome,px,py,radius,dpr);
+    c.globalAlpha = 1;
+    c.save();c.translate(w/2,h/2);
+    if (this.shake>.1 && !prefs.reduced) {
+      c.translate(Math.sin(now*.08)*this.shake,Math.cos(now*.11)*this.shake);
+      this.shake *= .84;
+    }
+    if (this.tall) c.rotate(-Math.PI/2);
+    c.scale(sc,sc);c.translate(-this.cx,-this.cy);
+    const k = 1/sc;
+    c.lineWidth = k*.55;
+    c.strokeStyle = '#afceea15';c.beginPath();
+    for (let x=0;x<=WIDTH;x+=100) { c.moveTo(x,0);c.lineTo(x,HEIGHT); }
+    for (let y=0;y<=HEIGHT;y+=100) { c.moveTo(0,y);c.lineTo(WIDTH,y); }
+    c.stroke();
+    c.strokeStyle='#8da7c142';c.lineWidth=k;
+    c.setLineDash([5*k,9*k]);c.strokeRect(0,0,WIDTH,HEIGHT);c.setLineDash([]);
+    for (const [i,rock] of this.sim.rocks.entries()) {
+      const {x,y,r} = rock;
+      glow(c,x+r*.2,y+r*.3,r*1.7,'#00030b',.94);
+      c.drawImage(this.rocks[i],x-r*1.2,y-r*1.2,r*2.4,r*2.4);
+    }
+    for (const [i,p] of this.sim.points.entries()) this.relay(p,i,k);
+    if (this.hover?.alive || selected.size === 1) {
+      const u = this.hover?.alive ? this.hover : this.sim.ships[[...selected][0]];
+      if (u?.alive) {
+        c.lineWidth=k;c.strokeStyle=tint(u)+'55';c.fillStyle=tint(u)+'08';
+        c.setLineDash([7*k,7*k]);circle(c,u.x,u.y,u.range);c.fill();c.stroke();c.setLineDash([]);
+      }
+    }
+    for (const u of this.sim.ships) {
+      if (!u.alive) continue;
+      const trail = this.trails[u.id];
+      if (trail.length >= 2 && !prefs.reduced) {
+        c.lineCap = 'round';
+        for (let i=1;i<trail.length;i++) {
+          const f = 1-(this.sim.time-trail[i].t)/.95;
+          c.strokeStyle = tint(u);c.globalAlpha = f*f*.3;
+          c.lineWidth = Math.max(.25,u.r*f*.29);
+          c.beginPath();c.moveTo(trail[i-1].x,trail[i-1].y);c.lineTo(trail[i].x,trail[i].y);c.stroke();
+        }
+        c.globalAlpha=1;
+      }
+      if (!u.side && u.order !== 'auto' && u.order !== 'hold') this.path(u,k,selected.has(u.id));
+    }
+    for (const u of this.sim.ships) if (u.alive) this.unit(u,k,selected.has(u.id));
+    for (const effect of this.fx) this.effect(effect,k);
+    c.restore();
+    this.cursor();
+    if (this.zoom>1.12) this.radar();
+  }
+  relay(p,index,k) {
+    const c = this.c, color = p.owner < 0 ? gold : p.owner ? red : blue;
+    c.save();c.translate(p.x,p.y);
+    if (this.tall) c.rotate(Math.PI/2);
+    glow(c,0,0,p.r*1.33,color,.15);
+    c.fillStyle = color+'0e'; c.strokeStyle = color+'99';c.lineWidth=k;
+    circle(c,0,0,p.r);c.fill();c.stroke();
+    c.setLineDash([3*k,6*k]);circle(c,0,0,p.r-7*k);c.stroke();c.setLineDash([]);
+    if (p.progress) {
+      c.strokeStyle=p.progress<0 ? red:blue;c.lineWidth=3*k;
+      c.beginPath();c.arc(0,0,p.r,-TAU*.25,TAU*(Math.abs(p.progress)-.25));c.stroke();
+    }
+    c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+    c.font=`600 ${Math.min(37,16*k)}px Space`;
+    c.fillText(String.fromCharCode(65+index),0,0);
+    c.rotate(Math.PI/4);c.strokeStyle=color;c.lineWidth=k;
+    const r = Math.min(27,13*k);c.strokeRect(-r,-r,2*r,2*r);
+    c.rotate(this.now*.04);
+    for (let i=0;i<4;i++) { c.rotate(Math.PI/2);c.fillRect(-3*k,p.r-1.5*k,6*k,3*k); }
+    c.restore();
+  }
+  path(u,k,selected) {
+    const c = this.c;
+    const dest = u.focus >= 0 ? this.sim.ships[u.focus] : {x:u.tx,y:u.ty};
+    if (!dest || screenDistance(dest,u)<10) return;
+    const color = ['focus','attackMove'].includes(u.order) ? red : u.order==='retreat' ? gold : blue;
+    c.save();c.globalAlpha = selected ? .84 : .35;
+    c.strokeStyle=color;c.lineWidth=1.4*k;c.setLineDash([6*k,5*k]);c.lineDashOffset=-this.now*14*k;
+    c.beginPath();c.moveTo(u.x,u.y);c.lineTo(dest.x,dest.y);c.stroke();c.setLineDash([]);
+    circle(c,dest.x,dest.y,(u.focus>=0 ? 14:4)*k);c.stroke();
+    c.restore();
+  }
+unit(u,k,selected) {
+    const c = this.c, color = tint(u);
+    const d = Math.max(u.r*scaleHull[u.type],(u.type === 'scout' ? 23 : 29)*k);
+    const vessel = u.owner===4 && u.type==='frigate' ? 'warden':u.type;
+    const r = d*.55;
+    c.save();c.translate(u.x,u.y);
+    glow(c,0,0,r*1.7,'#030814',.85);
+    if (u.abilityDuration > 0) {
+      const range = ['carrier','colony'].includes(u.type) ? 200 : r*1.06;
+      c.fillStyle=color+'15';c.strokeStyle=gold+'bc';c.lineWidth=k;
+      circle(c,0,0,range);c.fill();c.stroke();
+      c.strokeStyle=gold+'66';circle(c,0,0,r*1.12+Math.sin(this.now*5)*3);c.stroke();
+    }
+    c.save(); c.rotate(u.heading);
+    const lit = selected || u === this.hover;
+    if (lit) {
+      c.lineWidth=k*1.2;c.strokeStyle=color;
+      c.fillStyle=color+'13';circle(c,0,0,r);c.fill();
+      for (let i=0;i<4;i++) {
+        c.beginPath();c.arc(0,0,r,i*Math.PI*.5+.14,(i+1)*Math.PI*.5-.14);c.stroke();
+      }
+    }
+    const throttle = Math.min(1,Math.hypot(u.vx,u.vy)/Math.max(1,u.speed));
+    const length = d*(.08 + throttle*(.39 + .04*Math.sin(this.now*25+u.id)));
+    const rear = -d*.44;
+    c.globalCompositeOperation='lighter';
+    for (const offset of engines[vessel]) {
+      const y = d*offset, grad = c.createLinearGradient(rear,y,rear-length,y);
+      grad.addColorStop(0,'#ecffff');grad.addColorStop(.31,color);grad.addColorStop(1,color+'00');
+      c.fillStyle=grad;
+      c.beginPath();c.moveTo(rear,y-d*.05);c.lineTo(rear-length*.97,y);c.lineTo(rear,y+d*.05);c.fill();
+      glow(c,rear,y,length*.46+2,color,.5);
+    }
+    c.globalCompositeOperation='source-over';
+    hull(c,vessel,d,this.scale*this.dpr,u.side && vessel !== 'warden' ? '#e5463d6e' : null);
+    c.fillStyle=color;
+    c.beginPath();c.moveTo(r+5*k,0);c.lineTo(r-1*k,-3*k);c.lineTo(r-1*k,3*k);c.fill();
+    c.restore();
+    if (this.tall) c.rotate(Math.PI/2);
+    c.scale(k,k);
+    const size = Math.max(22,Math.min(50,d/k*.78));
+    const top = Math.round(r/k)+6;
+    c.fillStyle='#030912e0';c.fillRect(-size/2-2,top-1,size+4,8);
+    c.fillStyle='#344557';c.fillRect(-size/2,top,size,2);c.fillRect(-size/2,top+3,size,3);
+    c.fillStyle='#96cdff';c.fillRect(-size/2,top,size*u.shield/Math.max(1,u.maxShield),2);
+    c.fillStyle=u.hp/u.maxHp < .3 ? gold : color;c.fillRect(-size/2,top+3,size*u.hp/u.maxHp,3);
+    if (u.side) {
+      c.beginPath();c.moveTo(0,-top-2);c.lineTo(-4,-top-7);c.lineTo(4,-top-7);c.fill();
+    }
+    if (u === this.hover) {
+      c.font='500 12px DM';c.textBaseline='bottom';c.textAlign='center';
+      const text = u.name + '  ' + Math.ceil(u.hp)+'/'+u.maxHp;
+      const width = c.measureText(text).width;
+      c.fillStyle='#040b15f0';c.fillRect(-width/2-6,-top-32,width+12,21);
+      c.fillStyle=color;c.fillText(text,0,-top-14);
+    }
+    c.restore();
+  }
+  effect(v,k) {
+    const c = this.c, elapsed = this.sim.time-v.time, t = clamp(elapsed/v.life,0,1);
+    const color = v.side ? '#ff7451' : '#54ddff';
+    c.save();c.globalCompositeOperation='lighter';
+    c.globalAlpha = 1-t;
+    if (v.type === 'shot') {
+      const len = Math.min(1,t*3.3+.22);
+      const x = v.x+(v.tx-v.x)*len, y = v.y+(v.ty-v.y)*len;
+      const gradient = c.createLinearGradient(v.x,v.y,x,y);
+      gradient.addColorStop(0,color+'58'); gradient.addColorStop(.8,color);gradient.addColorStop(1,'#ffffff');
+      c.lineWidth=2.2*k;c.strokeStyle=gradient;
+      c.beginPath();c.moveTo(v.x,v.y);c.lineTo(x,y);c.stroke();
+      c.strokeStyle=color+'35';c.lineWidth=7*k;c.stroke();
+      glow(c,x,y,13*k,color);
+    } else if (v.type === 'hit') {
+      glow(c,v.x,v.y,23*k*(1+t),color,.55);
+      c.strokeStyle=color;c.lineWidth=1.8*k;circle(c,v.x,v.y,(8+17*t)*k);c.stroke();
+    } else if (v.type === 'destroy') {
+      const r = 96*(1-Math.pow(1-t,4));
+      glow(c,v.x,v.y,15+r,'#ff6629',1-t);glow(c,v.x,v.y,8+r*.53,'#ffe0a3',1-t);
+      c.strokeStyle='#ffae72'+(t<.35 ? 'ab' : '35');c.lineWidth=1.4*k;
+      circle(c,v.x,v.y,5+r*1.14);c.stroke();
+      for (let i=0;i<26;i++) {
+        const a=i*2.4+v.source, rr=r*(.26+(i*13%17)/17)*1.36;
+        c.fillStyle=i%3 ? '#ffb859':'#fff5ce';
+        c.fillRect(v.x+Math.cos(a)*rr,v.y+Math.sin(a)*rr,k*2,k*2);
+      }
+    } else {
+      c.strokeStyle = v.type === 'ability' ? gold : color;
+      c.lineWidth=2*k;circle(c,v.x,v.y,17+81*Math.sqrt(t));c.stroke();
+    }
+    c.restore();
+  }
+  cursor() {
+    const c = this.c, d=this.drag;
+    if (!d?.moved || d.panning) return;
+    const {start:a,pos:b} = d;
+    c.fillStyle='#75e6ff21';c.strokeStyle=blue;c.lineWidth=1.2;
+    if (d.button === 2 || d.touch) {
+      const ang = Math.atan2(b.y-a.y,b.x-a.x);
+      c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+      c.save();c.translate(b.x,b.y);c.rotate(ang);c.beginPath();
+      c.moveTo(-12,6);c.lineTo(0,0);c.lineTo(-12,-6);c.stroke();c.restore();
+      circle(c,a.x,a.y,8);c.stroke();
+    } else {
+      c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+    }
+  }
+  radar() {
+    const { c,w,h,tall } = this;
+    const scale = w<600 ? .058 : .083;
+    const width = (tall ? HEIGHT:WIDTH)*scale, height=(tall ? WIDTH:HEIGHT)*scale;
+    c.save();c.translate(12,h-height-12);c.fillStyle='#030a14bf';c.fillRect(0,0,width,height);
+    c.strokeStyle='#92b2ca58';c.lineWidth=1;c.strokeRect(0,0,width,height);
+    const xy = p=>tall ? [p.y*scale,(WIDTH-p.x)*scale] : [p.x*scale,p.y*scale];
+    for (const u of this.sim.ships.filter(u=>u.alive)) {
+      const [x,y]=xy(u);c.fillStyle=tint(u);c.fillRect(x-1,y-1,3,3);
+    }
+    const [x,y]=xy({x:this.cx,y:this.cy}), rectW=Math.min(width,w/this.scale*scale),rectH=Math.min(height,h/this.scale*scale);
+    c.strokeStyle='#bce9ff'; c.strokeRect(x-rectW/2,y-rectH/2,rectW,rectH);
+    c.restore();
+  }
+  destroy() { this.observer.disconnect(); }
+}

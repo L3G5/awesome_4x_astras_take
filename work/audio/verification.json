@@ -1,0 +1,78 @@
+{
+  "browser": "148.0.7778.96",
+  "setupMs": 34.4,
+  "sampleRate": 48000,
+  "live": {
+    "ms": 3600.5,
+    "requests": 50850,
+    "contexts": 1,
+    "created": 221,
+    "active": 16,
+    "maximum": 26,
+    "state": "running",
+    "mainThreadTaskPct": 1.46
+  },
+  "mix": {
+    "title": {
+      "peak": -12.39,
+      "rms": -25.6,
+      "stereo": true
+    },
+    "map": {
+      "peak": -11.22,
+      "rms": -25.43,
+      "stereo": true
+    },
+    "battle": {
+      "peak": -11.8,
+      "rms": -26.4,
+      "stereo": true
+    },
+    "combat": {
+      "peak": -10.07,
+      "rms": -25.36,
+      "stereo": true
+    },
+    "victory": {
+      "peak": -12.29,
+      "rms": -27.09,
+      "stereo": true
+    },
+    "defeat": {
+      "peak": -12.54,
+      "rms": -27.13,
+      "stereo": true
+    },
+    "effects": {
+      "peak": -8.67,
+      "rms": -35.7,
+      "stereo": true,
+      "cues": {
+        "click": -21.11,
+        "hover": -31.35,
+        "open": -17.7,
+        "close": -20.99,
+        "error": -19.81,
+        "select": -13.76,
+        "confirm": -12.6,
+        "turn": -11.44,
+        "jump": -14.8,
+        "survey": -15.66,
+        "build": -17.58,
+        "research": -12.4,
+        "reward": -11.2,
+        "warning": -20.35,
+        "alert": -17.29,
+        "deploy": -13.27,
+        "order": -15.52,
+        "ability": -15.62,
+        "shot": -17.99,
+        "hit": -15.63,
+        "destroy": -12.55,
+        "capture": -10.95,
+        "win": -8.67,
+        "lose": -11.95
+      }
+    }
+  }
+}

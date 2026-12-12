@@ -1,0 +1,79 @@
+import { $, $$, panel, tool, button, icon, prefs, sound, applyPreferences, shipArt, hint } from './common.js';
+import { SHIPS } from '../campaign/catalog.js';
+import { TYPES } from '../../work/helm/helm.js';
+import './manual.css';
+
+export function settings(back) {
+  const range = (key,name)=>`<label class="preference"><div>${icon(key==='music' ? 'signal':'sound')} ${name}</div>
+    <span><input type="range" min="0" max="100" value="${Math.round(prefs[key]*100)}" data-pref="${key}"><output>${Math.round(prefs[key]*100)}</output></span></label>`;
+  const flag = (key,name,desc)=>`<label class="preference"><div>${name}${desc?`<p>${desc}</p>`:''}</div>
+    <input data-pref="${key}" type="checkbox" ${prefs[key]?'checked':''}></label>`;
+  const el = panel({title:'Settings',eyebrow:'Local preferences',size:'settings',onBack:back,
+    body:`${range('music','Music')}${range('effects','Effects')}${flag('muted','Mute all audio')}
+      ${flag('autoPause','Pause on critical hull','Pause once per ship below 30% hull while you command.')}
+      ${flag('autoMinor','Delegate minor invasions','Automatically simulate battles against a lone scout garrison. Results appear in the log.')}
+      ${flag('shake','Impact shake','Brief camera movement when a ship is lost.')}
+      ${flag('reduced','Reduce motion','Disable interface animation, background drift and camera shake.')}`,
+    foot:button('close-panel','Done','check','primary') });
+  for (const input of $$('[data-pref]',el)) {
+    input.oninput = ()=>{
+      if (input.type === 'range') {
+        input.nextElementSibling.value = input.value;
+        prefs[input.dataset.pref] = Number(input.value)/100;
+        prefs.muted = false; $('[data-pref="muted"]',el).checked = false;
+      } else prefs[input.dataset.pref] = input.checked;
+      applyPreferences(); sound.unlock();
+    };
+    if (input.dataset.pref === 'effects') input.onchange = ()=>sound.play('confirm');
+  }
+}
+
+const guide = [
+ ['First steps',[
+  ['A new tide','The gates have opened after two centuries of silence. Your Concord has one world and three fleets. You have 40 turns to unite the Reach, light the beacons or leave the strongest legacy.'],
+  ['Found a colony','Select Haven in the fleet list, then either surveyed neighbor of Solace. Jump there and choose Settle. The ark becomes your first buildings. Pick a Foundry for ships or an Academy for science. Keep 15 credits for the landing.'],
+  ['Find your first fight','Send First Light to the guarded gate next to Solace. Command the ships or delegate the battle. The cache rewards are the same. If you prefer a peaceful start, send Wayfarer past a surveyed world to look for a signal.'],
+  ['Give your council work','Open Research to choose your first technology. Select Solace, then Build to commission a project. You have four orders per turn. Ending a turn commits your decisions.'],
+  ['Meet your admiral','Surveys and research earn 1 XP. Settlements, discoveries and victories earn 2 XP. Open your portrait for skills and a service record. Surviving ships gain 6% damage after two engagements and another 6% after five.'],
+ ]],
+ ['Campaign',[
+  ['Plotting a course','Choose a fleet, then a world to preview the route. Use Jump or right-click the world to go there. On a long journey you move one lane at a time. Continue advances your plotted course. Scout groups have two jumps. Most fleets have one.'],
+  ['The tide','Every six turns the old gates link for two turns. Survey a gate to chart them. During high tide, travel between gates in a single jump. Foldspace permits a closed crossing for 10 credits.'],
+  ['Economy','Each order funds one jump, landing, building project, diplomatic move, refit, split or merge. Research, discovery decisions and promotions are free. Science carries over. Credits pay upkeep. Running short costs a ship. Alloy pays for ships and infrastructure.'],
+  ['Ports and repair','A larger population adds production and building slots. Each ship repairs 24 hull per turn in a friendly port or 60 with a yard. New warships join a local combat fleet with room. A fleet holds 12 ships. Your empire supports 24 including construction.'],
+  ['Neighbors','Chart their territory or meet a ship to open diplomacy. Send aid to raise trust. Trade pays both sides and opens borders. A canceled pact locks new trade for three turns and protects borders for at least one. War makes shared orbits hostile. Win an invasion to take the colony.'],
+  ['Sensors','Your colonies and fleets see ships up to one lane away. Charted worlds reveal their flag. Survey to learn their yields. Unknown forces may intercept you outside sensor range.'],
+ ]],
+ ['Battles',[
+  ['Plan while paused','You command the blue side. Start with all ships on Auto. Use the fleet button or a wing to select a group, or choose any hull on the map or roster. Drag a box or Shift-click for a custom selection. Orders affect only the highlighted ships.'],
+  ['Steer and attack','Click or tap open space to send the selection there. Right-click also orders a move. Drag with the right button to set facing. Click an enemy to focus fire. Escort follows a friendly ship. Attack move stops at contact. Hold defends a position. Auto delegates movement and abilities.'],
+  ['Stay alive','Blue bars are shields. Hull is the solid bar beneath them. Shields start regenerating after six seconds without damage. Asteroids block movement and shots. Rear hits hurt 25% more. Select a ship or group and trigger its ability at the right time.'],
+  ['Victory','Eliminate the enemy or meet the score target. A relay takes four uncontested seconds to claim, or eight if the enemy holds it. Each scores a point per second. Ties at the time limit compare remaining hull fractions.'],
+  ['Retreat','Retreat sends selected ships back to their starting edge. Ships can still be hit until they escape. Surviving ships fall back to friendly space where available. With no safe fallback, they are lost. Losing a defensive battle can cost you the colony.'],
+  ['Campaign continuity','Take command, watch on Auto or delegate instantly. All three run the same tactical engine. Reopening a saved encounter restarts its deployment. Skirmishes leave your campaign untouched.'],
+ ]],
+ ['Ships',null],
+ ['Victory',[
+  ['Dominion','Hold three of the four original homeworlds at once. A crown marks each one. You can also win as the last empire standing. Losing all colonies and all colony arks ends your campaign.'],
+  ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. Every active site is public. Capture an opponent’s beacon to slow their countdown.'],
+  ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
+ ]],
+ ['Controls',[
+  ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, F to select the next ready fleet and Space to end the turn. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
+  ['Fleet battle','Space pauses. A selects all. 1–6 select wings. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X orders an attack move, H holds, E uses abilities and R regroups. Press Escape for battle options.'],
+  ['On a phone','Tap a ship or use the ship roster if targets overlap. Tap empty space to move. Use two fingers to pan and pinch to zoom. The full map button recenters the view. Landscape gives a wider field.'],
+ ]],
+];
+export function manual(index = 0,back = null) {
+  const [name,sections] = guide[index] || guide[0];
+  const ships = Object.entries(SHIPS).map(([key,ship])=>{
+    const t = TYPES[key];
+    return `<article class="guide-ship">${shipArt(key)}<div><h4>${ship.name} <span class="muted">· ${ship.design}</span></h4>
+      <p class="tiny">${t.maxHp} hull · ${t.maxShield} shield · ${t.range} range</p><p><span class="gold">${t.ability}.</span> ${t.description}</p></div></article>`;
+  }).join('');
+  const body = sections ? sections.map(([title,text])=>`<article><h4>${title}</h4><p>${text}</p></article>`).join('') : ships;
+  const el = panel({ title:'Field guide',eyebrow:'Asterion · Broken Tide',size:'medium guide',onBack:back,
+    body:`<nav>${guide.map(([title],i)=>button('guide-page/'+i,title,null,'small '+(index===i?'chosen':'ghost'))).join('')}</nav><section>${body}</section>`,
+    foot:button('close-panel','Close') + (index < guide.length - 1 ? button('guide-page/'+(index+1),guide[index+1][0]+icon('right',16),null,'primary') : '') });
+  for (const tab of $$('[data-act^="guide-page/"]',el)) tab.onclick = evt=>{ evt.stopPropagation(); manual(+tab.dataset.act.split('/')[1],back); };
+}

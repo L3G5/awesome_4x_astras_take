@@ -1,0 +1,59 @@
+[
+  {
+    "samples": 100,
+    "groupSize": 4,
+    "attackerOnly": 3,
+    "defenderOnly": 6,
+    "contested": 91,
+    "neither": 0,
+    "survivingAttackers": 94,
+    "survivingDefenders": 97,
+    "forecast": [
+      {
+        "attack": 48,
+        "defense": 48,
+        "garrison": 0,
+        "odds": "Contested",
+        "unknown": false
+      }
+    ]
+  },
+  {
+    "samples": 100,
+    "groupSize": 2,
+    "attackerOnly": 100,
+    "defenderOnly": 0,
+    "contested": 0,
+    "neither": 0,
+    "survivingAttackers": 211,
+    "survivingDefenders": 0,
+    "forecast": [
+      {
+        "attack": 48,
+        "defense": 48,
+        "garrison": 0,
+        "odds": "Contested",
+        "unknown": false
+      }
+    ]
+  },
+  {
+    "samples": 100,
+    "groupSize": 1,
+    "attackerOnly": 100,
+    "defenderOnly": 0,
+    "contested": 0,
+    "neither": 0,
+    "survivingAttackers": 300,
+    "survivingDefenders": 0,
+    "forecast": [
+      {
+        "attack": 48,
+        "defense": 48,
+        "garrison": 0,
+        "odds": "Contested",
+        "unknown": false
+      }
+    ]
+  }
+]

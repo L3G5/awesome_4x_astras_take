@@ -1,0 +1,121 @@
+.prospects,.choices,.projects,.battle-intel{margin-top:18px}
+.prospects section{align-items:center;text-align:center}
+.prospects .planet-art{width:min(120px,24vw)}
+.prospects h3+p{margin-top:-7px}
+.prospects .price{gap:8px}
+.option-row,.registry-row,.dispatch,.ranking-row{display:flex;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--edge)}
+.option-row{background:#88bcea08;border:1px solid var(--edge);border-radius:4px;padding:16px}
+.option-row p,.ranking-row p{margin-top:3px}
+.option-row>.ico{color:var(--gold)}
+.option-row>.i-right{color:var(--muted)}
+.option-row:disabled{opacity:.68}
+button.option-row:not(:disabled):hover,.project-option:not(:disabled):hover,.tech-item:not(:disabled):hover,.empire-card:not(:disabled):hover{border-color:#7bedffc9;background-color:#3887ac25}
+.event-image{position:relative;background:url('/art/sky.webp') center/cover;isolation:isolate;height:130px;border-radius:4px;overflow:hidden;margin-bottom:16px}
+.event-image .planet-art{position:absolute;right:0;top:-15%;width:52%}
+.event-image .ico{position:absolute;left:14%;top:30%;color:var(--gold)}
+.replace{margin-top:12px;color:var(--muted)}
+.replace select{flex:1}
+.projects{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.project-option,.tech-item{position:relative;display:flex;flex-direction:column;gap:10px;background:#17283985;border:1px solid var(--edge);border-radius:5px;padding:14px;min-width:0}
+.project-option:disabled,.tech-item:disabled:not(.current,.done){background:#06111c5c;opacity:.72}
+.project-option p,.tech-item p{font-size:13px;line-height:1.4;flex:1}
+.project-title{display:flex;align-items:center;gap:10px;color:#e7f3ff;font-size:16px}
+.project-title .ship-art{width:42px}
+.project-option .spread,.tech-item .spread{width:100%}
+.project-reason{font-size:12px;color:#e6bd8b}
+.research-summary{display:flex;align-items:center;gap:13px;justify-content:space-between;flex-wrap:wrap;font-size:14px;margin-bottom:22px}
+.research-summary>span:first-child{display:flex;align-items:center;gap:12px}
+.tech-tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.tech-tree section{display:flex;flex-direction:column;gap:12px}
+.tech-tree .row-label{color:var(--gold);margin-bottom:3px}
+.tech-item{width:100%;flex:1;gap:7px}
+.tech-item b{font-size:16px}
+.tech-item .spread{color:var(--violet)}
+.tech-item .tag{font-size:12px}
+.tech-item.done{background:#17554531;color:#91e5c5}
+.tech-item.current{background:#8b78dd17;border-color:#c6aff5b5}
+.tech-status{color:var(--cyan);font-size:12px;display:flex;align-items:center;gap:6px}
+.tech-item:disabled .tech-status{color:#e6bd8b}
+.tech-item.done .tech-status{color:var(--green)}
+.admiral-profile{display:grid;grid-template-columns:24% 1fr;gap:20px;align-items:center}
+.admiral-profile>.portrait{width:100%}
+.admiral-profile .stack{gap:8px}
+.quote{font-style:italic;color:#d5e6fa}
+.deeds p{gap:13px;padding:8px 0;border-top:1px solid var(--edge)}
+.registry-row{min-width:0;padding:9px 0;gap:14px}
+.registry-row:first-child{padding-top:0}
+.registry-row:last-child,.dispatch:last-child,.ranking-row:last-child{border-bottom:0}
+.registry-row>.grow{overflow:hidden}
+.registry-row h4{line-height:1.3;overflow-wrap:anywhere}
+.registry-row p{font-size:13px;margin-top:2px}
+.registry-row .tiny{margin-top:6px}
+.registry-row .health{font:500 12px var(--mono);color:#9ccaea;min-width:90px}
+.registry-row .bar{margin-top:6px}
+.registry-row .btn.tool.small{min-height:21px;width:21px}
+.registry-row .ship-art,.registry-row .planet-art{width:56px}
+.diplomatic-list,.win-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.empire-card{display:flex;align-items:center;gap:11px;border-radius:4px;background:#0c1723ae;border:1px solid var(--edge);padding:9px}
+.empire-card:disabled{color:var(--muted)}
+.empire-card .portrait{width:48px}
+.empire-card.chosen{border-color:#ebae6199;background:#ffc94b0e}
+.empire-card small{display:block;text-transform:capitalize;color:var(--muted)}
+.win-paths article{padding:14px;background:#89b5de0b;border:1px solid var(--edge);border-radius:5px}
+.win-paths h4{margin:10px 0 6px;font-size:15px;color:#ecf2ff}
+.win-paths p,.ranking-row p{font-size:13px}
+.win-paths .ico{color:var(--gold)}
+.ranking-row{display:block;padding:12px 0}
+.ranking-row .sites{margin-top:8px;padding-left:28px}
+.dispatch{width:100%;font-size:14px;line-height:1.4;padding:13px 5px}
+.dispatch:not(:disabled):hover{background:#aad8ff0a}
+.dispatch .tiny,.dispatch .ico{color:var(--muted)}
+.encounter-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.battle-intel{border-top:1px solid var(--edge);padding-top:15px}
+.battle-intel .tiny{font-size:12px;color:var(--gold)}
+@media(max-width:820px){
+ .tech-tree{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+ .tech-tree section{gap:8px}
+ .tech-item{flex:auto}
+ .tech .panel-foot p{display:none}
+ .registry-row{gap:8px}
+}
+@media(max-width:560px){
+ .projects,.tech-tree{grid-template-columns:1fr;gap:8px}
+ .tech-tree section+section{margin-top:8px}
+ .project-option,.tech-item{padding:12px;gap:7px}
+ .prospects{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .prospects .btn{font-size:12px;padding-inline:5px;white-space:normal;text-align:center}
+ .prospects .btn .ico{display:none}
+ .prospects .box{padding:9px}
+ .prospects h3{font-size:17px}
+ .prospects p{font-size:12px;flex:1}
+ .registry-row .planet-art,.registry-row .ship-art{width:36px}
+ .registry-row h4,.option-row h4{font-size:14px}
+ .registry-row p{font-size:12px}
+ .registry-row .btn.small{padding:6px 8px;font-size:12px}
+ .registry-row .btn.small .ico{display:none}
+ .registry-row .btn.tool.small .ico{display:block}
+ .registry-row .health{font-size:11px;min-width:72px}
+ .fleet-manager .panel-foot .btn{font-size:12px;padding-inline:7px}
+ .fleet-manager .panel-foot .btn .ico{display:none}
+ .empire-card{padding:7px 5px;flex-direction:column;justify-content:center;gap:4px;font-size:13px;text-align:center;min-height:85px}
+ .empire-card .portrait{width:46px}
+ .empire-card small{font-size:11px}
+ .admiral-profile{grid-template-columns:29% 1fr;gap:12px}
+ .admiral-profile p{font-size:13px}
+ .admiral-profile h3{font-size:17px}
+ .option-row{padding:12px;gap:10px}
+ .win-paths{grid-template-columns:1fr;gap:5px}
+ .win-paths article{padding:10px}
+ .win-paths .ico{float:left;margin-right:10px;width:17px;height:17px}
+ .win-paths h4{margin:0 0 4px}
+ .encounter-grid{grid-template-columns:1fr;gap:15px}
+ .encounter-grid .stack{display:grid;grid-template-columns:1fr 1fr}
+ .encounter-grid .spread{display:block}
+ .encounter-grid .lineup{padding-top:8px}
+ .encounter-grid .mini-arena{max-width:270px;width:87%;margin:auto}
+ .battle-intel p{font-size:13px}
+ .battle-intel .tiny{font-size:11px}
+ .encounter .panel-foot .btn{padding-inline:8px;font-size:12px}
+ .encounter .panel-foot .ico{display:none}
+ .encounter .panel-foot{gap:6px}
+}

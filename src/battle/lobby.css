@@ -1,0 +1,63 @@
+.battle-lobby{display:grid;grid-template-columns:236px 1fr;gap:28px}
+.battle-lobby nav{display:flex;flex-direction:column;gap:6px}
+.scenario{display:flex;align-items:center;gap:14px;min-width:0;border-radius:4px;padding:14px;border:1px solid transparent;color:#c0d4e8}
+.scenario b{display:block;font-size:16px;font-weight:500}
+.scenario small{margin-top:3px;display:block;font-size:13px;color:var(--muted)}
+.scenario .i-right{margin-left:auto;opacity:0}
+.scenario:hover{background:#a7c1d60e}
+.scenario.on{background:#ffb45d12;border-color:#ebb06f63;color:var(--gold)}
+.scenario.on .i-right{opacity:1}
+.lobby-intel{display:flex;flex-direction:column;gap:13px;justify-content:center}
+.lobby-top{display:grid;grid-template-columns:56% 1fr;gap:20px;align-items:center;padding-bottom:19px;border-bottom:1px solid var(--edge)}
+.lobby-intel .twocol{margin-top:7px;gap:18px}
+.lobby-intel h3+p{margin-top:-5px}
+.mini-arena{position:relative;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:linear-gradient(#040e1b55,#040e1b75),url('/art/sky.webp') center/cover;color:var(--gold);box-shadow:inset 0 0 20px #0409118f}
+.mini-arena svg{display:block;width:100%}
+.lineup{border-top:1px solid var(--line);padding-top:12px}
+.lineup b{font:500 12px var(--mono);color:#bdcfe2}
+.lineup p{margin-top:7px;line-height:1.5;font-size:13px}
+.lobby .panel-foot span{font-size:13px}
+.custom-fleets,.custom-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.custom-options label{display:flex;gap:7px;flex-direction:column;color:var(--muted);font-size:13px}
+.custom-options select{color:var(--pale);font-size:15px}
+.custom-team h4{margin:8px 0}
+.custom-row{display:flex;gap:7px;align-items:center;min-height:46px;border-top:1px solid var(--edge)}
+.custom-row span{font-size:13px}
+.custom-row .ship-art{width:39px}
+.custom-row>span:nth-child(2){flex:1}
+.custom-row b{text-align:center;width:20px}
+.custom-row .btn.tool{background-color:#ffffff0d;border-color:var(--edge)}
+@media(max-width:920px){
+ .battle-lobby{display:block;overflow:visible}
+ .battle-lobby nav{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:15px}
+ .scenario{padding:8px;gap:7px;justify-content:center}
+ .scenario b{font-size:14px}
+ .scenario .i-right,.scenario small{display:none}
+ .lobby-top{grid-template-columns:1fr 1fr}
+ .lobby-intel .twocol{grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+ .battle-lobby nav{grid-template-columns:repeat(2,1fr);gap:4px}
+ .scenario{justify-content:start;padding:8px 5px;gap:6px;border-color:var(--edge);min-height:38px}
+ .scenario b{font-size:13px}
+ .scenario .ico{width:16px;height:16px}
+ .scenario:last-child{grid-column:1/-1;justify-content:center}
+ .lobby-top{gap:12px;grid-template-columns:44% 1fr;padding-bottom:12px}
+ .lobby-intel .stack{gap:6px}
+ .lobby-intel .stack .row-label,.lobby .panel-foot span{display:none}
+ .lobby-intel h3{font-size:16px}
+ .lobby-intel p,.lineup p{font-size:13px}
+ .lineup .spread{flex-wrap:wrap;gap:4px}
+ .lobby .btn.primary{width:100%}
+ .custom-fleets{grid-template-columns:1fr;gap:4px}
+ .custom-options{gap:7px}
+ .custom-options select{font-size:13px;padding:8px}
+ .custom-row .tool.small{min-height:40px;width:40px}
+}
+@media(max-height:500px) and (min-width:651px){
+ .lobby-top{grid-template-columns:28% 1fr}
+ .lobby-top .stack{gap:4px}
+ .lobby-top .row-label{display:none}
+ .lobby-intel{gap:10px}
+ .scenario{padding:5px}
+}

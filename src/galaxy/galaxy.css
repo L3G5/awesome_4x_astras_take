@@ -1,0 +1,365 @@
+.galaxy{
+ --rail:88px;--side:clamp(310px,24vw,386px);--gutter:20px;--header:74px;--dock:100px;
+ width:100%;height:100%;display:grid;overflow:hidden;
+ grid-template-columns:var(--rail) minmax(0,1fr) var(--side);grid-template-rows:var(--header) minmax(0,1fr) var(--dock);
+ grid-template-areas:"head head head" "nav sky inspect" "nav fleets fleets";background:var(--ink);
+}
+#resources{grid-area:head;display:flex;justify-content:space-between;align-items:center;padding:0 24px;gap:18px;background:linear-gradient(110deg,#112338,#091420 72%);border-bottom:1px solid var(--line);z-index:3;box-shadow:0 6px 22px #0002}
+.map-brand,.resource,.resources,.top-actions{display:flex;gap:14px;align-items:center}
+.map-brand .i-concord{color:var(--gold);stroke-width:1.25}
+.map-brand .wordmark{width:164px}
+.resources{gap:clamp(25px,4vw,80px)}
+.resource{gap:10px}
+.resource:hover,.resource:hover small{color:white}
+.resource>span{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:center}
+.resource small{color:var(--muted);font:500 10px var(--mono);letter-spacing:.105em;text-transform:uppercase;grid-column:1/-1}
+.resource b{font-size:19px;line-height:1.21}
+.resource b em{font-size:15px;font-weight:500;font-style:normal;color:var(--muted)}
+.resource i{font:500 12px var(--mono);font-style:normal}
+.top-actions{gap:7px}
+#map-nav{grid-area:nav;display:flex;flex-direction:column;gap:6px;align-items:center;padding:11px 8px;background:linear-gradient(170deg,#0d1c2b,#060f1a);border-right:1px solid var(--edge);overflow:auto;scrollbar-width:none;z-index:1}
+.nav-item,.officer{display:flex;flex:none;justify-content:center;align-items:center;gap:6px;flex-direction:column;color:#a3b7cd;width:100%;font-size:12px;line-height:1.2;font-weight:550;position:relative;text-align:center;border-radius:5px;min-height:66px}
+.nav-item .ico{color:inherit;stroke-width:1.55}
+.officer{padding:6px 0 16px;margin-bottom:7px;border-bottom:1px solid var(--edge);border-radius:0}
+.officer .portrait{width:50px;border:1px solid #f6c98e75}
+.officer:has(.portrait){color:var(--sand)}
+.nav-item:is(:hover,:focus-visible),.officer:hover{background:#6fbaf117;color:var(--sand)}
+.nav-item:last-child{color:var(--gold);border:1px solid #f4bc6924;background:#df9e4910}
+.nav-item:last-child:hover{border-color:#f4bc6980}
+.nav-item.marked:after,.officer.marked:after,.damage-dot{content:'';position:absolute;top:8px;right:13px;border-radius:50%;background:var(--gold);width:7px;height:7px;box-shadow:0 0 0 2px #081523,0 0 12px #f4ac4c7a}
+.officer.marked{color:var(--gold)}
+.nav-spacer{flex:1}
+.sky{grid-area:sky;position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;touch-action:none;cursor:grab;background:linear-gradient(165deg,#0711214d,#0a13231f),url('/art/sky.webp') center/cover}
+.sky:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 35px 3px #0107116b}
+.sky.panning,.panning .world-node{cursor:grabbing}
+#map,.world-layer{position:absolute;inset:0;width:100%;height:100%}
+.world-layer{pointer-events:none}
+.world-node{
+ position:absolute;left:0;top:0;pointer-events:auto;height:max(var(--size),40px);width:max(var(--size),44px);z-index:1;touch-action:none;
+ border-radius:50%;display:flex;justify-content:center;align-items:center;
+ font-family:var(--display);font-size:16px;line-height:1.2;color:#f4f9ff;font-weight:550;
+}
+.world-node.unknown{font-size:14px;color:#c5d8ec}
+.node-body{position:relative;width:var(--size);height:var(--size);flex:none;display:grid;place-items:center}
+.world-node .planet-art{width:112%;position:absolute;filter:drop-shadow(0 0 9px #89dcff22)}
+.world-node .spark{width:10px;height:10px;box-shadow:0 0 6px #a6daff,0 0 15px 3px #68acfbcc,0 0 32px 10px #4470de6b;background:#f0faff;border-radius:50%;position:relative}
+.world-node .spark:before,.world-node .spark:after{content:'';position:absolute;left:50%;top:50%;width:39px;height:1px;background:linear-gradient(90deg,transparent,#e4f6ff,transparent);transform:translate(-50%,-50%)}
+.world-node .spark:after{transform:translate(-50%,-50%) rotate(90deg);width:24px}
+.orbit-line,.selection-ring{position:absolute;inset:-7px;border:1px solid color-mix(in srgb,var(--hue) 54%,transparent);border-radius:50%;pointer-events:none}
+.unknown .orbit-line{inset:22%;border:1px dashed #97bfe055}
+.homeworld .orbit-line{box-shadow:0 0 0 3px #4cccec16,inset 0 0 8px #4da7e738}
+.gate .orbit-line{
+ border:3px solid transparent;background:repeating-conic-gradient(#efaf66 0 17deg,transparent 17deg 25deg,#efaf66 25deg 33deg,transparent 33deg 45deg) border-box;
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));
+ animation:spin 70s linear infinite;
+}
+.reach .orbit-line,.world-node:hover .orbit-line{border-color:#8ce9ff;box-shadow:0 0 11px #5cdaff42}
+.selection-ring{inset:-15px;border:2px solid var(--gold);mask:conic-gradient(from -17deg,#000 34deg,transparent 34deg 90deg,#000 90deg 124deg,transparent 124deg 180deg,#000 180deg 214deg,transparent 214deg 270deg,#000 270deg 304deg,transparent 304deg);animation:spin 30s infinite linear}
+.unknown .selection-ring{inset:3%}
+.node-name,.node-detail,.node-stack,.node-threat,.node-signal{display:flex;align-items:center;justify-content:center;white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);gap:5px;text-shadow:0 1px 4px #020611,0 0 6px #020611,0 2px 3px #020611}
+.node-name{top:calc(50% + var(--size)*.5 + 15px);padding:2px 7px;border-radius:3px;background:#02091661}
+.node-detail{top:calc(50% + var(--size)*.5 + 41px);color:var(--muted);font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.095em}
+.unknown .node-name{top:calc(50% + var(--size)*.29 + 7px)}
+.unknown .node-detail{top:calc(50% + var(--size)*.29 + 30px);font-size:9px}
+.node-name .i-crown,.node-name .i-signal,.node-name .i-beacon{color:var(--gold)}
+.node-stack,.node-threat,.node-signal{background:#0b1a29ed;border:1px solid currentColor;bottom:calc(100% + 9px);padding:3px 7px;border-radius:3px;font:500 12px/1 var(--mono);color:var(--cyan);box-shadow:0 4px 7px #0005}
+.node-threat{color:var(--red);background:#241921}
+.node-signal{color:var(--gold);border-color:#f6b46880}
+.world-node.selected{z-index:3}
+.world-node:hover{z-index:4}
+.world-node:is(:hover,.selected) .node-name{color:var(--bright)}
+.world-node.selected .node-name{background:#211d1af0;border:1px solid #dba66d80;padding:3px 10px}
+.far .world-node{font-size:12px}
+.far .node-detail,.far .node-signal,.far .node-stack,.far .node-threat{display:none}
+.far .node-name{top:calc(50% + var(--size)*.5 + 7px);font-weight:500;padding-inline:2px}
+.far .orbit-line{inset:-3px}
+.far .selection-ring{inset:-8px}
+.far .node-body:has(.node-stack):before,.far .node-body:has(.node-threat):before{content:'';position:absolute;top:-12px;width:9px;height:8px;background:var(--cyan);clip-path:polygon(0 0,50% 100%,100% 0)}
+.far .node-body:has(.node-threat):before{background:var(--red)}
+.far .spark{width:6px;height:6px}
+.tiny-map .world-node:not(.selected,.homeworld) .node-name,.tiny-map .world-node:not(.selected) .orbit-line{display:none}
+.map-overlay{position:absolute;z-index:6;cursor:auto}
+.chart-objective{top:20px;left:22px}
+.directive{border-left:2px solid var(--gold);display:flex;gap:13px;padding:12px 15px;align-items:center;background:linear-gradient(95deg,#0c1829f5,#0b1a2fc4);color:var(--gold);box-shadow:0 4px 24px #03101f61;backdrop-filter:blur(7px);border-radius:0 4px 4px 0}
+.directive b,.directive small{display:block}
+.directive b{font-size:15px;font-weight:550;line-height:1.25;color:var(--sand)}
+.directive small{color:#afc5da;font-size:12px;line-height:1.25;margin-top:2px}
+.directive:hover{background:#203046fa}
+.directive.urgent{color:var(--red);border-color:var(--red)}
+.map-tools{bottom:20px;right:18px;display:flex;flex-direction:column;gap:0;background:#0a1929df;border:1px solid var(--line);border-radius:5px;box-shadow:var(--shadow)}
+.map-tools .btn.tool{color:#c2d3e5}
+.map-tools .btn+.btn{border-top-color:var(--edge);border-radius:0}
+.chart-caption{bottom:20px;left:23px;display:flex;gap:22px;align-items:center;pointer-events:none;color:#a3b6ce;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.035em}
+.chart-caption span{display:flex;gap:7px;align-items:center}
+.local-status{font-size:10px;color:#86c5b0}
+#inspector{grid-area:inspect;min-height:0;position:relative;z-index:2;border-left:1px solid var(--line);background:linear-gradient(160deg,#112437,#0a1623 70%);box-shadow:-6px 0 16px #02060e40}
+.mobile-brief{display:none}
+.inspector-scroll{width:100%;height:100%;scrollbar-gutter:auto;padding-bottom:10px}
+.world-banner{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:flex-start;min-height:clamp(152px,20vh,215px);overflow:hidden;padding:var(--gutter);background:linear-gradient(90deg,#0b172685,#0b172608),url('/art/sky.webp') center/cover}
+.world-banner:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#091624 0%,#07142276 29%,transparent 58%),linear-gradient(90deg,#03101ba6,transparent 78%)}
+.world-image{position:absolute;isolation:isolate;inset:-8% -12% auto auto;z-index:-2;width:78%}
+.world-image .planet-art{width:100%;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--planet),transparent 70%))}
+.banner-name{position:relative;z-index:1;text-shadow:0 2px 8px #0008}
+.banner-name span{font:500 11px var(--mono);letter-spacing:.13em;display:flex;gap:7px;text-transform:uppercase;align-items:center}
+.banner-name h2{font-size:clamp(32px,2.6vw,40px);margin:5px 0;color:var(--sand)}
+.banner-name p{color:#d0e0f0;font-size:14px}
+.resources-line{padding:14px 0;display:flex;border-block:1px solid var(--edge);align-items:center;justify-content:space-evenly;background:#030c1644}
+.resources-line>div{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.resources-line>div+div{border-left:1px solid var(--edge)}
+.resources-line span{display:flex;align-items:center;gap:4px;font:600 15px var(--display)}
+.resources-line small{color:var(--muted);font-size:11px}
+.detail-section,.flight-card,.brief,.vault-note,.contact-lines{padding:17px var(--gutter);border-bottom:1px solid var(--edge);display:flex;flex-direction:column;gap:12px}
+.detail-section>.btn.primary{min-height:43px}
+.detail-section .row-label .tag{font-size:11px;letter-spacing:0}
+.built-items{display:flex;gap:8px 12px;flex-wrap:wrap}
+.built-items span{font-size:12px;color:#aec2d6;display:flex;gap:5px;align-items:center}
+.brief{color:#acc4db;font-size:14px}
+.job-card{display:flex;flex-direction:column;gap:10px}
+.job-card small{color:var(--gold)}
+.job-card:hover{color:var(--cyan)}
+.flight-card{background:#387ead12;gap:11px;padding-block:14px}
+.flight-card h4,.flight-card b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.flight-card .row{gap:12px}
+.flight-card .ship-art{width:54px}
+.flight-card small,.course-line,.next-jump,.orbit-team small{color:var(--muted);font-size:13px;line-height:1.4;display:block}
+.next-jump,.contact-line{display:flex;align-items:center;justify-content:space-between}
+.next-jump{color:#d8e6f3}
+.reason{font-size:13px;color:var(--gold)}
+.orbit-list{display:flex;flex-direction:column;margin:-5px -9px}
+.orbit-team{display:flex;align-items:center;gap:13px;border:1px solid transparent;border-radius:3px;padding:3px 9px}
+.orbit-team b{font-size:15px;font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orbit-team small{text-transform:capitalize;font-size:12px}
+.orbit-team .ship-art{width:53px}
+.orbit-team .i-right{color:var(--muted)}
+.orbit-team:hover,.orbit-team.selected{background:#6bb4ee10;border-color:var(--edge)}
+.orbit-team.selected b{color:var(--cyan)}
+.vault-note{gap:5px}
+.vault-note b{color:var(--gold)}
+.vault-note .ico{margin-right:4px}
+.contact-lines{gap:8px}
+.contact-line{font-size:13px;color:#c4d7eb}
+#empire-dock{grid-area:fleets;display:grid;grid-template-columns:minmax(0,1fr) var(--side);background:linear-gradient(0deg,#0b1826,#101f30);border-top:1px solid var(--line);box-shadow:0 -5px 17px #01081355;z-index:3;align-items:center}
+.fleet-dock,.fleet-card,.turn-actions,.dock-items,.turn-button{display:flex;align-items:center}
+.fleet-dock{padding:9px 18px;gap:18px;min-width:0;min-height:0;height:100%}
+.cycle-fleets{display:flex;gap:7px;flex-direction:column;align-items:center;flex:none;justify-content:center;color:var(--muted)}
+.cycle-fleets:hover{color:var(--pale)}
+.cycle-fleets b{font:500 11px var(--mono);margin-right:6px}
+.dock-items{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#58708499 transparent;gap:10px;min-width:0;height:100%}
+.fleet-card{position:relative;flex:none;gap:12px;min-width:194px;max-width:256px;border:1px solid var(--edge);border-radius:4px;background-color:#152a3d6b;height:min(70px,95%);padding-inline:11px}
+.fleet-card div{flex:1;min-width:0}
+.fleet-card b,.fleet-card small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fleet-card b{font-size:15px;font-weight:550}
+.fleet-card b i{font:500 11px var(--mono);color:#a5baca;margin-left:2px}
+.fleet-card small{font-size:12px;color:var(--muted);margin-top:3px}
+.fleet-card .ship-art{width:57px}
+.fleet-card:hover,.fleet-card.active{background:#193c5470;border-color:#6cd8eeb7}
+.fleet-card.active b{color:var(--cyan)}
+.fleet-card.spent:not(.active){opacity:.67}
+.card-moves{font:500 12px var(--mono);display:flex;align-items:center;gap:2px}
+.damage-dot{background:var(--red);top:3px;right:4px}
+.turn-actions{justify-content:center;border-left:1px solid var(--edge);gap:13px;padding-inline:16px;height:100%}
+.turn-actions .btn.tool{width:42px;min-height:42px;border-color:var(--edge)}
+.turn-button{
+ border:1px solid #ffca86;justify-content:space-between;flex:1;gap:20px;padding:8px clamp(16px,1.5vw,28px);background:linear-gradient(118deg,#ffd08d,#efaa60);color:#132132;
+ border-radius:4px;box-shadow:0 4px 16px #fcaf651c,inset 0 1px #ffdbab;min-height:min(66px,80%);
+}
+.turn-button:hover{background:linear-gradient(118deg,#ffe0ae,#ffc173)}
+.turn-button small{font:500 11px var(--mono);display:block;letter-spacing:.06em;opacity:.76;text-transform:uppercase;white-space:nowrap}
+.turn-button b{font-size:20px;display:block;line-height:1.22}
+.turn-button .ico{stroke-width:1.95}
+@media(max-width:1150px),(max-height:780px){
+ .galaxy{--rail:76px;--side:302px;--gutter:16px;--header:62px;--dock:86px}
+ #map-nav{padding-inline:5px;gap:3px}
+ .nav-item,.officer{min-height:57px;font-size:11px;gap:4px}
+ .nav-item .ico{width:20px;height:20px}
+ .officer .portrait{width:42px}
+ #resources{padding-inline:17px}
+ .resources{gap:23px}
+ .resource{gap:6px}
+ .resource b{font-size:17px}
+ .resource .ico{width:20px;height:20px}
+ .map-brand .wordmark{width:140px}
+ .map-brand .ico{width:30px;height:30px}
+ .chart-objective{top:14px;left:14px}
+ .directive{padding:10px 11px;gap:9px}
+ .directive b{font-size:14px}
+ .chart-caption{bottom:13px;left:13px;font-size:10px}
+ .fleet-dock{padding:7px 11px;gap:10px}
+ .fleet-card{min-width:164px;gap:8px;padding-inline:8px}
+ .fleet-card .ship-art{width:42px}
+ .cycle-fleets b{display:none}
+ .fleet-card b{font-size:14px}
+ .dock-items{gap:6px}
+ .detail-section,.flight-card,.contact-lines{padding-block:13px}
+ .resources-line{padding-block:10px}
+ .world-banner{min-height:135px}
+ .orbit-team .ship-art{width:47px}
+}
+@media(max-width:970px){
+ .map-brand .wordmark{width:120px}.map-brand{gap:6px}
+ .resources{gap:15px}.resource{gap:5px}.resource>span{column-gap:4px}
+ .resource i{font-size:11px}
+ .top-actions{gap:3px}
+ .galaxy{--side:280px;--rail:70px}
+ .map-tools{right:9px;bottom:11px}
+ .map-tools .btn.tool{width:35px;min-height:35px}
+ .chart-caption{display:none}
+ .fleet-card{min-width:148px}
+ .fleet-card b i{display:none}
+ .world-node{font-size:14px}
+}
+@media(max-width:860px),(max-height:530px){
+ .galaxy{
+   --header:54px;--dock:80px;--gutter:15px;--bar:63px;--inspect:76px;
+   grid-template-columns:minmax(0,1fr);grid-template-rows:var(--header) var(--bar) minmax(0,1fr) var(--inspect) calc(var(--dock) + env(safe-area-inset-bottom));
+   grid-template-areas:"head" "nav" "sky" "inspect" "fleets";
+ }
+ #resources{padding-inline:12px;gap:9px}
+ .map-brand .wordmark{display:none}
+ .top-actions .tool{width:36px;min-height:36px}
+ .resources{flex:1;gap:0;justify-content:space-evenly}
+ .resource .ico{width:18px;height:18px}
+ .resource b{font-size:16px}
+ #map-nav{flex-direction:row;padding:4px 8px;gap:4px;justify-content:space-between;border-right:0;border-bottom:1px solid var(--edge);overflow:auto;z-index:2}
+ .nav-item,.officer{flex:1;gap:4px;min-width:54px;min-height:47px;padding:3px 5px;font-size:11px;border:0;margin:0}
+ .officer .portrait{width:28px}
+ .nav-item.marked:after,.officer.marked:after{top:3px;right:15%}
+ .nav-spacer{display:none}
+ .world-node{font-size:14px}
+ .node-detail{font-size:9px;top:calc(50% + var(--size)*.5 + 39px)}
+ .unknown .node-detail{display:none}
+ .unknown .node-name{font-size:12px}
+ .chart-objective{top:11px;left:11px}
+ .directive small{display:none}
+ .directive{min-height:37px;padding:7px 10px}
+ .directive b{font-size:13px}
+ .map-tools{background:#0b1926c7;bottom:9px}
+ .map-tools .btn.tool{width:37px;min-height:37px}
+ #inspector{border-left:0;border-top:1px solid var(--line);box-shadow:0 -5px 20px #0003}
+ #inspector.expanded{position:absolute;top:auto;bottom:calc(var(--dock) + env(safe-area-inset-bottom));left:0;right:0;height:min(63dvh,620px);grid-area:auto;box-shadow:0 -10px 30px #0006}
+ .mobile-brief{display:flex;align-items:center;justify-content:space-between;height:var(--inspect);padding:5px 16px;gap:10px}
+ .sheet-title{display:flex;align-items:center;gap:13px;flex:1;min-width:0;height:100%}
+ .sheet-title span:not(.planet-art){min-width:0}
+ .sheet-title b,.sheet-title small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .sheet-title b{font-size:19px}
+ .sheet-title small{font-size:13px;color:var(--muted)}
+ .sheet-title .planet-art{width:55px}
+ .mobile-brief .btn{min-width:112px}
+ .inspector-scroll{display:none}
+ #inspector.expanded .inspector-scroll{display:block;height:calc(100% - var(--inspect))}
+ .world-banner{display:none}
+ #empire-dock{grid-template-columns:minmax(0,1fr) auto;padding-bottom:env(safe-area-inset-bottom)}
+ .turn-actions{padding-inline:9px;gap:8px}
+ .turn-button{padding:5px 13px;gap:9px}
+ .turn-button small{font-size:10px}
+ .turn-button b{font-size:17px}
+ .cycle-fleets{display:none}
+ .fleet-card{padding-inline:10px}
+ .orbit-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .orbit-team{min-width:0}
+}
+@media(max-width:610px){
+ .galaxy{--bar:54px;--inspect:69px;--dock:80px}
+ .map-brand,.top-actions .tool:first-child{display:none}
+ .resources{justify-content:space-between}
+ #resources{gap:4px;padding:0 8px 0 12px}
+ .resource small{font-size:9px}
+ .resource b{font-size:15px}
+ .resource b em{font-size:12px}
+ .resource .ico{width:16px;height:16px}
+ .resource i{font-size:10px}
+ .resource{gap:4px}
+ #map-nav{gap:2px;padding:4px}
+ .nav-item,.officer{font-size:10px;min-width:46px;padding:2px;min-height:42px}
+ .nav-item .ico{width:19px;height:19px}
+ .officer .portrait{width:23px}
+ .sheet-title{gap:6px}
+ .sheet-title .planet-art{width:47px}
+ .sheet-title small{font-size:11px}
+ .sheet-title b{font-size:17px}
+ .mobile-brief{padding:4px 10px}
+ .mobile-brief .btn{min-width:96px;padding-inline:10px}
+ .orbit-list{grid-template-columns:1fr}
+ .turn-actions{padding-inline:6px;gap:3px}
+ .turn-actions .btn.tool{width:32px;min-height:40px;border-color:transparent}
+ .turn-actions .btn.tool:disabled{display:none}
+ .turn-button{padding:7px 12px}
+ .turn-button small{font-size:9px}
+ .turn-button b{font-size:15px}
+ .turn-button .ico{display:none}
+ .fleet-card{min-width:86px;padding:4px 7px;flex-direction:column;justify-content:center;align-items:center;gap:0}
+ .fleet-card .ship-art{width:43px;height:26px;background-size:300% 330%}
+ .fleet-card .ship-scout,.fleet-card .ship-frigate,.fleet-card .ship-cruiser{background-position-y:14%}
+ .fleet-card .ship-carrier,.fleet-card .ship-colony{background-position-y:86%}
+ .fleet-card div{max-width:78px;flex:0 0 auto}
+ .fleet-card b{font-size:12px}
+ .fleet-card small{font-size:10px;text-align:center}
+ .fleet-card .card-moves{position:absolute;top:2px;right:4px;font-size:10px}
+ .card-moves .ico{display:none}
+ .fleet-dock{padding:4px 5px}
+ .node-stack,.node-threat,.node-signal{bottom:calc(100% + 7px);font-size:10px;padding:2px 4px;gap:3px}
+ .world-node .node-name{font-size:13px}
+ .world-node .node-detail{font-size:9px;letter-spacing:.05em}
+ .world-node.unknown .node-name{font-size:11px}
+ .map-tools{bottom:8px;right:6px}
+ .map-tools .btn.tool{width:33px;min-height:35px}
+}
+@media(max-width:430px){
+ .resource small{font-size:8px;letter-spacing:.06em}
+ .resource>span{column-gap:3px}
+ .resource i{font-size:10px}
+ .top-actions .btn.tool{width:32px}
+ .nav-item,.officer{min-width:41px;font-size:9.5px}
+ .nav-item[data-act="diplomacy"]{min-width:51px}
+ .fleet-card{min-width:82px}
+ .fleet-card div{max-width:69px}
+ .turn-button{padding-inline:8px}
+ .turn-actions{padding-inline:4px}
+}
+@media(max-width:365px){
+ .resource i{display:none}
+ .nav-item:last-child{display:none}
+ .sheet-title .planet-art{width:37px}
+ .sheet-title b{font-size:15px}
+ .mobile-brief .btn{min-width:80px}
+ .fleet-card{min-width:78px}
+ .node-detail{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ .galaxy{
+ --header:45px;--dock:62px;--inspect:62px;--rail:52px;--side:234px;
+ grid-template-columns:var(--rail) minmax(0,1fr) var(--side);grid-template-rows:var(--header) minmax(0,1fr) var(--dock);
+ grid-template-areas:"head head head" "nav sky inspect" "nav fleets fleets";
+ }
+ .map-brand .wordmark{display:block}
+ #map-nav{flex-direction:column;justify-content:flex-start;padding-inline:2px}
+ .nav-item,.officer{min-height:43px;flex:none;gap:3px;font-size:9px}
+ #inspector,#inspector.expanded{position:relative;grid-area:inspect;display:block;inset:auto;height:100%;border-top:none;border-left:1px solid var(--edge)}
+ .mobile-brief{padding:5px;gap:5px;height:54px}
+ .sheet-title{gap:3px}
+ .sheet-title b{font-size:14px}
+ .sheet-title small{font-size:10px}
+ .sheet-title .planet-art{width:30px}
+ .sheet-title .ico{display:none}
+ .mobile-brief .btn{min-width:58px;padding:6px;min-height:34px;font-size:11px}
+ .mobile-brief .btn svg{display:none}
+ #inspector .inspector-scroll,#inspector.expanded .inspector-scroll{display:block;height:calc(100% - 54px)}
+ .detail-section,.flight-card,.brief,.vault-note,.contact-lines{padding:10px 11px;gap:6px}
+ .resources-line span{font-size:12px}
+ .resources-line small{font-size:9px}
+ .flight-card .ship-art{width:37px}
+ .flight-card .row{gap:4px}
+ .world-node .node-name{font-size:11px}
+ .far .node-detail,.node-detail,.node-stack,.node-threat{display:none}
+ .directive{padding:6px;gap:5px;min-height:30px}.directive small{display:none}.directive b{font-size:12px}
+ .chart-objective{left:6px;top:6px}
+ .map-tools .btn.tool{width:30px;min-height:30px}
+ .fleet-card{min-width:108px;padding-inline:7px;gap:5px}
+ .fleet-card .ship-art{width:35px}
+ .fleet-dock{padding-block:4px}
+ .fleet-card b{font-size:12px}
+ .fleet-card small{font-size:10px}
+ .turn-button{padding-block:3px}
+ .turn-button b{font-size:15px}
+ .orbit-list{grid-template-columns:1fr}
+}

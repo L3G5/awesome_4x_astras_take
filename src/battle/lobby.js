@@ -1,0 +1,75 @@
+import { $, button, panel, icon, tool, shipArt, label, clamp } from '../ui/common.js';
+import { ARENAS, SKIRMISHES, skirmish } from './scenarios.js';
+import { SHIPS, FACTIONS } from '../campaign/catalog.js';
+import './lobby.css';
+
+export function arenaPreview(config) {
+  const roids = config.rocks.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="${r.r}" fill="#536478" stroke="#8297ae" stroke-width="6"/>`).join('');
+  const points = config.points.map(p=>`<g fill="#ffc280"><circle cx="${p.x}" cy="${p.y}" r="${p.r}" stroke="currentColor" fill-opacity=".11" stroke-dasharray="14 11" stroke-width="5"/><path transform="translate(${p.x} ${p.y})" d="M0 -32 28 0 0 32-28 0Z"/></g>`).join('');
+  const fleet = config.ships.map(u=>`<path fill="${u.side ? '#ff887f':'#83e9ff'}" transform="translate(${u.x} ${u.y}) scale(${u.side?-1:1} 1)" d="M48 0-31 27-16 0-31-27Z"/>`).join('');
+  return `<div class="mini-arena"><svg viewBox="0 0 1600 1000" role="img" aria-label="${ARENAS[config.arena].name} deployment">
+    <defs><pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#9dbfe52b" stroke-width="4"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#grid)"/>${roids}${points}${fleet}</svg></div>`;
+}
+
+export function lineUp(config,side) {
+  const hulls = config.ships.filter(u=>u.side === side);
+  const titles = Object.entries(SHIPS).flatMap(([type,ship])=>{
+    const count = hulls.filter(u=>u.type === type).length;
+    return count ? [count + ' ' + ship.name.toLowerCase() + (count === 1 ? '' : 's')] : [];
+  });
+  return `<div class="lineup"><div class="spread"><h4 class="${side ? 'red' : 'cyan'}">${side ? FACTIONS[config.enemy].short : 'Concord'}</h4><b>${hulls.length} ${hulls.length === 1 ? 'ship':'ships'}</b></div><p>${titles.join(' · ')}</p></div>`;
+}
+
+export function openSkirmish(onStart, onBack = null) {
+  let key = 'first';
+  const custom = { blue:[...SKIRMISHES.divide.blue],red:[...SKIRMISHES.divide.red],enemy:2,arena:'forks' };
+  const choices = [...Object.entries(SKIRMISHES),['custom',{name:'Custom battle',difficulty:'Build both fleets'}]];
+  const fleetPicker = (side)=>`<section class="custom-team"><h4 class="${side==='red' ? 'red':'cyan'}">${side==='red'?'Opponent':'Your fleet'} · ${custom[side].length}/18</h4>
+    ${Object.entries(SHIPS).map(([type,ship])=>{
+      const count = custom[side].filter(u=>u===type).length;
+      return `<div class="custom-row">${shipArt(type)}<span>${ship.name}</span>
+      ${tool('lobby-minus/'+side+'/'+type,'minus','Remove '+ (side==='red'?'enemy ':'')+ship.name,'small',!count?'disabled':'')}
+      <b>${count}</b>${tool('lobby-plus/'+side+'/'+type,'plus','Add '+(side==='red'?'enemy ':'')+ship.name,'small',custom[side].length>=18?'disabled':'')}</div>`;
+    }).join('')}</section>`;
+  function render(focus = null) {
+    const config = skirmish(key,custom), scenario = SKIRMISHES[key];
+    const ready = custom.red.length && custom.blue.length;
+    const body = `<div class="battle-lobby">
+      <nav aria-label="Scenarios">${choices.map(([id,s],i)=>`<button data-act="lobby-scenario/${id}" class="scenario ${id===key?'on':''}" aria-pressed="${id===key}">
+        ${icon(i === 4 ? 'settings' : ['campaign','split','focus','fleet'][i],21)}
+        <span><b>${s.name}</b><small>${s.difficulty}</small></span>${icon('right',15)}</button>`).join('')}</nav>
+      ${scenario ? `<section class="lobby-intel">
+        <div class="lobby-top">${arenaPreview(config)}<div class="stack">
+        ${label('Battlefield')}<h3>${ARENAS[config.arena].name}</h3>
+        <p>${config.objective}</p><span class="tiny gold">${config.goal ? config.goal+' points · ':''}${config.duration}s limit</span></div></div>
+        <h3>${config.name}</h3><p>${config.desc}</p>
+        <div class="twocol">${lineUp(config,0)}${lineUp(config,1)}</div>
+        </section>` :
+        `<section class="lobby-intel">
+          <div class="custom-options"><label>Battlefield<select id="arena">${Object.entries(ARENAS).map(([id,c])=>`<option value="${id}" ${id===custom.arena?'selected':''}>${c.name}</option>`).join('')}</select></label>
+          <label>Opponent<select id="opponent">${FACTIONS.slice(1).map((c,i)=>`<option value="${i+1}" ${i+1===custom.enemy?'selected':''}>${c.short}</option>`).join('')}</select></label></div>
+          <p>${config.objective}</p><div class="custom-fleets">${fleetPicker('blue')}${fleetPicker('red')}</div></section>`}
+      </div>`;
+    const el = panel({title:'Fleet battle',eyebrow:'Standalone skirmish',size:'large lobby',body,focus,onBack,
+      foot:`<span class="push muted">Campaign progress stays untouched.</span>${button('lobby-start','Deploy fleet '+icon('arrow'),null,'primary big',!scenario && !ready?'disabled':'')}` });
+    el.onclick = event=>{
+      const target = event.target.closest('[data-act^="lobby-"]');
+      if (!target) return;
+      event.stopPropagation();
+      const [act,arg,kind] = target.dataset.act.split('/');
+      if (act === 'lobby-start') { onStart(config); return; }
+      if (act === 'lobby-scenario') key = arg;
+      if (act === 'lobby-plus') custom[arg].push(kind);
+      if (act === 'lobby-minus') custom[arg].splice(custom[arg].lastIndexOf(kind),1);
+      const scroll = $('.panel-content',el).scrollTop;
+      render(`[data-act="${target.dataset.act}"]`);
+      $('.panel-content').scrollTop = act === 'lobby-scenario' ? 0 : scroll;
+    };
+    if (!scenario) {
+      $('#arena').onchange = event=>{ custom.arena = event.target.value;render('#arena'); };
+      $('#opponent').onchange = event=>{ custom.enemy = +event.target.value;render('#opponent'); };
+    }
+  }
+  render();
+}

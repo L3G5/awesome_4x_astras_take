@@ -1,0 +1,49 @@
+# Asterion · Broken Tide
+
+[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Development ledger](LEDGER.md) · [Mechanical critique and sources](work/critique/README.md)
+
+Lead the Concord through a 40-turn race across 29 star systems. Build ships, choose a colony charter, negotiate passage and send expeditions through the tide gates. If a fight breaks out, take command in real time, pause to issue orders or hand the battle to your captains. Your named ships keep their hull damage, kills and service history.
+
+![A Concord cruiser approaching the Broken Tide](public/art/tide.webp)
+
+## First flight
+
+**For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
+
+**For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. Open the admiral portrait when a promotion is available.
+
+Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet |
+| Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
+| Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap the wing controls beside the scrolling roster |
+| Pause or resume | Space in battle | Begin, Pause or Resume |
+| Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
+| Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
+
+Autosaves are local to this browser. Export a JSON copy from the campaign menu to move between devices or keep a second campaign. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
+
+## Development
+
+Use Node.js 22 with npm. The browser build uses relative URLs and self-hosts its assets. No server process is needed once the static files are deployed.
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+The browser suite serves the production build at the project subpath. Set `GAME_URL` to test another deployment, including the trailing slash. The [Pages workflow](.github/workflows/pages.yml) builds, tests and publishes `dist/` from `main`.
+
+- [Helm](work/helm/) is a freestanding C++17 combat core, compiled to WebAssembly. A 30 Hz fixed-step simulation powers live and delegated play. The binary is included. With Clang and LLD installed, run `npm run build:wasm` followed by `npm run test:helm` to rebuild and check the native and WebAssembly versions.
+- [Campaign rules](src/campaign/) run independently of the browser UI. [Validation](work/saves/) checks imported worlds, fleets, relations, encounters and outcomes. [Web Audio](work/audio/) synthesizes music and effects during play.
+- [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
+- Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

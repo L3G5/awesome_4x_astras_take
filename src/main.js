@@ -1,0 +1,146 @@
+import './ui/base.css';
+import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, read, write, applyPreferences, escape as e, icon, button } from './ui/common.js';
+import { settings, manual } from './ui/manual.js';
+import { mountTitle } from './ui/title.js';
+import { createCampaign } from './campaign/state.js';
+import { initHelm } from '../work/helm/helm.js';
+import { assertCampaign } from '../work/saves/check.js';
+import { ADMIRALS } from './campaign/catalog.js';
+import { openSkirmish } from './battle/lobby.js';
+import { mountBattle } from './battle/view.js';
+import { mountMap } from './galaxy/view.js';
+
+let screen, incoming, loading = false, mode = 'title';
+const game = {
+  campaign:null,
+  save() {
+    if (!game.campaign) return false;
+    const saved = write('campaign',game.campaign);
+    if (!saved) toast('Autosave unavailable. Export your campaign from the menu.','error');
+    return saved;
+  },
+  async begin(options) {
+    const state = createCampaign(options);
+    await ready(()=>{
+      game.campaign = state;
+      game.save();
+      change('map',mountMap);
+    });
+  },
+  title:()=>change('title',mountTitle),
+  map:()=>ready(()=>change('map',mountMap)),
+  battle:(config,finish,exit)=>ready(()=>change('battle',mountBattle,{ config,finish,exit })),
+  skirmish:()=>{
+    const origin = screen;
+    openSkirmish(config=>game.battle(config,null,()=>{
+      if (origin === screen) return;
+      if (origin?.isMap) game.map();
+      else game.title();
+    }));
+  },
+};
+const cached = read('campaign',null);
+let loadError;
+if (cached) try { game.campaign = assertCampaign(cached); }
+catch (err) { loadError = err.message; }
+
+async function ready(start) {
+  if (loading) return;
+  loading = true;
+  try { await initHelm(); }
+  catch (error) {
+    console.error(error);
+    toast('Could not load the flight simulator. Check your connection and try again.','error');
+    return;
+  } finally { loading = false; }
+  start();
+}
+
+function change(name,mount,options) {
+  closePanel(false);
+  screen?.destroy?.();
+  screen = null;
+  clearToast();
+  mode = name;
+  document.body.dataset.screen = name;
+  sound.scene(name);
+  screen = mount(game,options);
+}
+
+function exportGame() {
+  const s = game.campaign;
+  if (!s) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Asterion-turn-'+s.turn+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+
+function importGame() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = async ()=>{
+    const file = input.files?.[0]; if (!file) return;
+    try {
+      if (file.size > 3_000_000) throw new Error('This file exceeds 3 MB.');
+      incoming = assertCampaign(JSON.parse(await file.text()));
+      ask('Load campaign?',`${e(ADMIRALS[incoming.admiral.id].name)} · ${e(incoming.seed)} · Turn ${incoming.turn}. ${game.campaign?'This will replace your current autosave.':''}`,'import-confirm','Load');
+    } catch (err) { toast(err instanceof SyntaxError ? 'Choose a valid Broken Tide JSON save.' : err.message,'error'); }
+  };
+  input.click();
+}
+
+async function fullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { toast('Fullscreen is unavailable in this browser.','error'); }
+}
+document.addEventListener('fullscreenchange',()=>{
+  const el = $('[data-act="fullscreen"]');
+  if (el) el.innerHTML = icon(document.fullscreenElement ? 'shrink' : 'full');
+});
+for (const type of ['pointerdown','keydown','click']) window.addEventListener(type,()=>sound.unlock(),{capture:true});
+document.addEventListener('click',event=>{
+  const el = event.target.closest('button[data-act]');
+  if (!el || el.disabled) return;
+  const [key,arg,more] = el.dataset.act.split('/');
+  if (key !== 'mute') sound.play('click');
+  switch (key) {
+    case 'close-panel': dismiss(); break;
+    case 'title': game.title(); break;
+    case 'settings': settings(screen?.backToPause); break;
+    case 'guide': manual(arg ? +arg : 0,screen?.backToPause); break;
+    case 'fullscreen': fullscreen();break;
+    case 'mute':
+      prefs.muted = !prefs.muted;
+      applyPreferences();
+      if (!prefs.muted) { sound.unlock();sound.play('confirm'); }
+      break;
+    case 'export': exportGame();break;
+    case 'import': importGame();break;
+    case 'import-confirm':
+      if (incoming) ready(()=>{
+        game.campaign = incoming; incoming = null; game.save();change('map',mountMap);
+      });
+      break;
+    case 'skirmish': game.skirmish();break;
+    default: screen?.click?.(key,arg,more,event,el);
+  }
+});
+document.addEventListener('keydown',event=>{
+  if (inDialog() || event.altKey || event.target.matches('input,textarea,select')) return;
+  if (event.key === '?' && mode !== 'battle') { manual();return; }
+  if (event.key === 'Enter' && event.target.closest('button')) return;
+  screen?.key?.(event);
+});
+document.addEventListener('pointerover',event=>{
+  const el = event.target.closest('.entry, .admiral');
+  if (event.pointerType === 'mouse' && el && !el.contains(event.relatedTarget)) sound.play('hover');
+});
+applyPreferences();
+game.title();
+if (loadError) toast(loadError,'error');
+initHelm().catch(()=>{});
