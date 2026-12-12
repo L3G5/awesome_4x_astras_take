@@ -208,8 +208,8 @@ export class Chart {
     const base=clamp(this.cam.z,.25,1.4);
     return Math.max(w.home!==-1 ? 11 : 8,r*base**.95*(this.width<550 ? .97:1));
   }
-  transit(from,to,ship) {
-    if (!prefs.reduced) this.moving = {from,to,ship,time:performance.now()};
+  transit(stops,ship) {
+    if (!prefs.reduced) this.moving = {stops,ship,time:performance.now()};
   }
   animate(now) {
     this.frame=requestAnimationFrame(t=>this.animate(t));
@@ -298,13 +298,16 @@ export class Chart {
       }
     }
     if(this.moving) {
-      const { from,to,ship,time }=this.moving;
-      const a=coords[from],b=coords[to],t=clamp((now-time)/640,0,1);
+      const { stops,ship,time }=this.moving;
+      const legs=stops.length-1;
+      const progress=clamp((now-time)/(legs===1?640:370),0,legs);
+      const i=Math.min(legs-1,Math.floor(progress)),t=progress-i;
+      const a=coords[stops[i]],b=coords[stops[i+1]];
       const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
       c.save();c.translate(x,y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
       glow(c,-21,0,22,aqua,.6);
       hull(c,ship,50,dpr);c.restore();
-      if(t>=1) this.moving=null;
+      if(progress>=legs) this.moving=null;
     }
   }
   destroy() {

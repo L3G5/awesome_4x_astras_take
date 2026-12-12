@@ -88,6 +88,11 @@ function checkFleets(s, world) {
   for (const f of s.fleets) {
     check(record(f) && int(f.id, 1, s.nextFleet - 1) && !ids.has(f.id) && text(f.name) && owner(f.owner)
       && world(f.at) && (f.destination === null || world(f.destination)) && int(f.moves), 'A fleet has an invalid ID, owner or course.')
+    if (f.recent!=null) {
+      check(f.owner!==WARDENS && f.destination!==null && record(f.recent) && int(f.recent.turn,1,s.turn)
+        && unique(f.recent.avoid,n=>world(n) && s.factions[f.owner].known.includes(n)),
+        'A plotted course has invalid observations.')
+    }
     ids.add(f.id)
     check(list(f.ships, record, 1, FLEET_CAP), 'A fleet has an invalid number of ships.')
     if (f.owner !== WARDENS) sizes[f.owner] += f.ships.length

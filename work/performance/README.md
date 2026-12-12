@@ -1,5 +1,9 @@
 # Battle performance
 
+**The [follow-up build](after/README.md) increased desktop replay redraws from 14.6–18.4 to 53.9–60.0 per second.** Paused replays stopped redrawing after camera motion settled. Both builds passed 40 paused interaction checks each.
+
+## Original build
+
 **Live timing held across the six battles.** In headless Chromium 148.0.7778.96 the game ran at 0.999–1.010× at normal speed and 4.000–4.009× on fast forward. The live board redrew 59.6–60.0 times per second. Pausing stopped all simulation ticks. The largest visible slowdown involved replay drawing on desktop.
 
 These results cover build `index-BGIif5YT.js`. No production files were changed. The desktop viewport used 1440 × 900 at pixel ratio 1. The emulated phone used 390 × 844 at pixel ratio 2 with touch enabled. Both ran on the same host without CPU throttling. Real phone GPU throughput, battery life and sustained performance remain untested.
@@ -44,3 +48,5 @@ Run with Playwright's Chromium or set `BROWSER_PATH` to a compatible executable.
 | `node work/performance/check.mjs` | [Live, paused and replay windows](check.jsonl) |
 | `node work/performance/compare.mjs` | [Backdrop experiment](compare.jsonl) |
 | `node work/performance/idle.mjs` | [Idle redraw experiment](idle.jsonl) |
+| `node work/performance/interactions.mjs` | [Paused interactions](interactions.jsonl) |
+| `node work/performance/settled.mjs` | [Idle pause after camera motion ends](settled.jsonl) |

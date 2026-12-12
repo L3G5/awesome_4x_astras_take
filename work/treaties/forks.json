@@ -1,0 +1,517 @@
+{
+  "source": {
+    "work/helm/helm.wasm": "fcd3e390ec0504cd",
+    "work/helm/helm.js": "75640ddfad917b54",
+    "src/battle/recording.js": "9b232ec7a0beab96",
+    "src/battle/scenarios.js": "7d57f98ad20f9057",
+    "work/saves/check.js": "16690ac15c274884",
+    "work/balance/style.mjs": "6b348a480fa3d8c3",
+    "src/galaxy/panels.js": "ea2af01340ddc2db",
+    "src/campaign/actions.js": "e68a98e27fc366ca",
+    "src/campaign/atlas.js": "5b55df71716bb5c9",
+    "src/campaign/catalog.js": "fbb8e4f096f9b63d",
+    "src/campaign/conflict.js": "8661583ce9e8029f",
+    "src/campaign/dispatches.js": "3ddc709d7d8b3f45",
+    "src/campaign/networks.js": "229c02f4168e6f9c",
+    "src/campaign/planning.js": "1141da21d4ec5a5f",
+    "src/campaign/rivals.js": "8ca6d3c37657bc56",
+    "src/campaign/state.js": "d73f4efbfdf950cc",
+    "src/campaign/turns.js": "af8e91b2f0ba9809",
+    "src/campaign/voyages.js": "91ab8bde92713a95"
+  },
+  "limited": {
+    "seed": "SOUND-1",
+    "turn": 17,
+    "id": 1,
+    "hash": "7ff05a2cea174551",
+    "before": {
+      "status": "trade",
+      "trust": 78,
+      "met": true,
+      "since": 3,
+      "truce": 0,
+      "gift": 5
+    },
+    "gift": {
+      "message": "Concord sent aid to Veyr. Trust rose to 100.",
+      "diff": {
+        "cash": -25,
+        "orders": -1,
+        "trust": 22,
+        "theirCash": 25
+      }
+    },
+    "cooldown": "Send aid again on turn 19"
+  },
+  "capped": {
+    "seed": "SOUND-7",
+    "turn": 25,
+    "id": 3,
+    "hash": "16f981044f13f672",
+    "before": {
+      "status": "trade",
+      "trust": 100,
+      "met": true,
+      "since": 3,
+      "truce": 0,
+      "gift": 5
+    },
+    "gift": {
+      "message": "Concord sent aid to Choir. Trust rose to 100.",
+      "diff": {
+        "cash": -25,
+        "orders": -1,
+        "theirCash": 25
+      }
+    },
+    "cooldown": "Send aid again on turn 27"
+  },
+  "pivot": {
+    "seed": "SOUND-21",
+    "hash": "6a7f1642c3f94241",
+    "turn": 15,
+    "kharTrust": 45,
+    "gift": {
+      "message": "Concord sent aid to Khar. Trust rose to 70.",
+      "diff": {
+        "cash": -25,
+        "orders": -1,
+        "trust": 25,
+        "theirCash": 25
+      }
+    },
+    "without": {
+      "reason": "Dominion",
+      "winner": 2,
+      "turn": 25,
+      "events": [
+        {
+          "turn": 17,
+          "world": "Tallis",
+          "enemy": 2,
+          "captured": true
+        }
+      ]
+    },
+    "with": {
+      "reason": "Alignment",
+      "winner": 0,
+      "turn": 19,
+      "events": []
+    }
+  },
+  "normal": {
+    "seed": "SOUND-24",
+    "id": 3,
+    "hash": "ad86b3a4e169ebeb",
+    "turn": 23,
+    "alignment": 3,
+    "before": {
+      "status": "trade",
+      "trust": 87,
+      "met": true,
+      "since": 7,
+      "truce": 0,
+      "gift": 9
+    },
+    "closed": {
+      "message": "Concord and Choir ended their trade pact. Truce until turn 24.",
+      "diff": {
+        "orders": -1,
+        "income": -20,
+        "research": -4,
+        "legacy": -8,
+        "trust": -20,
+        "theirIncome": -13
+      }
+    },
+    "after": {
+      "war": "Truce until turn 24",
+      "trade": "New pact available on turn 26"
+    },
+    "nextTurn": {
+      "kept": null,
+      "canceled": null,
+      "warReason": ""
+    }
+  },
+  "truce": {
+    "seed": "SOUND-6",
+    "id": 3,
+    "hash": "94dce06a0eaa7c48",
+    "turn": 19,
+    "alignment": 2,
+    "before": {
+      "status": "trade",
+      "trust": 28,
+      "met": true,
+      "since": 18,
+      "truce": 24,
+      "gift": 20,
+      "tradeAfter": 17
+    },
+    "closed": {
+      "message": "Concord and Choir ended their trade pact. Truce until turn 24.",
+      "diff": {
+        "orders": -1,
+        "income": -20,
+        "research": -4,
+        "legacy": -8,
+        "trust": -20,
+        "theirIncome": -13
+      }
+    },
+    "after": {
+      "war": "Truce until turn 24",
+      "trade": "New pact available on turn 22"
+    },
+    "nextTurn": {
+      "kept": null,
+      "canceled": null,
+      "warReason": "Truce until turn 24"
+    }
+  },
+  "lastChance": {
+    "seed": "SOUND-24",
+    "id": 3,
+    "hash": "0380f6d3b0fe1d31",
+    "turn": 24,
+    "alignment": 4,
+    "before": {
+      "status": "trade",
+      "trust": 90,
+      "met": true,
+      "since": 7,
+      "truce": 0,
+      "gift": 9
+    },
+    "closed": {
+      "message": "Concord and Choir ended their trade pact. Truce until turn 25.",
+      "diff": {
+        "orders": -1,
+        "income": -20,
+        "research": -4,
+        "legacy": -8,
+        "trust": -20,
+        "theirIncome": -13
+      }
+    },
+    "after": {
+      "war": "Truce until turn 25",
+      "trade": "New pact available on turn 27"
+    },
+    "nextTurn": {
+      "kept": {
+        "reason": "Alignment",
+        "winner": 3,
+        "turn": 25
+      },
+      "canceled": {
+        "reason": "Alignment",
+        "winner": 3,
+        "turn": 25
+      },
+      "warReason": null
+    }
+  },
+  "stable": {
+    "hash": "830dcc4b5c9238c3",
+    "seed": "SOUND-10",
+    "turn": 19,
+    "id": 2,
+    "prior": [],
+    "beacons": 2,
+    "before": {
+      "status": "peace",
+      "trust": 26,
+      "met": true,
+      "since": 18,
+      "truce": 24,
+      "gift": 20,
+      "tradeAfter": 17
+    },
+    "market": {
+      "world": 1,
+      "name": "Nyx",
+      "credits": 20,
+      "alloy": 15,
+      "turns": 1
+    },
+    "trade": {
+      "message": "Concord and Khar opened trade and mutual passage.",
+      "diff": {
+        "cash": -15,
+        "orders": -1,
+        "income": 20,
+        "research": 4,
+        "legacy": 8,
+        "xp": 1,
+        "theirIncome": 7
+      }
+    },
+    "after": [
+      {
+        "turn": 20,
+        "trade": {
+          "cash": 5,
+          "ore": 0,
+          "science": 4,
+          "lead": [],
+          "trust": 2
+        },
+        "market": {
+          "cash": -20,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "trade",
+          "trust": 29,
+          "met": true,
+          "since": 19,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 17
+        }
+      },
+      {
+        "turn": 21,
+        "trade": {
+          "cash": 25,
+          "ore": 0,
+          "science": 8,
+          "lead": [],
+          "trust": 4
+        },
+        "market": {
+          "cash": -8,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "trade",
+          "trust": 32,
+          "met": true,
+          "since": 19,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 17
+        }
+      },
+      {
+        "turn": 22,
+        "trade": {
+          "cash": 45,
+          "ore": 0,
+          "science": 12,
+          "lead": [],
+          "trust": 6
+        },
+        "market": {
+          "cash": 4,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "trade",
+          "trust": 35,
+          "met": true,
+          "since": 19,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 17
+        }
+      },
+      {
+        "turn": 23,
+        "trade": {
+          "cash": 65,
+          "ore": 0,
+          "science": 16,
+          "lead": [],
+          "trust": 8
+        },
+        "market": {
+          "cash": 16,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "trade",
+          "trust": 38,
+          "met": true,
+          "since": 19,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 17
+        }
+      }
+    ]
+  },
+  "immediate": {
+    "hash": "5c63eb7160159190",
+    "seed": "SOUND-8",
+    "turn": 18,
+    "id": 3,
+    "prior": [
+      {
+        "type": "diplomacy",
+        "other": 3,
+        "option": "peace"
+      },
+      {
+        "type": "diplomacy",
+        "other": 1,
+        "option": "aid"
+      },
+      {
+        "type": "diplomacy",
+        "other": 3,
+        "option": "aid"
+      }
+    ],
+    "beacons": 2,
+    "before": {
+      "status": "peace",
+      "trust": 25,
+      "met": true,
+      "since": 18,
+      "truce": 24,
+      "gift": 20,
+      "tradeAfter": 17
+    },
+    "market": {
+      "world": 1,
+      "name": "Morrow",
+      "credits": 20,
+      "alloy": 15,
+      "turns": 1
+    },
+    "trade": {
+      "message": "Concord and Choir opened trade and mutual passage.",
+      "diff": {
+        "cash": -15,
+        "orders": -1,
+        "income": 20,
+        "research": 4,
+        "legacy": 8,
+        "xp": 1,
+        "theirIncome": 13
+      }
+    },
+    "after": [
+      {
+        "turn": 19,
+        "trade": {
+          "cash": -15,
+          "ore": 0,
+          "science": 0,
+          "lead": [],
+          "trust": -20
+        },
+        "market": {
+          "cash": -20,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "peace",
+          "trust": 6,
+          "met": true,
+          "since": 18,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 21
+        }
+      },
+      {
+        "turn": 20,
+        "trade": {
+          "cash": -15,
+          "ore": 0,
+          "science": 0,
+          "lead": [],
+          "trust": -20
+        },
+        "market": {
+          "cash": -8,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "peace",
+          "trust": 7,
+          "met": true,
+          "since": 18,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 21
+        }
+      },
+      {
+        "turn": 21,
+        "trade": {
+          "cash": -15,
+          "ore": 0,
+          "science": 0,
+          "lead": [],
+          "trust": -20
+        },
+        "market": {
+          "cash": 4,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "peace",
+          "trust": 8,
+          "met": true,
+          "since": 18,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 21
+        }
+      },
+      {
+        "turn": 22,
+        "trade": {
+          "cash": -15,
+          "ore": 0,
+          "science": 0,
+          "lead": [],
+          "trust": -20
+        },
+        "market": {
+          "cash": 4,
+          "ore": -15,
+          "science": 0,
+          "lead": [],
+          "trust": 0
+        },
+        "relation": {
+          "status": "peace",
+          "trust": 9,
+          "met": true,
+          "since": 18,
+          "truce": 24,
+          "gift": 20,
+          "tradeAfter": 21
+        }
+      }
+    ]
+  }
+}

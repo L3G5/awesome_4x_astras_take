@@ -8,6 +8,7 @@ import { battleReport } from '../battle/report.js';
 import { Chart } from './chart.js';
 import { header, navigation, inspector, dock, objective } from './hud.js';
 import { debrief } from '../campaign/dispatches.js';
+import { travelStep } from '../../work/routes/travel.js';
 import { colonies } from './holdings.js';
 import * as panels from './panels.js';
 import './galaxy.css';
@@ -157,7 +158,7 @@ export function mountMap(game) {
     if (action.type==='jump') {
       const from=fleetOf(previous.state,action.fleet);
       v.world=result.next;v.fleet=from.id;
-      chart.transit(from.at,result.next,from.ships[0].type);
+      chart.transit([from.at,result.next],from.ships[0].type);
       chart.contain(v.world);
     }
     v.expanded=false;
@@ -174,6 +175,25 @@ export function mountMap(game) {
   }
   function move(team,to) {
     apply({type:'jump',world:to,fleet:team});
+  }
+  function travel(plan) {
+    if(!plan) return;
+    // Use the exact preview from the open registry. Every jump goes through
+    // normal order validation, journaling and autosave, including its own Undo.
+    const stops=[plan.from];
+    let reason='';
+    for(let i=0;i<plan.via.length;i++) {
+      const step=travelStep(s,plan,i);
+      if(!step.action) {reason=step.reason;break;}
+      if(!apply(step.action) || inDialog()) return;
+      stops.push(step.to);
+    }
+    if(stops.length<2) return toast(reason||'Course changed. Check the fleet registry.');
+    const f=fleetOf(s,plan.fleet);
+    if(stops.length>2) chart.transit(stops,f.ships[0].type);
+    const end=s.worlds[f.at].name;
+    const left=s.factions[0].orders;
+    toast((reason?reason+' · ':'')+f.name+' reached '+end+' · '+left+(left===1?' order left':' orders left'),reason?'info':'good');
   }
   function undoLast() {
     if (!undo.length || s.report || s.pending || s.victory) return;
@@ -261,6 +281,7 @@ export function mountMap(game) {
       case 'clear-course':apply({type:'cancelRoute',fleet:id});break;
       case 'repair':apply({type:'repair',fleet:id});break;
       case 'jump':move(id,other);break;
+      case 'travel':travel(node.closest('dialog')?.travelPlans?.get(id));break;
       case 'settle':panels.settlement(s,id);break;
       case 'settle-as':apply({type:'settle',fleet:id,charter:more});break;
       case 'signal':panels.discovery(s,id);break;

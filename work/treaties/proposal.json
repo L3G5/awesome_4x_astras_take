@@ -1,0 +1,32 @@
+{
+  "src/campaign/actions.js": [
+    [
+      "sent aid to ${FACTIONS[other].short}. Trust rose to ${r.trust}.",
+      "sent 25 credits to ${FACTIONS[other].short}. Trust is now ${r.trust}."
+    ]
+  ],
+  "src/campaign/state.js": [
+    [
+      "export function stats(s,id = PLAYER) {",
+      "export function pactYield(s,id = PLAYER) {\n  const envoy = perk(s,id,'embassy');\n  return { credits:7 + Number(has(s,id,'guilds'))*6 + Number(envoy)*7, science:envoy ? 4 : 0 };\n}\nexport function stats(s,id = PLAYER) {"
+    ],
+    [
+      "const partners = trade * (7 + Number(has(s,id,'guilds'))*6 + Number(perk(s,id,'embassy'))*7);",
+      "const rate = pactYield(s,id), partners = trade * rate.credits;"
+    ],
+    [
+      "trade * (perk(s,id,'embassy') ? 4 : 0);",
+      "trade * rate.science;"
+    ]
+  ],
+  "src/galaxy/panels.js": [
+    [
+      "navy, owned, stats, forecast, output,",
+      "navy, owned, stats, pactYield, forecast, output,"
+    ],
+    [
+      "    const deals = {\n      aid:['Send aid','25 credits to gain 25 trust. Available every other turn.','credits'],\n      trade:['Open trade','15 credits now. Both gain at least 7 credits per turn and open their borders.','trade'],\n      endTrade:['Cancel pact','Both lose income and recall visiting fleets. Trade can resume in three turns.','exit'],",
+      "    const rate=pactYield(s), gain=Math.min(25,100-r.trust), warTurn=Math.max(r.truce,s.turn+1);\n    const income=rate.credits+' credits'+(rate.science?' and '+rate.science+' science':'')+' per turn';\n    const enemy=contacts.find(f=>f.id!==id && !f.eliminated && relation(s,id,f.id).status==='war');\n    const trustTip=enemy && s.level!=='calm' ?\n      '<small class=\"gold pact-warning\">At war with '+FACTIONS[enemy.id].short+'. At 60+ trust, '+spec.short+' avoids a second front.</small>':'';\n    const timing=finish<FINAL_TURN && finish<=s.turn+1 ?\n      '<small class=\"gold pact-warning\">'+(finish<warTurn?'They could align before you can attack.':'Cancel now to keep one turn to contest their alignment.')+'</small>':'';\n    const deals = {\n      aid:['Send aid',`Transfer 25 credits to ${spec.short}. ${gain?'+'+gain+' trust.':'Trust is full.'} Available every other turn.${trustTip}`,'credits'],\n      trade:['Open trade',`Pay 15 credits. Both profit and open borders. You earn ${income} while active. Either side can cancel during a truce.`,'trade'],\n      endTrade:['Cancel pact',`Trust −20. Lose ${income}. Both recall visitors. War from turn ${warTurn} · Trade from turn ${s.turn+3}.${timing}`,'exit'],"
+    ]
+  ]
+}

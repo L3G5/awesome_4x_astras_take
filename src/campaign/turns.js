@@ -98,6 +98,7 @@ function economy(s) {
     if (!s.factions[team.owner]) continue;
     const id = team.owner, world = s.worlds[team.at];
     team.moves = maxMoves(s,id,team.ships);
+    delete team.recent;
     const repair = repairAmount(s,id,world,team);
     for (const u of team.ships) u.hp = Math.min(TYPES[u.type].maxHp,u.hp+repair);
   }

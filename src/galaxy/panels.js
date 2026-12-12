@@ -1,10 +1,11 @@
 import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
 import { tideOpen, isGate, nextTide } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
 import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
 import { debrief } from '../campaign/dispatches.js';
+import { previewTravel } from '../../work/routes/travel.js';
 import { itinerary } from '../campaign/planning.js';
 import { networks, captureGoal } from '../campaign/networks.js';
 import { standings } from '../campaign/turns.js';
@@ -221,22 +222,36 @@ export function admiral(s) {
 }
 export function roster(s,arriving=null) {
   const dest = arriving===null ? null:s.worlds[arriving];
-  panel({title:dest ? 'Send a fleet' : 'Fleet registry',eyebrow:dest?e(dest.name):`Concord navy · ${capacityUsed(s,0)} / ${NAVY_CAP} hulls`,size:'medium',
+  const plans=new Map();
+  const el=panel({title:dest ? 'Send a fleet' : 'Fleet registry',eyebrow:dest?e(dest.name):`Concord navy · ${capacityUsed(s,0)} / ${NAVY_CAP} hulls`,size:'medium',
     body:`<div class="registry">${navy(s).map(f=>{
       const forecast=dest ? flight(s,f,dest.id) : null;
       const course=!dest && itinerary(s,f.id);
+      const plan=course && previewTravel(s,f.id);
+      const steps=plan?.via?.length || 0;
+      if(steps) plans.set(f.id,plan);
+      const stops=steps ? plan.via.map(n=>e(s.worlds[n].name)).join(' → ') : '';
+      const travel=steps ? `<div class="registry-trip">
+          <div class="grow"><b>${stops}</b><p>${qty(steps,'order')} at most · ${plan.left}+ left</p></div>
+          ${button('travel/'+f.id,steps===1?'Travel 1 jump':'Travel up to '+steps,'route','small gold')}
+        </div>`:'';
       const route=course ? `<p class="cyan">To ${e(course.dest.name)}${course.next && course.next!==course.dest ? ' · Next '+e(course.next.name):''}</p>
           ${course.border!=null ? button('diplomacy/'+course.border,'Closed border · '+FACTIONS[course.border].short,'diplomacy','small ghost route-alert') :
             course.preview.reason?`<p class="gold">${course.preview.reason}</p>`:''}`:'';
-      return `<div class="registry-row">
+      return `<div class="registry-row registry-fleet">
         ${shipArt(f.ships[0].type)}
         <div class="grow"><h4>${e(f.name)}</h4><p>${e(s.worlds[f.at].name)} · ${qty(f.ships.length,'ship')} · ${qty(f.moves,'jump')}</p>
         ${forecast ? `<p class="gold">${forecast.reason || qty(forecast.course.length,'jump')+' away'}</p>`:route}</div>
         ${dest?'':button('manage/'+f.id,'Manage',null,'small')}
         ${button(dest?'target/'+arriving+'/'+f.id:'fleet/'+f.id,dest?'Select':'Locate','move','small accent')}
+        ${travel}
       </div>`;
     }).join('') || '<p>No ships are in service. Commission one at a shipyard.</p>'}</div>`,
     foot:back('Close') });
+  if(plans.size) {
+    el.travelPlans=plans;
+    $('.panel-content',el).insertAdjacentHTML('afterbegin',`<div class="registry-help">${icon('route',18)}<p>Travel follows a plotted course, one order per jump. It stops for new contacts, unsurveyed systems and fees. It leaves at least one order free.</p></div>`);
+  }
 }
 
 export function manage(s,id) {
@@ -309,10 +324,17 @@ export function diplomacy(s,other = null) {
     const finish=network?.ready ? s.turn+network.turns-1 : Infinity;
     const peaceRisk=finish<Math.min(s.turn+6,FINAL_TURN+1) ?
       `<small class="gold pact-warning">If funded, ${spec.short} could win ${finish===FINAL_TURN?'at the end of turn '+finish:'as turn '+(finish+1)+' begins'}. Peace would prevent an attack until turn ${s.turn+6}.</small>`:'';
+    const rate=pactYield(s), gain=Math.min(25,100-r.trust), warTurn=Math.max(r.truce,s.turn+1);
+    const income=rate.credits+' credits'+(rate.science?' and '+rate.science+' science':'')+' per turn';
+    const enemy=contacts.find(f=>f.id!==id && !f.eliminated && relation(s,id,f.id).status==='war');
+    const trustTip=enemy && s.level!=='calm' ?
+      '<small class="gold pact-warning">At war with '+FACTIONS[enemy.id].short+'. At 60+ trust, '+spec.short+' avoids a second front.</small>':'';
+    const timing=finish<FINAL_TURN && finish<=s.turn+1 ?
+      '<small class="gold pact-warning">'+(finish<warTurn?'They could align before you can attack.':'Cancel now to keep one turn to contest their alignment.')+'</small>':'';
     const deals = {
-      aid:['Send aid','25 credits to gain 25 trust. Available every other turn.','credits'],
-      trade:['Open trade','15 credits now. Both gain at least 7 credits per turn and open their borders.','trade'],
-      endTrade:['Cancel pact','Both lose income and recall visiting fleets. Trade can resume in three turns.','exit'],
+      aid:['Send aid',`Transfer 25 credits to ${spec.short}. ${gain?'+'+gain+' trust.':'Trust is full.'} Available every other turn.${trustTip}`,'credits'],
+      trade:['Open trade',`Pay 15 credits. Both profit and open borders. You earn ${income} while active. Either side can cancel during a truce.`,'trade'],
+      endTrade:['Cancel pact',`Trust −20. Lose ${income}. Both recall visitors. War from turn ${warTurn} · Trade from turn ${s.turn+3}.${timing}`,'exit'],
       war:['Declare war','Enter their territory and contest their colonies. Shared fleets separate.','battle'],
       peace:['Make peace',`Six protected turns. ${stats(s).military < y.military ? 'Your fleet is weaker. Pay 40 credits.' : 'No payment needed.'}`,'diplomacy'],
     };
@@ -323,13 +345,13 @@ export function diplomacy(s,other = null) {
       <div class="row wrap"><span class="tag">Trust ${r.trust}</span> · <span class="tag">${y.colonies} colonies</span> · <span class="tag">${y.military} power</span>
       ${r.truce>s.turn?`<span class="tag gold">Truce until ${r.truce}</span>`:''}
       ${network?`<button class="tag gold" data-act="victory">${icon('beacon',15)} ${network.progress}/${TIDE_TURNS} aligned ${icon('right',13)}</button>`:''}</div>
-      ${target.eliminated?'<p>This government has fallen.</p>' : acts.map(act=>{
+      <div class="stack offers">${target.eliminated?'<p>This government has fallen.</p>' : acts.map(act=>{
         const reason=tradeReason(s,0,id,act), [title,text,ico]=deals[act];
         return `<button data-act="deal/${id}/${act}" class="option-row" ${disabled(reason)}>${icon(ico,20)}
         <div class="grow"><h4 class="${act==='war'?'red':''}">${title}</h4><p>${text}</p>${act==='peace'?peaceRisk:''}${reason ? `<small class="gold">${reason}</small>`:''}</div>${icon('right',16)}</button>`;
-      }).join('')}`;
+      }).join('')}</div>`;
   }
-  panel({title:'Diplomacy',eyebrow:'Foreign affairs · 1 order per action',size:'medium',body:`<div class="stack">${nav}${body}</div>`,
+  panel({title:'Diplomacy',eyebrow:'Foreign affairs · 1 order per action',size:'medium diplomacy',body:`<div class="stack channels">${nav}${body}</div>`,
     foot:`<span class="row push">${statusIcon('credits',s.factions[0].credits)}${statusIcon('orders',qty(s.factions[0].orders,'order'))}</span>${back('Close')}` });
 }
 const symbols = {

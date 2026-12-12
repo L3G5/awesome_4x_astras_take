@@ -1,0 +1,410 @@
+{
+  "build": "36e5e12f9511d3d7",
+  "runs": {
+    "baseline": {
+      "outcome": {
+        "games": 64,
+        "turns": 1322,
+        "winner 0": 25,
+        "end · Alignment": 41,
+        "battles": 421,
+        "winner 3": 18,
+        "winner 2": 14,
+        "winner 1": 7,
+        "end · Dominion": 13,
+        "end · Concord defeated": 10
+      },
+      "changed": 0,
+      "scripted": {
+        "jumps": 1698,
+        "viaWatch": 21,
+        "watchAttacks": 32,
+        "pointsBack": 9,
+        "reverse": 3,
+        "loops": 3,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 973,
+        "viaWatch": 34,
+        "watchAttacks": 18,
+        "pointsBack": 30,
+        "reverse": 9,
+        "loops": 9,
+        "pairGuard": 34,
+        "samePairAgain": 20
+      },
+      "rivals": {
+        "jumps": 7841,
+        "viaWatch": 268,
+        "watchAttacks": 211,
+        "pointsBack": 128,
+        "reverse": 37,
+        "loops": 37,
+        "pairGuard": 135,
+        "samePairAgain": 43
+      }
+    },
+    "human": {
+      "outcome": {
+        "games": 64,
+        "turns": 1339,
+        "winner 0": 25,
+        "end · Alignment": 42,
+        "battles": 427,
+        "winner 3": 20,
+        "winner 2": 12,
+        "winner 1": 7,
+        "end · Dominion": 13,
+        "end · Concord defeated": 9
+      },
+      "changed": 5,
+      "scripted": {
+        "jumps": 1726,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 4,
+        "reverse": 2,
+        "loops": 2,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 970,
+        "viaWatch": 0,
+        "watchAttacks": 18,
+        "pointsBack": 3,
+        "reverse": 1,
+        "loops": 1,
+        "pairGuard": 39,
+        "samePairAgain": 24
+      },
+      "rivals": {
+        "jumps": 7906,
+        "viaWatch": 267,
+        "watchAttacks": 211,
+        "pointsBack": 133,
+        "reverse": 38,
+        "loops": 38,
+        "pairGuard": 135,
+        "samePairAgain": 42
+      }
+    },
+    "rivals": {
+      "outcome": {
+        "games": 64,
+        "turns": 1336,
+        "winner 0": 23,
+        "end · Alignment": 41,
+        "battles": 438,
+        "winner 3": 18,
+        "winner 2": 12,
+        "winner 1": 11,
+        "end · Dominion": 15,
+        "end · Concord defeated": 8
+      },
+      "changed": 19,
+      "scripted": {
+        "jumps": 1687,
+        "viaWatch": 22,
+        "watchAttacks": 32,
+        "pointsBack": 10,
+        "reverse": 2,
+        "loops": 2,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 910,
+        "viaWatch": 32,
+        "watchAttacks": 16,
+        "pointsBack": 24,
+        "reverse": 8,
+        "loops": 8,
+        "pairGuard": 34,
+        "samePairAgain": 19
+      },
+      "rivals": {
+        "jumps": 7834,
+        "viaWatch": 0,
+        "watchAttacks": 213,
+        "pointsBack": 21,
+        "reverse": 7,
+        "loops": 7,
+        "pairGuard": 157,
+        "samePairAgain": 47
+      }
+    },
+    "shared": {
+      "outcome": {
+        "games": 64,
+        "turns": 1325,
+        "winner 0": 23,
+        "end · Alignment": 40,
+        "battles": 439,
+        "winner 3": 21,
+        "winner 2": 13,
+        "winner 1": 7,
+        "end · Dominion": 16,
+        "end · Concord defeated": 8
+      },
+      "changed": 19,
+      "scripted": {
+        "jumps": 1675,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 1,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 924,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 6,
+        "reverse": 3,
+        "loops": 3,
+        "pairGuard": 32,
+        "samePairAgain": 19
+      },
+      "rivals": {
+        "jumps": 7718,
+        "viaWatch": 0,
+        "watchAttacks": 212,
+        "pointsBack": 18,
+        "reverse": 6,
+        "loops": 6,
+        "pairGuard": 160,
+        "samePairAgain": 48
+      }
+    },
+    "remember": {
+      "outcome": {
+        "games": 64,
+        "turns": 1326,
+        "winner 0": 24,
+        "end · Alignment": 40,
+        "battles": 437,
+        "winner 3": 21,
+        "winner 2": 13,
+        "winner 1": 6,
+        "end · Dominion": 16,
+        "end · Concord defeated": 8
+      },
+      "changed": 18,
+      "scripted": {
+        "jumps": 1675,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 923,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 1,
+        "reverse": 1,
+        "loops": 0,
+        "pairGuard": 31,
+        "samePairAgain": 19
+      },
+      "rivals": {
+        "jumps": 7700,
+        "viaWatch": 0,
+        "watchAttacks": 211,
+        "pointsBack": 8,
+        "reverse": 4,
+        "loops": 0,
+        "pairGuard": 154,
+        "samePairAgain": 47
+      }
+    },
+    "noReturn": {
+      "outcome": {
+        "games": 64,
+        "turns": 1326,
+        "winner 0": 24,
+        "end · Alignment": 40,
+        "battles": 437,
+        "winner 3": 21,
+        "winner 2": 13,
+        "winner 1": 6,
+        "end · Dominion": 16,
+        "end · Concord defeated": 8
+      },
+      "changed": 18,
+      "scripted": {
+        "jumps": 1675,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 923,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 31,
+        "samePairAgain": 19
+      },
+      "rivals": {
+        "jumps": 7700,
+        "viaWatch": 0,
+        "watchAttacks": 211,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 154,
+        "samePairAgain": 47
+      }
+    },
+    "hold": {
+      "outcome": {
+        "games": 64,
+        "turns": 1285,
+        "winner 0": 24,
+        "end · Alignment": 38,
+        "battles": 446,
+        "winner 3": 23,
+        "winner 1": 6,
+        "end · Dominion": 14,
+        "winner 2": 11,
+        "end · Concord defeated": 12
+      },
+      "changed": 30,
+      "scripted": {
+        "jumps": 1670,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 5,
+        "reverse": 1,
+        "loops": 1,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 899,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 5,
+        "reverse": 2,
+        "loops": 2,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "rivals": {
+        "jumps": 7269,
+        "viaWatch": 0,
+        "watchAttacks": 214,
+        "pointsBack": 9,
+        "reverse": 1,
+        "loops": 1,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      }
+    },
+    "holdMemory": {
+      "outcome": {
+        "games": 64,
+        "turns": 1282,
+        "winner 0": 25,
+        "end · Alignment": 38,
+        "battles": 443,
+        "winner 3": 23,
+        "winner 1": 5,
+        "end · Dominion": 14,
+        "winner 2": 11,
+        "end · Concord defeated": 12
+      },
+      "changed": 29,
+      "scripted": {
+        "jumps": 1659,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 923,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 1,
+        "reverse": 1,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "rivals": {
+        "jumps": 7232,
+        "viaWatch": 0,
+        "watchAttacks": 213,
+        "pointsBack": 4,
+        "reverse": 1,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      }
+    },
+    "stay": {
+      "outcome": {
+        "games": 64,
+        "turns": 1455,
+        "winner 0": 20,
+        "end · Alignment": 50,
+        "battles": 437,
+        "winner 1": 11,
+        "winner 3": 19,
+        "winner 2": 14,
+        "end · Dominion": 5,
+        "end · Concord defeated": 9
+      },
+      "changed": 40,
+      "scripted": {
+        "jumps": 1792,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 2,
+        "reverse": 1,
+        "loops": 1,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 778,
+        "viaWatch": 0,
+        "watchAttacks": 19,
+        "pointsBack": 4,
+        "reverse": 2,
+        "loops": 2,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "rivals": {
+        "jumps": 7774,
+        "viaWatch": 0,
+        "watchAttacks": 215,
+        "pointsBack": 13,
+        "reverse": 2,
+        "loops": 2,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      }
+    }
+  }
+}

@@ -24,10 +24,13 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Test third-party campaigns and strategic decisions after the opening.
 - [x] Add multi-step tactical orders for fleet and individual command.
 - [x] Make individual targets and relay orders accessible by name and keyboard.
-- [ ] Measure repeated travel, then streamline long journeys without spending orders by surprise.
+- [x] Measure repeated travel, then streamline long journeys without spending orders by surprise.
 - [x] Add an independent patrol with branching choices, surviving ships and a final test of command.
 - [x] Verify a colony comparison, itinerary, pact warnings and voyage records across saves.
 - [x] Give players a hands-on way to learn tactical command.
+- [x] Show the diplomacy costs, dates and income that can change a choice.
+- [ ] Keep beacons, territorial ownership and contacts legible in a full view of the Reach.
+- [ ] Review late decisions, map readability and fleet tactics after the patrol update.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -72,3 +75,6 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 17:29 — [0.4.0 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49003334408). Twenty-two journeys passed in all three engines and on public Pages in Chrome. [The Bell Run](work/patrol/) now has a playable menu entry, six illustrations, a brass bell cue, route previews and replayable dispatches. Seven patrol tests and two full browser journeys passed. The latter cover losses, withdrawals, abandoned routes, three battle reports and returning to an unchanged campaign with undo.
 - 17:29 — In one CPU-rendered Chromium trial the replay dropped to 19 fps while blurring the background. Removed the replay blur, reduced idle drawing in paused combat, and only redraw paused replays on input, resize or a visual change. Helm is measuring the new build.
 - 17:32 — The 0.5.0 build passed all 24 local browser journeys. Headless desktop replay improved from 14.6–18.4 to 53.9–60 redraws per second. The [comparison and limitations](work/performance/) include the setup for reproducing the measurement.
+- 17:39 — Verified the new [Travel](work/routes/) shortcut on actual T16 and T17 saves. A new contact interrupted a three-jump plan on the first stop. Two unobstructed jumps could each be undone. A rerun of 64 Commander games with [navigation changes](work/routes/routing.md) and [new treaty behavior](work/treaties/) eliminated the 49 detected course loops and 169 guard round trips, while preserving two changes of course on discovering a threat. Four route regression tests and 700 economic forecast comparisons passed.
+- 17:39 — Tightened diplomacy on landscape phones. The browser verified offers, aid at the trust cap and cancellation dates after rotating. Follow-up play reviews cover galactic geography in work/chart-review/, the endgame in work/final-review/ and real-time behavior in work/tactics-review/.
+- 17:40 — [0.5.0 deployed from 3e685d4](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49004377265). All 24 journeys passed on Chromium, Firefox and WebKit and again on live Pages with Chrome.

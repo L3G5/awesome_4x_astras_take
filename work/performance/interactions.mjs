@@ -8,8 +8,12 @@ function observeInput() {
   let arm,record;
   const proto=CanvasRenderingContext2D.prototype;
   const clear=proto.clearRect, draw=proto.drawImage;
+  const active=canvas=>arm && arm.start!=null && canvas.id===arm.canvas &&
+    (arm.event!=='resize' || canvas.width!==arm.initialWidth);
   proto.clearRect=function(...args) {
-    if(arm && arm.start!=null && this.canvas.id===arm.canvas) {
+    // A regular animation frame can run before the ResizeObserver updates
+    // the canvas. Count the first frame at the new size.
+    if(active(this.canvas)) {
       const pending=arm;
       queueMicrotask(()=>{
         if(arm!==pending)return;
@@ -22,7 +26,7 @@ function observeInput() {
   };
   // The first asteroid is a stationary landmark for camera measurements.
   proto.drawImage=function(source,...args) {
-    if(arm && arm.start!=null && this.canvas.id===arm.canvas && !arm.matrix && source.width===300) {
+    if(active(this.canvas) && !arm.matrix && source.width===300) {
       const m=this.getTransform();
       arm.matrix=[Math.hypot(m.a,m.b),m.e,m.f].map(n=>Math.round(n*1000)/1000);
     }
@@ -31,7 +35,7 @@ function observeInput() {
   window.inputProbe={
     listen({event,canvas}) {
       record=null;
-      arm={canvas};
+      arm={canvas,event,initialWidth:document.getElementById(canvas).width};
       window.addEventListener(event,()=>{arm.start=performance.now();},{capture:true,once:true});
     },
     read(){return record;},

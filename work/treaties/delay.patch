@@ -1,0 +1,10 @@
+--- a/src/campaign/rivals.js
++++ b/src/campaign/rivals.js
+@@ -55,5 +55,6 @@
+     const wantsWar = (!fighting.length || challenge) && s.turn >= threshold && (threat || (r.trust < 40 &&
+       (score.military > status.military*(id === 2 ? .72 : 1.2) || (border && id === 2))));
+-    if (wantsWar) {
++    // Keep earning trade income until closing the border can lead to war.
++    if (wantsWar && r.truce <= s.turn + 1) {
+       const option = r.status === 'trade' ? 'endTrade' : 'war';
+       if (!tradeReason(s,id,target,option)) return choose(option);

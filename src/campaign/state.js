@@ -144,6 +144,10 @@ export function output(s,w) {
     growth: (w.harsh ? 14 : 24) * (has(s,id,'bios') ? 2 : 1),
   };
 }
+export function pactYield(s,id = PLAYER) {
+  const envoy = perk(s,id,'embassy');
+  return { credits:7 + Number(has(s,id,'guilds'))*6 + Number(envoy)*7, science:envoy ? 4 : 0 };
+}
 export function stats(s,id = PLAYER) {
   const f = s.factions[id], worlds = owned(s,id), fleets = navy(s,id);
   const colonies = worlds.length, beacons = worlds.filter(w=>w.buildings.includes('beacon')).length;
@@ -154,9 +158,9 @@ export function stats(s,id = PLAYER) {
   const trade = s.factions.filter(other=>other.id !== id && !other.eliminated && relation(s,id,other.id).status === 'trade').length;
   const population = worlds.reduce((v,w)=>v+w.pop,0);
   const modifier = !id ? 1 : s.level === 'fierce' ? 1.2 : s.level === 'calm' ? .85 : 1;
-  const partners = trade * (7 + Number(has(s,id,'guilds'))*6 + Number(perk(s,id,'embassy'))*7);
+  const rate = pactYield(s,id), partners = trade * rate.credits;
   const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - upkeep;
-  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * (perk(s,id,'embassy') ? 4 : 0);
+  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * rate.science;
   const capitals = worlds.filter(w=>w.home !== -1).length;
   const score = colonies * 15 + population * 2 + f.tech.length * 9 + f.marks * 9 + beacons * 22 + Math.floor(military / 5) + f.surveyed.length * 2 + trade * 8;
   return { colonies,population,credits,partners,ore:Math.floor(sum('ore')*modifier),science,upkeep,military,beacons,capitals,score };
@@ -221,7 +225,13 @@ export function route(s,f,to) {
     if (last) return true;
     const w = s.worlds[n];
     if (w.owner !== -1 && w.owner !== id && relation(s,id,w.owner).status !== 'trade') return false;
-    return !sensor(s,n,id) || !dangerous(s,id,w);
+    // A charted Warden watch is public. It can be attacked directly, but
+    // never take a shortcut through it on the way to another destination.
+    if (w.vault) return false;
+    if (sensor(s,n,id)) return !dangerous(s,id,w);
+    // If a threat just left sensor range, don't plot straight back toward
+    // it. A new destination or a later turn always gets a fresh assessment.
+    return !(to===f.destination && f.recent?.turn===s.turn && f.recent.avoid.includes(n));
   });
 }
 

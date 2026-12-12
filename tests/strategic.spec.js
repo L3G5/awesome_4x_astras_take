@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { test, expect } from '@playwright/test';
 
 const act=(page,key)=>page.locator(`:is(dialog[open],body:not(:has(dialog[open])) main) [data-act="${key}"]:visible`).first();
@@ -8,7 +9,7 @@ const choose=async(page,...keys)=>{
 };
 
 async function resume(page,name,settings={}) {
-  const fixture=JSON.parse(readFileSync(new URL('./fixtures/'+name+'.json',import.meta.url),'utf8'));
+  const fixture=typeof name==='string'?JSON.parse(readFileSync(new URL('./fixtures/'+name+'.json',import.meta.url),'utf8')):name;
   await page.goto('./');
   await expect(act(page,'new')).toBeVisible();
   await page.evaluate(([s,prefs])=>{
@@ -91,4 +92,61 @@ test('a delegated loss survives a second rival engagement and a reload during th
   await expect(page.locator('.dispatch').nth(1)).toContainText('Delegated');
   await choose(page,'close-panel');
   await expect(page.locator('.directive')).not.toContainText('Sundrift');
+});
+test('a planned course follows two free lanes and each leg can be undone separately',async({page})=>{
+  const initial=await resume(page,'travel');
+  const scout=s=>s.fleets.find(f=>f.id===3);
+  await choose(page,'fleets');
+  await expect(page.locator('.registry-trip')).toContainText('Sundrift → Antares');
+  await expect(act(page,'travel/3')).toContainText('Travel up to 2');
+  await choose(page,'travel/3');
+  const arrived=await state(page);
+  expect(scout(arrived).at).toBe(3);
+  expect(arrived.factions[0].orders).toBe(3);
+  expect(arrived.factions[0].credits).toBe(initial.factions[0].credits);
+  await choose(page,'undo');
+  const part=await state(page);
+  expect(scout(part).at).toBe(5);
+  expect(part.factions[0].orders).toBe(4);
+  await choose(page,'undo');
+  expect(await state(page)).toEqual(initial);
+});
+
+test('a newly visible fleet interrupts travel before further orders and on reload',async({page})=>{
+  const initial=await resume(page,'contact');
+  await choose(page,'fleets');
+  await expect(act(page,'travel/3')).toContainText('Travel up to 3');
+  await choose(page,'travel/3');
+  await expect(page.locator('#toast')).toContainText('New contact');
+  const stopped=await state(page);
+  expect(stopped.factions[0].orders).toBe(initial.factions[0].orders-1);
+  expect(stopped.fleets.find(f=>f.id===3).at).toBe(9);
+  expect(stopped.pending).toBeNull();
+  await page.reload();
+  await choose(page,'continue');
+  expect(await state(page)).toEqual(stopped);
+  await expect(page.locator('.sheet-title')).toContainText('Solace');
+});
+test('diplomacy shows the clipped trust gain, trade benefits and a public deadline',async({page})=>{
+  const bytes=readFileSync(new URL('../work/treaties/saves.json.gz',import.meta.url));
+  const {saved}=JSON.parse(gunzipSync(bytes));
+  await resume(page,saved.limited);
+  await choose(page,'diplomacy','diplomacy/1');
+  await expect(act(page,'deal/1/aid')).toContainText('+22 trust');
+  await choose(page,'deal/1/aid');
+  expect((await state(page)).relations[1].trust).toBe(100);
+  await resume(page,saved.normal);
+  await choose(page,'diplomacy','diplomacy/3');
+  const cancel=act(page,'deal/3/endTrade');
+  await expect(cancel).toContainText('20 credits and 4 science per turn');
+  await expect(cancel).toContainText('War from turn 24');
+  await expect(cancel).toContainText('Cancel now');
+  await page.setViewportSize({width:740,height:360});
+  await expect(act(page,'deal/3/aid')).toBeInViewport();
+  await expect(cancel).toBeInViewport();
+  await choose(page,'deal/3/endTrade');
+  const pact=(await state(page)).relations[3];
+  expect(pact.status).toBe('peace');
+  expect(pact.truce).toBe(24);
+  expect(pact.tradeAfter).toBe(26);
 });

@@ -3,7 +3,7 @@ import { FACTIONS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP }
 import { pathsFrom } from './atlas.js';
 import { promise, appoint } from './voyages.js';
 import { startConflict } from './conflict.js';
-import { owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
+import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, settleReason, flight, researchOptions, stats } from './state.js';
 
 const success = (message,extra = {}) => ({ ok:true, message,...extra });
 const fail = message => ({ ok:false,message });
@@ -49,6 +49,7 @@ function depart(s,id,other,shared = false) {
       fleet.at = home?.id ?? safe;
       fleet.moves = 0;
       fleet.destination = null;
+      delete fleet.recent;
       survey(s,fleet.at,id);
       if (!id) log(s,`${fleet.name} recalled to ${s.worlds[fleet.at].name} after a border change.`,'diplomacy',fleet.at);
     }
@@ -66,7 +67,7 @@ function diplomacy(s,id,other,option) {
     case 'aid':
       f.credits -= 25; partner.credits += 25; r.gift = s.turn+2;
       r.trust = Math.min(100,r.trust+25);
-      msg = `${FACTIONS[id].short} sent aid to ${FACTIONS[other].short}. Trust rose to ${r.trust}.`;
+      msg = `${FACTIONS[id].short} sent 25 credits to ${FACTIONS[other].short}. Trust is now ${r.trust}.`;
       break;
     case 'trade':
       f.credits -= 15; r.status = 'trade'; r.since = s.turn;
@@ -171,6 +172,7 @@ export function perform(s,action,id = 0) {
     case 'cancelRoute':
       if (!fleet?.destination && fleet?.destination !== 0) return fail('No route planned');
       fleet.destination = null;
+      delete fleet.recent;
       return success('Course cleared');
     case 'diplomacy': return diplomacy(s,id,action.other,action.option);
     case 'discover': return discovery(s,w,action.choice,id);
@@ -197,6 +199,15 @@ export function perform(s,action,id = 0) {
       const preview = flight(s,fleet,action.world);
       if (preview.reason) return fail(preview.reason);
       const { next,cost } = preview;
+      if(next===action.world) delete fleet.recent;
+      else {
+        // Record only contacts already visible to the acting empire. Do this
+        // before moving, while the old sensor coverage still exists.
+        const prior=fleet.destination===action.world && fleet.recent?.turn===s.turn ? fleet.recent.avoid : [];
+        const avoid=c.known.filter(n=>sensor(s,n,id) ? dangerous(s,id,s.worlds[n]) : prior.includes(n));
+        if(avoid.length) fleet.recent={turn:s.turn,avoid};
+        else delete fleet.recent;
+      }
       c.orders--; fleet.moves--; c.credits -= cost;
       fleet.at = next; fleet.destination = action.world === next ? null : action.world;
       survey(s,next,id);

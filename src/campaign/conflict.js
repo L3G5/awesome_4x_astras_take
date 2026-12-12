@@ -84,6 +84,7 @@ function recallVisitors(s,w) {
     if (dest === null) continue;
     team.at = dest;
     team.destination = null;
+    delete team.recent;
     team.moves = 0;
     if (team.owner === PLAYER) log(s,team.name+' recalled to '+s.worlds[dest].name+' after a border change.','diplomacy',dest);
   }
@@ -164,6 +165,7 @@ export function settleConflict(s,config,sim,delegated = false) {
       }
     }
     f.destination = null;
+    delete f.recent;
     f.moves = 0;
     f.ships = stay;
     if (away.length) {

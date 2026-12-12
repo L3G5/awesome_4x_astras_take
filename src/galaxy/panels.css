@@ -235,3 +235,52 @@ button.world-memory:hover{background:#65caef11}
 .service-events{margin-top:7px;border-top:1px solid var(--edge);padding-top:9px}
 .service-events p{font-size:13px;color:#c0d0e0;margin-top:2px}
 .service-events span{margin-right:6px;color:var(--gold)}
+.registry-row.registry-fleet{flex-wrap:wrap;row-gap:9px}
+.registry-help,.registry-trip{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--gold)}
+.registry-help{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.registry-help p{font-size:13px;flex:1}
+.registry-trip{flex-basis:100%;margin:0 0 5px 70px;padding:9px 10px;background:#ffb34e0d;border-left:2px solid #ddaf707d;align-items:center}
+.registry-trip b{font-weight:550;font-size:14px;line-height:1.35}
+.registry-trip p{color:#c3d2df}
+.registry-trip .btn{flex:none}
+@media(max-width:700px){
+ .registry-trip{margin:0 0 3px;padding:7px 4px 7px 9px;gap:6px}
+ .registry-fleet .btn.small{min-height:38px}
+ .registry-trip b{font-size:13px}
+ .registry-help p{font-size:12px}
+}
+@media(max-width:370px){
+ .registry-fleet>.ship-art{display:none}
+ .registry-trip p{font-size:11px}
+}
+/* Keep negotiating terms alongside their partner on wide, short screens. */
+@media(max-height:540px) and (min-width:515px) and (orientation:landscape){
+ .diplomacy .channels:has(.offers){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);
+   grid-template-rows:auto auto auto 1fr;align-items:start;column-gap:14px}
+ .diplomacy .offers{grid-row:1/5;grid-column:2;gap:7px}
+ .diplomacy .empire-card{flex-direction:row;justify-content:center;text-align:center;padding:5px;min-height:40px;font-size:13px;gap:6px}
+ .diplomacy .empire-card .portrait,.diplomacy .empire-card>.ico{width:32px}
+ .diplomacy .empire-card small{font-size:11px}
+ .diplomacy .diplomatic-list{gap:4px}
+ .diplomacy .admiral-profile{gap:9px}
+ .diplomacy .admiral-profile .stack{gap:4px}
+ .diplomacy .admiral-profile h3{font-size:16px}
+ .diplomacy .admiral-profile h4,.diplomacy .offers h4{font-size:14px}
+ .diplomacy .admiral-profile p,.diplomacy .offers p{font-size:12px;line-height:1.35}
+ .diplomacy .offers .option-row{padding:10px;gap:9px}
+ .diplomacy .offers .option-row>.i-right{display:none}
+ .diplomacy .offers .pact-warning{font-size:11px;margin-top:4px}
+ .diplomacy .channels .row{gap:5px}
+ .diplomacy .tag{font-size:11px}
+}
+@media(max-height:540px) and (max-width:790px) and (orientation:landscape){
+ .diplomacy .empire-card .portrait,.diplomacy .empire-card>.ico{display:none}
+}
+@media(max-width:380px){
+ .diplomacy .empire-card{min-height:44px}
+ .diplomacy .empire-card .portrait,.diplomacy .empire-card>.ico{display:none}
+ .diplomacy .admiral-profile p,.diplomacy .offers p{font-size:12px}
+ .diplomacy .offers .option-row{gap:7px;padding:10px}
+ .diplomacy .tag{font-size:11px}
+ .diplomacy .channels .row{gap:5px}
+}

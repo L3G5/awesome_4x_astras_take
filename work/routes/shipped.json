@@ -1,0 +1,49 @@
+{
+  "build": "13768be446cab4a2",
+  "runs": {
+    "shipped": {
+      "outcome": {
+        "games": 64,
+        "turns": 1282,
+        "winner 0": 25,
+        "end · Alignment": 38,
+        "battles": 443,
+        "winner 3": 23,
+        "winner 1": 5,
+        "end · Dominion": 14,
+        "winner 2": 11,
+        "end · Concord defeated": 12
+      },
+      "scripted": {
+        "jumps": 1658,
+        "viaWatch": 0,
+        "watchAttacks": 32,
+        "pointsBack": 0,
+        "reverse": 0,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "auto": {
+        "jumps": 923,
+        "viaWatch": 0,
+        "watchAttacks": 16,
+        "pointsBack": 1,
+        "reverse": 1,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      },
+      "rivals": {
+        "jumps": 7229,
+        "viaWatch": 0,
+        "watchAttacks": 213,
+        "pointsBack": 4,
+        "reverse": 1,
+        "loops": 0,
+        "pairGuard": 0,
+        "samePairAgain": 0
+      }
+    }
+  }
+}

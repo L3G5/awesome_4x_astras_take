@@ -29,7 +29,7 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
 
-**Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** shows a route’s destination and next jump, with a link to the right government for a closed border. **Victory** lists public beacons and the number of sites a rival would have to lose to interrupt its alignment.
+**Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons and the number of sites a rival would have to lose to interrupt its alignment.
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
@@ -61,5 +61,6 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
+- The [navigation comparison](work/routes/routing.md), [travel study](work/routes/) and [diplomatic choices](work/treaties/) explain how contact, guard duty and income affect a route.
 - The [midgame study](work/midgame/) and [conflict review](work/conflict-review/) document repeated orders, tradeoffs and campaign corrections. [Saved checkpoints](tests/fixtures/) reproduce the specific turns used in browser tests.
 - Original [artwork and generation prompts](docs/art-direction.md) and the [font licenses](public/licenses/) cover the shipped visual assets.

@@ -1,0 +1,58 @@
+--- a/src/galaxy/panels.js
++++ b/src/galaxy/panels.js
+@@ -2,5 +2,5 @@
+ import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
+ import { tideOpen, isGate, nextTide } from '../campaign/atlas.js';
+-import { fleetOf, at, navy, owned, stats, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
++import { fleetOf, at, navy, owned, stats, pactYield, forecast, output, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+ import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
+ import { tradeReason, discoveryReason } from '../campaign/actions.js';
+@@ -325,8 +325,15 @@
+     const peaceRisk=finish<Math.min(s.turn+6,FINAL_TURN+1) ?
+       `<small class="gold pact-warning">If funded, ${spec.short} could win ${finish===FINAL_TURN?'at the end of turn '+finish:'as turn '+(finish+1)+' begins'}. Peace would prevent an attack until turn ${s.turn+6}.</small>`:'';
++    const rate=pactYield(s), gain=Math.min(25,100-r.trust), warTurn=Math.max(r.truce,s.turn+1);
++    const income=rate.credits+' credits'+(rate.science?' and '+rate.science+' science':'')+' per turn';
++    const enemy=contacts.find(f=>f.id!==id && !f.eliminated && relation(s,id,f.id).status==='war');
++    const trustTip=enemy && s.level!=='calm' ?
++      '<small class="gold pact-warning">At war with '+FACTIONS[enemy.id].short+'. At 60+ trust, '+spec.short+' avoids a second front.</small>':'';
++    const timing=finish<FINAL_TURN && finish<=s.turn+1 ?
++      '<small class="gold pact-warning">'+(finish<warTurn?'They could align before you can attack.':'Cancel now to keep one turn to contest their alignment.')+'</small>':'';
+     const deals = {
+-      aid:['Send aid','25 credits to gain 25 trust. Available every other turn.','credits'],
+-      trade:['Open trade','15 credits now. Both gain at least 7 credits per turn and open their borders.','trade'],
+-      endTrade:['Cancel pact','Both lose income and recall visiting fleets. Trade can resume in three turns.','exit'],
++      aid:['Send aid',`Transfer 25 credits to ${spec.short}. ${gain?'+'+gain+' trust.':'Trust is full.'} Available every other turn.${trustTip}`,'credits'],
++      trade:['Open trade',`Pay 15 credits. Both profit and open borders. You earn ${income} while active. Either side can cancel during a truce.`,'trade'],
++      endTrade:['Cancel pact',`Trust −20. Lose ${income}. Both recall visitors. War from turn ${warTurn} · Trade from turn ${s.turn+3}.${timing}`,'exit'],
+       war:['Declare war','Enter their territory and contest their colonies. Shared fleets separate.','battle'],
+       peace:['Make peace',`Six protected turns. ${stats(s).military < y.military ? 'Your fleet is weaker. Pay 40 credits.' : 'No payment needed.'}`,'diplomacy'],
+--- a/src/campaign/actions.js
++++ b/src/campaign/actions.js
+@@ -68,5 +68,5 @@
+       f.credits -= 25; partner.credits += 25; r.gift = s.turn+2;
+       r.trust = Math.min(100,r.trust+25);
+-      msg = `${FACTIONS[id].short} sent aid to ${FACTIONS[other].short}. Trust rose to ${r.trust}.`;
++      msg = `${FACTIONS[id].short} sent 25 credits to ${FACTIONS[other].short}. Trust is now ${r.trust}.`;
+       break;
+     case 'trade':
+--- a/src/campaign/state.js
++++ b/src/campaign/state.js
+@@ -145,4 +145,8 @@
+   };
+ }
++export function pactYield(s,id = PLAYER) {
++  const envoy = perk(s,id,'embassy');
++  return { credits:7 + Number(has(s,id,'guilds'))*6 + Number(envoy)*7, science:envoy ? 4 : 0 };
++}
+ export function stats(s,id = PLAYER) {
+   const f = s.factions[id], worlds = owned(s,id), fleets = navy(s,id);
+@@ -155,7 +159,7 @@
+   const population = worlds.reduce((v,w)=>v+w.pop,0);
+   const modifier = !id ? 1 : s.level === 'fierce' ? 1.2 : s.level === 'calm' ? .85 : 1;
+-  const partners = trade * (7 + Number(has(s,id,'guilds'))*6 + Number(perk(s,id,'embassy'))*7);
++  const rate = pactYield(s,id), partners = trade * rate.credits;
+   const credits = Math.floor(sum('credits')*modifier*(id === 1 ? 1.2 : 1)) + partners - upkeep;
+-  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * (perk(s,id,'embassy') ? 4 : 0);
++  const science = Math.floor(sum('science')*modifier*(id === 3 ? 1.2 : 1)) + trade * rate.science;
+   const capitals = worlds.filter(w=>w.home !== -1).length;
+   const score = colonies * 15 + population * 2 + f.tech.length * 9 + f.marks * 9 + beacons * 22 + Math.floor(military / 5) + f.surveyed.length * 2 + trade * 8;

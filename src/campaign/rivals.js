@@ -54,7 +54,8 @@ function negotiations(s,id,score) {
     const challenge = fighting.length === 1 && canChallenge(s,id,other,r,status.beacons);
     const wantsWar = (!fighting.length || challenge) && s.turn >= threshold && (threat || (r.trust < 40 &&
       (score.military > status.military*(id === 2 ? .72 : 1.2) || (border && id === 2))));
-    if (wantsWar) {
+    // Keep earning trade income until closing the border can lead to war.
+    if (wantsWar && r.truce <= s.turn + 1) {
       const option = r.status === 'trade' ? 'endTrade' : 'war';
       if (!tradeReason(s,id,target,option)) return choose(option);
     }
@@ -130,6 +131,7 @@ function construction(s,id,worlds,teams,score) {
   if (capacityUsed(s,id) < (id === 2 ? 20 : 15)) return ship();
 }
 
+const guardPriority = w=>w.home >= 0 || w.buildings.includes('beacon') ? 149:129;
 function taskFleet(s,id,teams,worlds) {
   const f = s.factions[id];
   // Used only at owned colonies, which can see one jump in every direction.
@@ -142,6 +144,10 @@ function taskFleet(s,id,teams,worlds) {
     const join = teams.find(o=>o !== team && o.at === team.at && isArmed(o) && o.ships.length+team.ships.length <= FLEET_CAP);
     if (join) return { type:'merge',fleet:team.id,other:join.id };
     const holding = here.owner === id && border(here);
+    // Removing this fleet may leave its current colony exposed. Compare
+    // guard assignments on both ends so scarce defenders don't oscillate.
+    const rest=holding && teams.filter(o=>o!==team && o.at===team.at && isArmed(o)).reduce((n,o)=>n+power(o),0);
+    const duty=holding && rest<holding ? guardPriority(here):0;
     const goals = [];
     for (const n of f.known) {
       if (n === team.at) continue;
@@ -164,9 +170,10 @@ function taskFleet(s,id,teams,worlds) {
       if (move.reason) continue;
       if (move.next !== n && move.threat) continue;
       const merit = visible ? (w.buildings.includes('beacon') ? 180 : w.vault ? 85 : rival ? 115 : 58)
-        : guard && threat ? (w.home >= 0 || w.buildings.includes('beacon') ? 149 : 129)
+        : guard && threat ? guardPriority(w)
         : weak && defended ? 94 : ally ? 45 : 16;
       if (!visible && !weak && here.owner === id && (here.home === id || here.buildings.includes('beacon')) && !ally && !threat) continue;
+      if(guard && merit<=duty) continue;
       goals.push({ n,weight:merit-move.course.length*9+(team.destination === n ? 7 : 0) });
     }
     const pick = rank(goals,o=>o.weight);
