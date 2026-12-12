@@ -71,6 +71,7 @@ const paths = {
   help:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20ZM9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2',
   lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
   clock:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18Z M12 7v6l4 2',
+  trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
   edit:'M4 16 17 3l4 4-13 13-5 1Z M14 6l4 4',
   journal:'M6 3h14v18H6z M3 7h5m-5 5h5m-5 5h5m3-9h5m-5 4h5',
   home:'M2 12 12 3l10 9M5 10v11h5v-7h4v7h5V10',

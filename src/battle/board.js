@@ -224,7 +224,8 @@ export class Board {
           if (target) this.handlers.tap(target,false,false);
           else this.handlers.ground(end);
         } else if (d.unit?.alive && !d.unit.side) {
-          if (!this.handlers.selected(d.unit.id)) this.handlers.select([d.unit.id]);
+          const single=this.dragOverride(d);
+          if(single) this.handlers.select([single.id]);
           this.handlers.ground(end);
         }
       } else if (d.moved) {
@@ -239,6 +240,14 @@ export class Board {
       this.pointers.delete(e.pointerId);this.drag=null;if (!this.pointers.size) this.pinch=false;
     };
     canvas.onpointerleave = ()=>{ this.hover = null;this.pointer=null; };
+  }
+  // A direct drag on an unselected friendly takes over that individual on
+  // release. Until then preview the same temporary choice without changing
+  // the actual selection, so a pinch or pointer cancellation is harmless.
+  dragOverride(d=this.drag) {
+    if (!d?.moved || !d.touch || d.button===2 || d.panning || !this.handlers.preview ||
+        this.handlers.aim() || !d.unit?.alive || d.unit.side || this.handlers.selected(d.unit.id)) return null;
+    return d.unit;
   }
   update(events) {
     for (const event of events) {
@@ -260,6 +269,8 @@ export class Board {
   render(now,selected,aim) {
     const { c,w,h,dpr,scale:sc } = this;
     if (!w || !h) return;
+    const single=this.dragOverride();
+    if(single) selected=new Set([single.id]);
     this.detail=selected.size>0 && selected.size<=6 &&
       (selected.size===1 || this.sim.ships.some(u=>u.alive && !u.side && !selected.has(u.id)));
     this.dirty=false;
@@ -330,7 +341,7 @@ export class Board {
     const top=this.hover?.alive?this.hover:selected.size===1?this.sim.ships[selected.values().next().value]:null;
     for (const u of this.sim.ships) if (u.alive && u!==top) this.unit(u,k,selected.has(u.id));
     if(top?.alive) this.unit(top,k,selected.has(top.id),true);
-    this.plan(aim,k);
+    this.plan(aim,k,selected,!!single);
     for (const effect of this.fx) this.effect(effect,k);
     if (this.detail) this.brackets(selected,k);
     c.restore();
@@ -434,19 +445,20 @@ export class Board {
     }
     c.restore();
   }
-  plan(aim,k) {
+  plan(aim,k,recipients,override) {
     const d=this.drag,c=this.c;
     if (!this.handlers.preview || d?.radar || d?.panning || this.pinch) return;
     const facing=d?.button===2 && d.moved;
     const gesture=d?.touch && d.moved;
+    if(d?.moved && !facing && (!gesture || (!aim && (!d.unit?.alive || d.unit.side)))) return;
     if (!facing && !gesture && !this.pin && !['move','attackMove','deploy'].includes(aim)) return;
     const anchor=facing?d.start:d?.pos || this.pointer;
     if(!this.pin && (!anchor || this.overRadar(anchor))) return;
     const from=this.pin || this.point(anchor);
     const to=facing && this.point(d.pos);
     const heading=facing?Math.atan2(to.y-from.y,to.x-from.x):this.pin?.heading;
-    const slots=this.handlers.preview(from,heading);
-    const append=(d?.shift || this.handlers.queueing?.()) && aim!=='deploy';
+    const slots=this.handlers.preview(from,heading,recipients);
+    const append=!override && (d?.shift || this.handlers.queueing?.()) && aim!=='deploy';
     const color=aim==='attackMove'||append?gold:blue;
     c.save();c.strokeStyle=color;c.lineWidth=k;
     for (const slot of slots) {

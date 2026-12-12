@@ -70,7 +70,7 @@ export function mountTitle(app) {
         ${last ? choice('continue',active ? 'Continue' : 'Campaign results', active ? 'play' : 'crown',true,`${e(ADMIRALS[last.admiral.id].name)} · Turn ${pad(last.turn)}${last.pending ? ' · In battle' : ''}`) : ''}
         ${choice('new','New campaign','campaign',!last)}
         ${choice('skirmish','Fleet battle','battle')}
-        ${choice('import','Load campaign','folder')}
+        ${choice('slots','Saved campaigns<span class="save-alert"> · Unsaved</span>','folder')}
         ${choice('guide','Field guide','book')}
         ${choice('settings','Settings','settings')}
       </nav>
@@ -126,12 +126,13 @@ export function mountTitle(app) {
           break;
         }
         case 'start':
-          if (last) ask('Begin a new campaign?',`This replaces your autosave on turn ${last.turn}. Use Export to keep a copy first.`,'confirm-start','Start new', {
+          if (last) ask('Begin a new campaign?',`This replaces your campaign on turn ${last.turn}. You can save a copy in a slot or export a file first.`,'confirm-start','Start new', {
             onBack:showSetup,
-            foot:button('export','Export','download','ghost push')+button('close-panel','Back')+button('confirm-start','Start new',null,'primary'),
+            foot:button('before-new','Save a copy','folder','ghost push')+button('close-panel','Back')+button('confirm-start','Start new',null,'primary'),
           });
           else app.begin(setup);
           break;
+        case 'before-new': app.slots(()=>this.click('start'));break;
         case 'confirm-start': app.begin(setup); break;
       }
     },

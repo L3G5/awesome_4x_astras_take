@@ -83,7 +83,7 @@ export function mountMap(game) {
     $('.chart-objective').innerHTML=objective(s,v);
     $('.chart-legend').innerHTML=legend(s);
     if(turnCooldown) lockTurn(true);
-    $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span>`;
+    $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span><span class="save-alert">Autosave paused</span>`;
     chart.set(s,v);
     if(game.keyboard && !inDialog()) {
       const command=()=>$$('#inspector button.primary:enabled').find(b=>b.getClientRects().length);
@@ -96,7 +96,7 @@ export function mountMap(game) {
   }
   function save() {
     game.campaign=s; game.viewState={ state:s,view:v,undo };
-    if (!game.save()) $('.local-status').textContent='Export to save';
+    game.save();
   }
   function selectSystem(id,quick=false) {
     if (!known(s,id) || inDialog()) return;

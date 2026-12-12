@@ -28,7 +28,7 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
-| Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet |
+| Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet. Drag a highlighted ship to move the group, or an unselected ship to move just that one |
 | Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
 | Aim in open space | M, X, D or Q, then arrows to aim and [ or ] to rotate. Hold Shift for precision. Enter confirms | Pick an order and tap its destination |
 | Pick by name | V opens Targets, arrows browse and Enter confirms. Press C first to escort | Tap Targets to select, move, focus or escort |
@@ -37,7 +37,7 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Political map | 0 for the full chart, M to list charted destinations, V for victory races | Tap View all systems. Map key is also in the campaign menu. |
-| Campaign | F for a ready fleet, Ctrl/Cmd + Enter to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
+| Campaign | F for a ready fleet, Ctrl/Cmd + Enter to end turn, Ctrl/Cmd + Z to undo, Ctrl/Cmd + S for saved campaigns | Tap a fleet then a world. Tap the world again for details |
 
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
 
@@ -64,7 +64,9 @@ Every 100 growth adds a worker. The sixth person opens a building slot. Natural 
 
 **Practice here** lets you take command at any point before a recording ends. Current orders carry over. Future commands and queued stops are yours to replace. Compare both outcomes, retry the same moment or return to the original replay. Try Split horizon on Auto, then take over at 00:35 and send Tempest to relay C. A practice result never changes the campaign or patrol.
 
-Autosaves are local to this browser. Export a JSON copy from the campaign menu to move between devices or keep a second campaign. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
+**Try two futures.** From the title or Campaign menu, choose **Saved campaigns**. Use **Save here** to name a copy of the current turn in one of three slots. For example, save before building at a full colony. Try Growth, load the same slot and try Construction instead. The autosave follows your current playthrough. The slots only change when you save or delete them yourself.
+
+Autosaves and slots are local to this browser. Clearing site data removes them. Export a JSON copy from the campaign menu to move between devices or to keep a backup. If another tab has advanced the same autosave, review the conflict in Saved campaigns. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
 
 ## Development
 
@@ -90,6 +92,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [Command trials](work/drills/) documents tested plans and a comparison with delegated victories. Contains spoilers.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
+- [Touch order previews](work/orders-review/) and [short laptop layouts](work/display-review/) show the player journeys behind small-screen improvements.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - The [colony workload study](work/colony-review/) follows newly built ships. The [voyage review](work/voyage-review/) compares three careers and their endings after the same first encounter.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.

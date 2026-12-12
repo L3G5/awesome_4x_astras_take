@@ -549,13 +549,15 @@ export function confrontation(s,staged=[]) {
 }
 
 export function gameMenu(s) {
-  panel({title:'Campaign menu',eyebrow:'Turn '+s.turn+' · '+e(s.seed),size:'compact',
+  panel({title:'Campaign menu',eyebrow:'Turn '+s.turn+' · '+e(s.seed),size:'compact campaign-menu',
     share:{open:()=>shareCampaign({seed:s.seed,leader:s.admiral.id,level:s.level},()=>gameMenu(s))},
     body:`<div class="stack">
+      <p class="save-alert">Autosave paused. Save in a slot or export before reloading.</p>
       ${button('skirmish','Standalone fleet battle','battle')}
       <div class="twocol">${button('guide','Field guide','book')+button('map-key','Map key','map')}</div>
       <div class="twocol">${button('tide','Tide routes','gate')+button('settings','Settings','settings')}</div>
-      <div class="twocol">${button('export','Export save','download')+button('import','Load save','folder')}</div>
+      ${button('slots','Saved campaigns','folder','accent','title="Save and load slots (Ctrl or Cmd + S)"')}
+      <div class="twocol">${button('export','Export save','download')+button('import','Load file','upload')}</div>
       ${button('title','Return to title','exit','ghost')}
     </div>`,foot:back('Resume') });
 }

@@ -771,3 +771,228 @@ test.describe('shared trials on a phone',()=>{
     expect(await state(page)).toBeNull();
   });
 });
+test('saved campaigns retain jobs through a new admiral, file export and deletion',async({page})=>{
+  test.setTimeout(90_000);
+  await page.setViewportSize({width:1024,height:600});
+  await choose(page,'new');
+  await expect(page.locator('.seed-preview')).toBeInViewport({ratio:0.95});
+  await choose(page,'start','research','study/physics','jobs/0');
+  await page.locator('#job-focus').selectOption('growth');
+  await choose(page,'staff/0');
+  const opening=await state(page);
+  await page.keyboard.press('Control+s');
+  await choose(page,'slot-save/0');
+  const name='Solace <First> & Haven';
+  await page.locator('#slot-name').fill(name);
+  await page.locator('#slot-name').press('Enter');
+  const first=page.locator('[data-slot="0"]');
+  await expect(first).toContainText(name);
+  await choose(page,'close-panel','end-turn');
+  const second=await state(page);
+  expect(second.turn).toBe(2);
+  await choose(page,'menu','title','new','leader/2','start','before-new');
+  await expect(first).toContainText('Turn 01');
+  await choose(page,'slot-save/1','slot-confirm');
+  await expect(page.locator('[data-slot="1"]')).toContainText('Turn 02');
+  await choose(page,'close-panel','confirm-start');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect((await state(page)).admiral.id).toBe(2);
+  await choose(page,'menu','slots','slot-load/0');
+  const download=page.waitForEvent('download');
+  await choose(page,'slot-export');
+  const file=await download;
+  expect(file.suggestedFilename()).toBe('Asterion-turn-1.json');
+  await choose(page,'slot-confirm');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect(await state(page)).toEqual(opening);
+  await expect(act(page,'undo')).toBeDisabled();
+  await page.reload();
+  await choose(page,'slots','slot-remove/0','close-panel');
+  await expect(first).toContainText(name);
+  await choose(page,'slot-remove/0','slot-confirm');
+  await expect(first).toContainText('Empty slot');
+  await page.reload();
+  await choose(page,'slots');
+  await expect(first).toContainText('Empty slot');
+  await choose(page,'slot-load/1','slot-confirm');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect(await state(page)).toEqual(second);
+  await choose(page,'menu','slots');
+  const chooser=page.waitForEvent('filechooser');
+  await choose(page,'import');
+  await (await chooser).setFiles(await file.path());
+  await choose(page,'import-confirm');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect(await state(page)).toEqual(opening);
+});
+
+test('a stale save dialog cannot erase a newer slot and denied storage leaves files usable',async({page})=>{
+  test.setTimeout(90_000);
+  await choose(page,'new','start','menu','slots','slot-save/0','slot-confirm');
+  await expect(act(page,'slot-load/0')).toBeVisible();
+  await choose(page,'slot-remove/0');
+  const other=await page.context().newPage();
+  await other.goto('./');
+  await choose(other,'slots','slot-save/0');
+  await other.locator('#slot-name').fill('A second chance');
+  await choose(other,'slot-confirm');
+  await expect(other.locator('[data-slot="0"]')).toContainText('A second chance');
+  await other.close();
+  await choose(page,'slot-confirm');
+  await expect(page.locator('#toast')).toContainText('another tab');
+  await expect(page.locator('[data-slot="0"]')).toContainText('A second chance');
+  await choose(page,'close-panel');
+  await page.evaluate(()=>Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage disabled');}}));
+  await choose(page,'slots');
+  await expect(page.locator('.save-library')).toContainText('unavailable');
+  await expect(act(page,'import')).toBeVisible();
+  const download=page.waitForEvent('download');
+  await choose(page,'export');
+  expect((await download).suggestedFilename()).toBe('Asterion-turn-1.json');
+  await page.reload();
+  await choose(page,'slots');
+  await expect(page.locator('[data-slot="0"]')).toContainText('A second chance');
+});
+
+test.describe('small screen checkpoints',()=>{
+  test.use({viewport:{width:320,height:568},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('a pending battle survives a slot replacement and restarts at deployment',async({page})=>{
+    test.setTimeout(90_000);
+    await choose(page,'new','start','menu','slots','slot-save/2','slot-confirm');
+    await expect(act(page,'slot-load/2')).toBeVisible();
+    await choose(page,'close-panel','close-panel',world(page,3),'jump/1/3');
+    const encounter=await state(page);
+    await choose(page,'command-battle','battle-menu','leave-campaign','title','slots','slot-save/2','close-panel');
+    await expect(page.locator('[data-slot="2"]')).toContainText('1 colony');
+    await choose(page,'slot-save/2','slot-confirm');
+    await expect(page.locator('[data-slot="2"]')).toContainText('Battle at Seraph');
+    await choose(page,'close-panel','continue','simulate','after','menu','slots','slot-load/2','slot-confirm');
+    await expect(act(page,'command-battle')).toBeVisible();
+    expect(await state(page)).toEqual(encounter);
+    await choose(page,'command-battle');
+    await expect(page.locator('.unit-card')).toHaveCount(4);
+  });
+});
+
+test('a short laptop keeps opening choices, support and the active encounter visible',async({page})=>{
+  await page.setViewportSize({width:1280,height:720});
+  await choose(page,'new');
+  const preview=page.locator('.seed-preview');
+  await expect(preview).toBeInViewport({ratio:0.95});
+  await page.setViewportSize({width:854,height:480});
+  await expect(preview).toBeInViewport({ratio:0.95});
+  await page.setViewportSize({width:1024,height:600});
+  await choose(page,'start','prospects','jump/2/1','settle/2','settle-as/2/industry','home',world(page,3),'jump/1/3');
+  await expect(act(page,'support')).toBeInViewport({ratio:0.95});
+  await page.reload();
+  await page.setViewportSize({width:854,height:480});
+  await expect(act(page,'continue').locator('small')).toBeInViewport({ratio:0.95});
+  await expect(act(page,'continue')).toContainText('In battle');
+});
+test.describe('direct touch orders',()=>{
+  test.use({viewport:{width:360,height:740},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('dragging an unselected ship previews that ship alone and a cancel keeps the wing',async({page,browserName})=>{
+    await choose(page,'skirmish','lobby-scenario/passage','lobby-start','groups','pick-wing/0','set-selection','queue');
+    const board=page.locator('#battle-board');
+    const label=page.locator('#compact-order');
+    const selected=page.locator('.unit-card[aria-pressed=true]');
+    const moving=page.locator('.unit-card[data-order="move"]');
+    await expect(selected).toHaveCount(4);
+    await expect(label).toContainText('Queue');
+    const {x,y,width,height}=await board.boundingBox();
+    const scale=Math.min((height-35)/1600,(width-7)/1000);
+    const point=(a,b)=>({x:Math.round(x+width/2+(b-500)*scale),y:Math.round(y+height/2-(a-800)*scale)});
+    const from=point(240,885),to=point(780,710);
+    // Playwright exposes native touch drags through Chromium CDP. In
+    // other engines dispatch the same PointerEvents to the canvas. A
+    // synthetic pointer has no implicit capture to transfer to the board.
+    const cdp=browserName==='chromium'?await page.context().newCDPSession(page):null;
+    if(!cdp) await board.evaluate(canvas=>{
+      const capture=canvas.setPointerCapture.bind(canvas);
+      canvas.setPointerCapture=id=>{if(id!==8801)capture(id);};
+    });
+    const send=(type,p)=>cdp
+      ? cdp.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]})
+      : board.evaluate((canvas,{type,pos})=>{
+        const event={touchStart:'pointerdown',touchMove:'pointermove',touchEnd:'pointerup',touchCancel:'pointercancel'}[type];
+        canvas.dispatchEvent(new PointerEvent(event,{pointerId:8801,pointerType:'touch',bubbles:true,
+          clientX:pos.x,clientY:pos.y,buttons:type==='touchEnd'?0:1}));
+      },{type,pos:p||to});
+    const drag=async()=>{
+      await send('touchStart',from);
+      await send('touchMove',{x:(from.x+to.x)/2,y:(from.y+to.y)/2});
+      await send('touchMove',to);
+    };
+    await drag();
+    await expect(label).toHaveText('Move · Cloudline only');
+    await expect(selected).toHaveCount(4);
+    await expect(moving).toHaveCount(0);
+    await send('touchCancel');
+    await expect(label).toContainText('Queue');
+    await expect(selected).toHaveCount(4);
+    await expect(moving).toHaveCount(0);
+    await drag();
+    await expect(label).toHaveText('Move · Cloudline only');
+    await send('touchEnd');
+    await cdp?.detach();
+    await expect(selected).toHaveCount(1);
+    await expect(moving).toHaveCount(1);
+    await expect(moving).toContainText('Cloudline');
+    await expect(act(page,'queue')).toHaveAttribute('aria-pressed','false');
+    await page.keyboard.press('1');
+    await expect(selected).toHaveCount(4);
+    await act(page,'command/move').click();
+    await expect(label).toContainText('Choose a destination');
+    await page.touchscreen.tap(from.x,from.y);
+    await expect(selected).toHaveCount(4);
+    await expect(moving).toHaveCount(5);
+  });
+});
+test('a second tab can recover a paused autosave without rolling back the other campaign',async({page})=>{
+  test.setTimeout(90_000);
+  await choose(page,'new','start');
+  const other=await page.context().newPage();
+  await other.goto('./');
+  await choose(other,'continue','end-turn');
+  const later=await state(other);
+  expect(later.turn).toBe(2);
+  await expect(page.locator('body')).toHaveAttribute('data-unsaved','');
+  await choose(page,'research','study/physics','menu','slots');
+  await expect(page.locator('.slot-autosave')).toContainText('Turn 01');
+  expect(await state(page)).toEqual(later);
+  await choose(page,'slot-save/0','slot-confirm');
+  await expect(page.locator('[data-slot="0"]')).toContainText('Turn 01');
+  await choose(page,'slot-resume');
+  await expect(page.locator('dialog .snapshot').first()).toContainText('Turn 02');
+  await choose(other,'end-turn');
+  const latest=await state(other);
+  await choose(page,'slot-confirm');
+  await expect(act(page,'slot-resume')).toBeVisible();
+  expect(await state(page)).toEqual(latest);
+  await choose(page,'slot-resume','slot-confirm');
+  await expect(page.locator('body')).not.toHaveAttribute('data-unsaved','');
+  await expect(page.locator('.slot-autosave')).toContainText('Autosave');
+  await expect(other.locator('body')).toHaveAttribute('data-unsaved','');
+  await other.close();
+  const recovered=await state(page);
+  expect(recovered.turn).toBe(1);
+  expect(recovered.factions[0].research).toBe('physics');
+});
+
+test('a blocked autosave stays marked through redraws and can be rescued from a slot',async({page})=>{
+  await page.evaluate(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
+  await choose(page,'new','start',world(page,1),'home');
+  await expect(page.locator('.local-status')).toBeHidden();
+  await expect(page.locator('.chart-caption .save-alert')).toBeVisible();
+  await choose(page,'menu','slots');
+  await expect(page.locator('.save-library')).toContainText('Autosave unavailable');
+  await choose(page,'slot-save/0','slot-confirm');
+  await expect(act(page,'slot-load/0')).toBeVisible();
+  await page.reload();
+  expect(await state(page)).toBeNull();
+  await choose(page,'slots','slot-load/0','slot-confirm');
+  await expect(act(page,'end-turn')).toBeVisible();
+  await expect(page.locator('.local-status')).toContainText('Autosaved');
+  await expect(page.locator('.local-status')).toBeVisible();
+  expect((await state(page)).turn).toBe(1);
+});

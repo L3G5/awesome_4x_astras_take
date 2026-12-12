@@ -1,0 +1,47 @@
+.slot-autosave,.slot{display:flex;align-items:center;gap:14px;padding:13px 0}
+.slot-autosave{border:1px solid #50809166;border-radius:5px;background:#64dbff06;padding:12px 15px;margin-bottom:8px}
+.slot-autosave .row-label{color:var(--cyan)}
+.slot{border-bottom:1px solid var(--edge);min-height:66px}
+.slot-number{color:var(--gold);font:500 12px var(--mono)}
+.slot-actions{display:flex;gap:6px;align-items:center;margin-left:auto}
+.slot-actions .btn{min-height:38px}
+.snapshot{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.snapshot>div{min-width:0;overflow-wrap:anywhere}
+.snapshot .portrait{width:48px;flex:none}
+.snapshot h4{font-size:17px;line-height:1.22}
+.snapshot p{margin-top:2px;font-size:13px;color:var(--pale)}
+.snapshot small{display:block;margin-top:2px;color:var(--muted)}
+.slot-note{margin-top:14px;font-size:13px}
+.slot-confirm .snapshot{padding:8px 0}
+.slot-confirm input{font-size:16px}
+@media(max-width:650px){
+ .slot-autosave,.slot{gap:8px 10px}
+ .slot-autosave{flex-wrap:wrap;padding:10px;margin-bottom:2px}
+ .slot-autosave .row-label{flex-basis:100%;font-size:10px}
+ .snapshot .portrait{width:40px}
+ .snapshot{gap:9px}
+ .snapshot h4{font-size:15px}
+ .snapshot p,.snapshot small,.slot-note{font-size:12px}
+ .slot{flex-wrap:wrap;min-height:56px;padding-block:9px}
+ .slot .snapshot{flex-basis:calc(100% - 30px)}
+ .slot-actions{gap:7px}
+ .slot-actions .btn.tool{width:40px}
+ .slot-actions .btn{min-height:39px;font-size:13px}
+}
+@media(max-height:530px) and (min-width:651px){
+ .slot,.slot-autosave{padding-block:6px}
+ .slot-note{margin-top:8px}
+}
+@media(max-height:480px){
+ .save-library .panel-head .eyebrow,.slot-confirm .panel-head .eyebrow{display:block;font-size:10px;margin-bottom:3px}
+}
+@media(max-width:366px){
+ #panel:has([data-act="before-new"]) .panel-foot{gap:6px}
+ #panel:has([data-act="before-new"]) .panel-foot .btn{padding-inline:7px}
+ #panel:has([data-act="before-new"]) .panel-foot .ico{display:none}
+}
+.save-alert{color:var(--gold)}
+body:not([data-unsaved]) .save-alert,body[data-unsaved] .local-status{display:none}
+[data-unsaved] .top-actions [data-act="menu"]{color:var(--gold);outline:1px solid var(--gold)}
+[data-unsaved] .entry .save-alert{font-size:12px}
+.save-library [data-act="slot-resume"]{margin-block:10px}

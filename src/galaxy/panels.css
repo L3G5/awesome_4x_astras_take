@@ -396,3 +396,28 @@ button.completion:hover{background:#74ffe71b;color:var(--sand)}
  .voyage-targets .option-row .ship-art{width:45px}
  .voyage-targets .candidate-record{font-size:12px;gap:4px 7px}
 }
+/* Keep reinforcement controls on screen before taking command. */
+@media (min-width:800px) and (min-height:521px) and (max-height:764px) {
+  .encounter .panel-content {display:grid;grid-template-columns:42% auto;gap:20px;align-items:center}
+  .encounter-grid {grid-template-columns:1fr;gap:8px}
+  .encounter-grid .mini-arena {width:min(100%,38vh);margin:auto}
+  .encounter-grid .lineup {padding-top:6px}
+  .encounter .battle-intel {margin:0;padding-top:0;border:0}
+}
+
+@media(max-height:540px) and (orientation:landscape){
+ #panel.campaign-menu{--pad:12px}
+ .campaign-menu .panel-head .eyebrow{display:block;margin-bottom:3px}
+ .campaign-menu .stack{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .campaign-menu .twocol{display:contents}
+ .campaign-menu .stack .btn{padding:6px 3px;min-height:34px;font-size:13px}
+ .campaign-menu .stack>[data-act="title"]{grid-column:1/-1}
+ .campaign-menu .panel-content{padding-block:8px}
+}
+@media(max-width:480px) and (orientation:portrait){
+ .campaign-menu .twocol{grid-template-columns:1fr 1fr;gap:8px}
+ .campaign-menu .twocol .btn{padding-inline:4px}
+}
+@media(max-width:354px){
+ .campaign-menu .twocol .btn{font-size:12px;gap:5px}
+}

@@ -1,0 +1,33 @@
+/* Returning players need to know which game Continue will open. */
+@media (min-width:780px) and (orientation:landscape) and (min-height:440px) and (max-height:620px) {
+  .title-menu {margin-inline-start:5vw}
+  .title nav {width:min(340px,43vw)}
+  .entry small {display:block;margin-top:1px;line-height:1.35}
+}
+/* Keep the two candidate worlds in view while changing the seed. */
+@media (min-width:800px) and (min-height:455px) and (max-height:850px) {
+  #panel.setup {--pad:15px}
+  .setup .panel-content {display:grid;grid-template-columns:1fr 1.1fr;column-gap:18px}
+  .admirals,.preview-title,.seed-preview {grid-column:1/-1}
+  .admirals {margin-bottom:12px}
+  .admiral {height:clamp(94px,calc(100vh - 410px),226px)}
+  .admiral .portrait {width:100%;position:absolute;inset:0 0 auto}
+  .leader-brief {grid-row:2/4;margin:0;padding:7px 12px}
+  .campaign-settings {gap:10px;margin-bottom:5px}
+  #difficulty-info {align-self:start}
+}
+@media (min-width:800px) and (min-height:455px) and (max-height:550px) {
+  .admiral .portrait {inset:-35% 0 auto}
+  .admirals {margin-bottom:7px}
+  .preview-title {min-height:20px;margin-block:5px}
+  .setup .seed-site {padding-block:4px}
+  .setup .panel-content {padding-block:8px}
+}
+/* Keep reinforcement controls on screen before taking command. */
+@media (min-width:800px) and (min-height:521px) and (max-height:764px) {
+  .encounter .panel-content {display:grid;grid-template-columns:42% auto;gap:20px;align-items:center}
+  .encounter-grid {grid-template-columns:1fr;gap:8px}
+  .encounter-grid .mini-arena {width:min(100%,38vh);margin:auto}
+  .encounter-grid .lineup {padding-top:6px}
+  .encounter .battle-intel {margin:0;padding-top:0;border:0}
+}

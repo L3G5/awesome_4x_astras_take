@@ -1,9 +1,11 @@
 import './ui/base.css';
-import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, read, write, applyPreferences, escape as e, icon } from './ui/common.js';
+import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, applyPreferences, escape as e, icon } from './ui/common.js';
 import { settings, manual } from './ui/manual.js';
+import { saveLibrary } from './ui/saves.js';
 import { mountTitle } from './ui/title.js';
 import { createCampaign } from './campaign/state.js';
 import { initHelm } from '../work/helm/helm.js';
+import { autosave, key as autosaveKey } from '../work/saves/autosave.js';
 import { assertCampaign } from '../work/saves/check.js';
 import { ADMIRALS } from './campaign/catalog.js';
 import { readLink } from './links.js';
@@ -15,15 +17,30 @@ import { practiceBattle } from './battle/recording.js';
 import { mountBattle } from './battle/view.js';
 import { mountMap } from './galaxy/view.js';
 
+const store=autosave();
+function displayWarning(previous) {
+  const alert=store.warning;
+  document.body.toggleAttribute('data-unsaved',!!alert);
+  if(alert && alert!==previous) toast(alert,'error');
+}
+window.addEventListener('storage',event=>{
+  if(!game.campaign || (event.key!==autosaveKey && event.key!==null)) return;
+  const previous=store.warning;
+  store.refresh();
+  displayWarning(previous);
+});
+
 let screen, incoming, loading = false, mode = 'title';
 const game = {
   campaign:null,
   get keyboard(){return keyboardFocus;},
   practice,
-  save() {
+  get warning(){return store.warning;},
+  save(expected) {
     if (!game.campaign) return false;
-    const saved = write('campaign',game.campaign);
-    if (!saved) toast('Autosave unavailable. Export your campaign from the menu.','error');
+    const previous=store.warning;
+    const saved=store.save(game.campaign,expected);
+    displayWarning(previous);
     return saved;
   },
   async begin(options) {
@@ -33,6 +50,9 @@ const game = {
       game.save();
       change('map',mountMap);
     });
+  },
+  slots(back=null) {
+    saveLibrary({current:game.campaign,store,save:game.save,back,download:exportGame,restore:resumeSaved});
   },
   title:()=>change('title',mountTitle),
   map:()=>ready(()=>change('map',mountMap)),
@@ -48,10 +68,10 @@ const game = {
     }),null,previous);
   },
 };
-const cached = read('campaign',null);
 let loadError;
-if (cached) try { game.campaign = assertCampaign(cached); }
-catch (err) { loadError = err.message; }
+const cached=store.read();
+if(cached) try {game.campaign=assertCampaign(JSON.parse(cached));}
+catch(err) {loadError=err instanceof SyntaxError?'Unreadable autosave. Open Saved campaigns to recover a copy.':err.message;}
 
 async function ready(start) {
   if (loading) return;
@@ -74,6 +94,7 @@ function change(name,mount,options) {
   document.body.dataset.screen = name;
   sound.scene(name);
   screen = mount(game,options);
+  if(game.warning && (mode==='title' || mode==='map') && !inDialog()) toast(game.warning,'error');
 }
 
 // Rehearsals are a temporary screen. Keep the exact campaign, undo stack,
@@ -115,8 +136,15 @@ function trial(options,exit) {
   change('battle',mountBattle,{config:round.config,practice,exit:leave});
 }
 
-function exportGame() {
-  const s = game.campaign;
+function resumeSaved(s) {
+  ready(()=>{
+    game.campaign=s;
+    game.save();
+    change('map',mountMap);
+  });
+}
+
+function exportGame(s=game.campaign) {
   if (!s) return;
   const url = URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));
   const a = document.createElement('a');
@@ -134,7 +162,7 @@ function importGame() {
     try {
       if (file.size > 3_000_000) throw new Error('This file exceeds 3 MB.');
       incoming = assertCampaign(JSON.parse(await file.text()));
-      ask('Load campaign?',`${e(ADMIRALS[incoming.admiral.id].name)} · ${e(incoming.seed)} · Turn ${incoming.turn}. ${game.campaign?'This will replace your current autosave.':''}`,'import-confirm','Load');
+      ask('Load campaign?',`${e(ADMIRALS[incoming.admiral.id].name)} · ${e(incoming.seed)} · Turn ${incoming.turn}. ${game.campaign?'This will replace your current campaign.':''}`,'import-confirm','Load');
     } catch (err) { toast(err instanceof SyntaxError ? 'Choose a valid Broken Tide JSON save.' : err.message,'error'); }
   };
   input.click();
@@ -167,12 +195,11 @@ document.addEventListener('click',event=>{
       applyPreferences();
       if (!prefs.muted) { sound.unlock();sound.play('confirm'); }
       break;
+    case 'slots': game.slots(mode==='map'?()=>screen.click('menu'):null);break;
     case 'export': exportGame();break;
     case 'import': importGame();break;
     case 'import-confirm':
-      if (incoming) ready(()=>{
-        game.campaign = incoming; incoming = null; game.save();change('map',mountMap);
-      });
+      if(incoming) {resumeSaved(incoming);incoming=null;}
       break;
     case 'skirmish': game.skirmish();break;
     default: screen?.click?.(key,arg,more,event,el);
@@ -181,7 +208,7 @@ document.addEventListener('click',event=>{
 // A second tap can fall on a costly command that just appeared under the
 // same finger. Keep repeated taps within one screen and dialog unaffected.
 let keyboardFocus=false, tap, touch=false, blocked=false;
-const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm']);
+const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm','slot-confirm']);
 const touchGrace=360, near=24;
 function sameContext() { return tap.screen===screen && tap.panel===$('#panel[open]'); }
 // Let a player see why an immediate second tap above the same spot would
@@ -229,6 +256,9 @@ document.addEventListener('keydown',event=>{
   if (event.key === 'Tab' || event.key==='Enter') keyboardFocus = true;
   if (inDialog() || event.altKey || event.target.matches('input,textarea,select')) return;
   if (event.key === '?' && mode !== 'battle') { manual();return; }
+  if(mode==='map' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='s') {
+    event.preventDefault();if(!event.repeat) game.slots();return;
+  }
   if(mode==='map' && (event.ctrlKey || event.metaKey) && event.key==='Enter') {
     event.preventDefault();if(!event.repeat) screen.click('end-turn');return;
   }

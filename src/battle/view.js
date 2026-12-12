@@ -220,9 +220,9 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     const relay=sim.points.find(point=>Math.hypot(point.x-p.x,point.y-p.y)*board.scale <= 10);
     return {x:relay?.x??p.x, y:relay?.y??p.y,heading,formation};
   }
-  function preview(p,heading) {
-    if (!selected.size || (aim==='deploy' && p.x>DEPLOY_ZONE)) return [];
-    return sim.preview(selected,aim||'move',destination(p,heading));
+  function preview(p,heading,recipients) {
+    if (!recipients.size || (aim==='deploy' && p.x>DEPLOY_ZONE)) return [];
+    return sim.preview(recipients,aim||'move',destination(p,heading));
   }
   function ground(p,heading,shift=false) {
     if (over) return;
@@ -325,6 +325,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       setText('#lesson-guide',guide.text);
     }
   }
+  let previewShip=null;
   function status(force=false) {
     if (force) board.dirty=true;
     teach();
@@ -354,7 +355,9 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     if (scope.innerHTML !== desc) scope.innerHTML=desc;
     const compact = $('#compact-order');
     const count = squad.length;
-    const brief = !count ? 'Choose a ship or wing'
+    previewShip=board.dragOverride();
+    const brief = previewShip ? 'Move · '+previewShip.name+' only'
+      : !count ? 'Choose a ship or wing'
       : position ? (queueNext?'Queue':aim==='deploy'?'Arrange':names[aim])+' · '+position+' · Enter confirms'
       : queueNext ? 'Queue · '+(prompts[aim] || 'Pick a waypoint or enemy')
       : aim ? `${count} · ${prompts[aim]}`
@@ -454,7 +457,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
         ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')}
         ${button('finish-orders','Run plan · Keep current orders','forward')}
         ${button('delegate','Delegate remaining battle','auto')}
-        ${drill?button('reset-battle','Retry trial','reset')+button('leave-battle','Choose a trial','back','ghost'):practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign','Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+        ${drill?button('reset-battle','Retry trial','reset')+button('leave-battle','Choose a trial','back','ghost'):practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign',game.warning?'Return to title':'Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
       </div>`,
       foot:button('close-panel','Back to orders','back','primary'),
     });
@@ -526,7 +529,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       case 'abandon-patrol':confirmExit(options);break;
       case 'leave-battle': exit?.();break;
       case 'leave-campaign':
-        ask('Return to title?', 'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
+        ask('Return to title?', game.warning?'Autosave is paused. Choose Saved campaigns on the title screen to keep a copy of this encounter. Continuing will restart the engagement.':'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
         break;
       case 'another': openSkirmish(spec=>game.sortie(spec,exit),()=>battleReport(describeBattle(config,sim),{onPractice:game.practice}),config);break;
     }
@@ -618,6 +621,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       }
       if (changed || now-statusAt>115) { status(changed);statusAt=now; }
     }
+    if(previewShip!==board.dragOverride()) status(true);
     if (!inDialog() && (!paused || board.dirty || board.shake>.1 || now-lastDraw>=84)) {
       board.render(now,selected,aim);lastDraw=now;
     }

@@ -47,8 +47,10 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Make it easy to start a specific battle from a link and to share a fleet setup.
 - [x] Give Colonies and the Logbook a current-turn completion list with receiving fleet names.
 - [x] Show the service behind each appointment, correct promotion text and remember the ship in the ending.
-- [ ] Preserve named campaign checkpoints separately from autosave and keep file import and export available.
-- [ ] Review group selection in a busy fight and the campaign UI on smaller laptops.
+- [x] Preserve named campaign checkpoints separately from autosave and keep file import and export available.
+- [x] Review group selection in a busy fight and the campaign UI on smaller laptops.
+- [ ] Show how a change of jobs can keep a building or put it at risk on a full world.
+- [ ] Test how fleet splitting and ability timing affect outcomes, and communicate what a captain does on Auto.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
@@ -151,3 +153,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 20:03 — The six affected colony and voyage journeys and the new epilogue check passed locally in all three browsers. Started all 59 Chromium checks. Helm is checking group commands in work/orders-review/ and Critique is reviewing smaller laptops and text scaling in work/display-review/.
 - 20:06 — All 59 local Chromium checks passed with ship dispatches and epilogues.
 - 20:13 — [0.15.0 from 36f407b deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49019450083). All 57 browser checks passed in three engines and again on public Pages. Deployment verification also checked the bytes of all three simulator versions.
+- 20:14 — Published ship logs and endings for 0.16. The [touch review](work/orders-review/) reproduced a drag that previewed Alpha but moved only Cloudline. The [display review](work/display-review/) found only 11 of 32 pixels visible for Add support on a 1024 × 600 briefing.
+- 20:17 — Restored the support button, initial colony previews and pending battle name on shorter laptop screens. The manual save library keeps three local copies apart from the autosave. The four new journeys passed on all three engines, including pending battle recovery at 320 × 568.
+- 20:20 — Single-ship drag previews now show the exact recipient. Cancel leaves the wing and queue unchanged. Checked in Chromium with touch dispatch and in Firefox and WebKit with pointer events. Started a targeted review of the sixth worker and a comparison of manual orders against Auto.
+- 20:24 — Checked stale slots, autosave conflicts from two browser tabs, retry after another revision, file exports and a localStorage failure that previously showed Autosaved after a map redraw. Seven checks passed in three engines, including desktop and emulated touch. All 154 individual rule cases passed in 19 files, plus the balance guard, lint, native and WASM checks. Started the local 66-journey suite.
+- 20:25 — [0.16.0 deployed and verified from 119aedd](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49020987174). All 59 journeys passed in Chromium, Firefox, WebKit and live Chrome.
+- 20:28 — All 66 local Chromium journeys passed on the 0.17 release bundle. The new tests include deletion, cross-tab recovery and cancellation of an individual touch order while a wing is selected.
