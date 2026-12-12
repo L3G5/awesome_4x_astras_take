@@ -457,3 +457,10 @@ button.target-text:hover{border-color:var(--gold)}
  .wings .wing:first-child{max-width:80px}
  .wings .wing:first-child>span{white-space:normal}
 }
+#battle-notice.instruction{color:#ffdb9e;max-width:min(320px,calc(100% - 20px));line-height:1.4}
+@media(max-height:510px) and (orientation:landscape){
+ #battle-notice.instruction{max-width:44vw;line-height:1.2;padding-block:4px}
+}
+@media(max-width:560px) and (orientation:portrait){
+ #deploy-tools:not([hidden])+#battle-notice.instruction{top:auto;bottom:6px;left:50%;transform:translateX(-50%);width:max-content}
+}

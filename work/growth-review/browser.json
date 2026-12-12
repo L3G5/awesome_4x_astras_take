@@ -1,0 +1,229 @@
+{
+  "reports": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "name": "growth",
+      "seed": "ASTERION",
+      "turn": 3,
+      "actions": [
+        "colonies",
+        "build/0",
+        "replace=market",
+        "commission/0/lab",
+        "jobs/0",
+        "job-focus=balanced",
+        "close-panel",
+        "close-panel",
+        "end-turn",
+        "end-turn",
+        "colonies"
+      ],
+      "hint": "New slots open at 6 population and with Orbital works. A free slot saves the selected building.",
+      "card": "Laboratory +2 science and 2 researcher jobs. At 5 people · Total -6 +2 1 broker → 1 clerk -3 26 22 2 turns",
+      "delta": [
+        "-6 Credits",
+        "+2 Science",
+        "-3 Credits"
+      ],
+      "growth": {
+        "target": "6 people · +1 building slot in 2 turns",
+        "message": "Auto · Next worker becomes a broker. Use − to free a clerk first.",
+        "eta": "Empire +17/turn Laboratory · 2 turns"
+      },
+      "balanced": {
+        "target": "6 people · +1 building slot in 4 turns",
+        "message": "Auto · Jobs change with the next arrival. Use − to free a clerk first.",
+        "eta": "Empire +22/turn Laboratory · 2 turns"
+      },
+      "final": [
+        "yard",
+        "mine",
+        "market",
+        "lab"
+      ],
+      "notice": "Phase drives complete. Choose research.",
+      "colony": "Solace 4/4 23 10 10 10 Laboratory complete 6 · Jobs Growth +1 in 1 turn Build"
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "name": "balanced",
+      "seed": "ASTERION",
+      "turn": 3,
+      "actions": [
+        "colonies",
+        "build/0",
+        "replace=market",
+        "commission/0/lab",
+        "jobs/0",
+        "job-focus=balanced",
+        "staff/0",
+        "close-panel",
+        "end-turn",
+        "end-turn",
+        "colonies"
+      ],
+      "hint": "New slots open at 6 population and with Orbital works. A free slot saves the selected building.",
+      "card": "Laboratory +2 science and 2 researcher jobs. At 5 people · Total -6 +2 1 broker → 1 clerk -3 26 22 2 turns",
+      "delta": [
+        "-6 Credits",
+        "+2 Science",
+        "-3 Credits"
+      ],
+      "growth": {
+        "target": "6 people · +1 building slot in 2 turns",
+        "message": "Auto · Next worker becomes a broker. Use − to free a clerk first.",
+        "eta": "Empire +17/turn Laboratory · 2 turns"
+      },
+      "balanced": {
+        "target": "6 people · +1 building slot in 4 turns",
+        "message": "Auto · Jobs change with the next arrival. Use − to free a clerk first.",
+        "eta": "Empire +22/turn Laboratory · 2 turns"
+      },
+      "final": [
+        "yard",
+        "mine",
+        "lab"
+      ],
+      "notice": "Phase drives complete. Choose research.",
+      "colony": "Solace 3/3 13 10 10 12 Laboratory complete 5 · Jobs Balanced +1 in 2 turns Build"
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "name": "payroll",
+      "seed": "ASTERION",
+      "turn": 4,
+      "actions": [
+        "end-turn",
+        "jobs/0",
+        "job-focus=credits",
+        "staff/0",
+        "end-turn"
+      ],
+      "directive": "Crew at risk · Peregrine 2 credits short · Review jobs",
+      "warning": "FLEET UPKEEP Peregrine could leave The treasury is 2 credits short. At this rate, Peregrine and its crew will leave next turn. Prioritizing Credits on Solace would bring in 8 more per turn. Cancel Review jobs End anyway",
+      "rescue": "Pay covered"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "growth",
+      "seed": "ASTERION",
+      "turn": 3,
+      "actions": [
+        "colonies",
+        "build/0",
+        "replace=market",
+        "commission/0/lab",
+        "jobs/0",
+        "job-focus=balanced",
+        "close-panel",
+        "close-panel",
+        "end-turn",
+        "end-turn",
+        "colonies"
+      ],
+      "hint": "New slots open at 6 population and with Orbital works. A free slot saves the selected building.",
+      "card": "Laboratory +2 science and 2 researcher jobs. At 5 people · Total -6 +2 1 broker → 1 clerk -3 26 22 2 turns",
+      "delta": [
+        "-6 Credits",
+        "+2 Science",
+        "-3 Credits"
+      ],
+      "growth": {
+        "target": "6 people · +1 building slot in 2 turns",
+        "message": "Auto · Next worker becomes a broker. Use − to free a clerk first.",
+        "eta": "Empire +17/turn Laboratory · 2 turns"
+      },
+      "balanced": {
+        "target": "6 people · +1 building slot in 4 turns",
+        "message": "Auto · Jobs change with the next arrival. Use − to free a clerk first.",
+        "eta": "Empire +22/turn Laboratory · 2 turns"
+      },
+      "final": [
+        "yard",
+        "mine",
+        "market",
+        "lab"
+      ],
+      "notice": "Phase drives complete. Choose research.",
+      "colony": "Solace 4/4 23 10 10 10 Laboratory complete 6 · Jobs +1 in 1 turn Build"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "balanced",
+      "seed": "ASTERION",
+      "turn": 3,
+      "actions": [
+        "colonies",
+        "build/0",
+        "replace=market",
+        "commission/0/lab",
+        "jobs/0",
+        "job-focus=balanced",
+        "staff/0",
+        "close-panel",
+        "end-turn",
+        "end-turn",
+        "colonies"
+      ],
+      "hint": "New slots open at 6 population and with Orbital works. A free slot saves the selected building.",
+      "card": "Laboratory +2 science and 2 researcher jobs. At 5 people · Total -6 +2 1 broker → 1 clerk -3 26 22 2 turns",
+      "delta": [
+        "-6 Credits",
+        "+2 Science",
+        "-3 Credits"
+      ],
+      "growth": {
+        "target": "6 people · +1 building slot in 2 turns",
+        "message": "Auto · Next worker becomes a broker. Use − to free a clerk first.",
+        "eta": "Empire +17/turn Laboratory · 2 turns"
+      },
+      "balanced": {
+        "target": "6 people · +1 building slot in 4 turns",
+        "message": "Auto · Jobs change with the next arrival. Use − to free a clerk first.",
+        "eta": "Empire +22/turn Laboratory · 2 turns"
+      },
+      "final": [
+        "yard",
+        "mine",
+        "lab"
+      ],
+      "notice": "Phase drives complete. Choose research.",
+      "colony": "Solace 3/3 13 10 10 12 Laboratory complete 5 · Jobs +1 in 2 turns Build"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "payroll",
+      "seed": "ASTERION",
+      "turn": 4,
+      "actions": [
+        "end-turn",
+        "jobs/0",
+        "job-focus=credits",
+        "staff/0",
+        "end-turn"
+      ],
+      "directive": "Crew at risk · Peregrine",
+      "warning": "FLEET UPKEEP Peregrine could leave The treasury is 2 credits short. At this rate, Peregrine and its crew will leave next turn. Prioritizing Credits on Solace would bring in 8 more per turn. Cancel Review jobs End anyway",
+      "rescue": "Pay covered"
+    }
+  ],
+  "errors": []
+}

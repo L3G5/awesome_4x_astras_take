@@ -39,14 +39,15 @@ export function victoryCheck(s,end = false) {
   log(s,winner === -1 ? 'The last light has gone out.' : `${FACTIONS[winner].name} prevails by ${reason}.`, 'victory');
 }
 
-function finishBuilding(s,w,{key}) {
+function finishBuilding(s,w,{key,replace}) {
   const id = w.owner;
   const ship=SHIPS[key] && makeShip(s,key);
   const team=ship && launch(s,id,w.id,ship);
   if (!id) {
     const line=ship ? w.name+' launched the '+SHIPS[key].name.toLowerCase()+' '+ship.name+
       (team.ships.length>1?' into '+team.name: ' as an independent fleet')+'.' :
-      w.name+' completed '+CATALOG[key].name+'.';
+      w.name+' completed '+CATALOG[key].name+'.'+(replace?
+        (w.buildings.includes(replace)?' A new slot kept ':' Replaced ')+CATALOG[replace].name+'.':'');
     const entry=log(s,line,'build',w.id);
     entry.project=key;
     if(ship) entry.ship=ship.uid;

@@ -8,7 +8,7 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 ## First flight
 
-**To learn the ropes**, open [Flight school](https://l3g5.github.io/awesome_4x_astras_take/#learn) from Fleet battle → First contact. Follow the gold arrows to split off a scout, assign an escort and direct the fleet at first contact. Close the lesson strip whenever you want to take over.
+**To learn the ropes**, open [Flight school](https://l3g5.github.io/awesome_4x_astras_take/#learn) from Fleet battle → First contact. Follow the gold arrows to split off a scout, assign an escort and direct the fleet at first contact. If Daybreak’s hull alarm goes off after you focus the fleet, choose the alert and try **Auto**. That ship’s captain can take cover while the others stay on target. Close the lesson strip whenever you want to take over.
 
 **For a battle in under a minute**, choose [First contact](https://l3g5.github.io/awesome_4x_astras_take/#battle=first) → Deploy fleet. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
@@ -41,6 +41,8 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
 
+**Who handles abilities?** When you give a ship a manual order, it keeps firing but you time its abilities. Press **E** or use the glowing ability button. Press **G** or choose **Auto** to let the selected captains decide again. In [Split horizon](https://l3g5.github.io/awesome_4x_astras_take/#battle=divide), try sending only Wanderer to relay C, then use Run plan. Compare the timing of the capture and the surviving ships with a delegated fight.
+
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
 **Run plan** in the battle menu plays your current orders and waypoints through to the result without further pauses. **Delegate** clears them and lets each captain choose what to do, except ships already retreating. Both count toward the campaign. The report lets you replay the action.
@@ -57,6 +59,8 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 | Broker | 5 credits | Exchange |
 
 Every 100 growth adds a worker. The sixth person opens a building slot. Natural growth stops at eight, when growers take other jobs and Growth returns to Balanced. A rescued ark can bring more people. Living domes double base growth and each grower still contributes 18. The forecast follows existing construction, research and jobs while trade stays unchanged. Open **Growth forecast and job rules** to see output after the next arrival. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
+
+**Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A sixth person or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. The [turn-three scenario](work/growth-review/opening.json) starts just before this decision. Load the JSON file, commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
 
 **A shortcut can work both ways.** At high tide from turn 11, look in Campaign menu → Tide routes. Once per campaign, spend an order to open a public lane between a shipyard and a distant discovery made by you or your trading partner. Compare the two routes and inspect the local traffic. Rivals can still use the shortcut after trade ends.
 
@@ -92,6 +96,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [Command trials](work/drills/) documents tested plans and a comparison with delegated victories. Contains spoilers.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
+- [Sixth worker study](work/growth-review/) and [command comparisons](work/agency-review/) follow particular crews and colonies through different orders given at the same moment.
 - [Touch order previews](work/orders-review/) and [short laptop layouts](work/display-review/) show the player journeys behind small-screen improvements.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
 - The [colony workload study](work/colony-review/) follows newly built ships. The [voyage review](work/voyage-review/) compares three careers and their endings after the same first encounter.

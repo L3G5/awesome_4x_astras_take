@@ -505,3 +505,44 @@ test('the epilogue remembers a surviving or lost keeper even beyond the battle a
   await expect(page.locator('.epilogue')).toContainText('Daybreak');
   expect(await state(page)).toEqual(lost);
 });
+test('a sixth worker can save the Exchange while a job change updates the fallback forecast',async({page})=>{
+  test.setTimeout(75_000);
+  const turn3=JSON.parse(readFileSync(new URL('../work/growth-review/opening.json',import.meta.url),'utf8'));
+  await resume(page,turn3);
+  await choose(page,'colonies','build/0');
+  await page.locator('#replace').selectOption('market');
+  const preview=act(page,'commission/0/lab');
+  await expect(preview).toContainText('Keeps Exchange');
+  await expect(preview).toContainText('1 new worker → 1 broker');
+  await expect(preview.locator('[aria-label="+6 Credits"]')).toHaveCount(1);
+  await choose(page,'commission/0/lab','jobs/0');
+  const assigned=await state(page);
+  const note=page.locator('.staff-note');
+  await expect(note).toContainText('Turn 5 · 6 people · Keeps Exchange · 23 local credits');
+  const priority=page.locator('#job-focus');
+  await priority.selectOption('balanced');
+  await expect(note).toContainText('Turn 5 · Replaces Exchange · 13 local credits');
+  expect(await state(page)).toEqual(assigned);
+  await choose(page,'staff/0','project/0');
+  await expect(page.locator('dialog .replacement-note')).toContainText('Replaces Exchange');
+  await choose(page,'close-panel','jobs/0');
+  await priority.selectOption('growth');
+  await choose(page,'staff/0','close-panel','end-turn','end-turn');
+  const turn5=await state(page);
+  expect(turn5.worlds[0].pop).toBe(6);
+  expect(turn5.worlds[0].buildings).toContain('market');
+  expect(turn5.worlds[0].buildings).toContain('lab');
+  expect(turn5.history.some(event=>event.text.includes('kept Exchange'))).toBe(true);
+  await choose(page,'colonies','jobs/0');
+  await expect(page.locator('[data-yield="credits"] b')).toHaveText('23');
+  await expect(page.locator('[data-job="broker"] .count')).toHaveText('2/2');
+});
+
+test('the construction list warns when a ship would arrive after the campaign',async({page})=>{
+  const s=JSON.parse(readFileSync(new URL('../work/growth-review/opening.json',import.meta.url),'utf8'));
+  s.turn=39;
+  await resume(page,s);
+  await choose(page,'colonies','build/0','build/0/ships');
+  await expect(act(page,'commission/0/scout')).not.toContainText('Too late');
+  await expect(act(page,'commission/0/frigate')).toContainText('Too late at this pace');
+});

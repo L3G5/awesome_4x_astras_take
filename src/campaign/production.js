@@ -34,7 +34,8 @@ export function projectColony(source,tech,remaining,research,includeGrowth=true)
   const colonies=research?[w,...research.others.map(copy)]:[w];
   const target=includeGrowth ? Math.max(6,Math.min(POP_LIMIT,w.pop+1)) : w.pop;
   let bank=research?.bank,project=0,turns=0,milestone=0,after=null,nextJobs=null,rates;
-  let study=research?.key;
+  let study=research?.key,completion=null;
+  const hadForge=tech.includes('forge');
   for(let t=1;t<=64;t++) {
     const output=colonies.map(world=>colonyOutput(world,tech));
     if(t===1) rates={...output[0]};
@@ -53,8 +54,16 @@ export function projectColony(source,tech,remaining,research,includeGrowth=true)
       if(remaining<=0) project=t;
     }
     for(const [i,world] of colonies.entries()) {
-      const {grew}=produce(world,tech,output[i]);
-      if(i || !grew) continue;
+      const {grew,completed}=produce(world,tech,output[i]);
+      if(i) continue;
+      // Snapshot the moment the project actually lands. A sixth colonist
+      // or Orbital works can save a fallback building on this very tick.
+      if(completed && !SHIPS[completed.key]) {
+        completion={elapsed:t,pop:w.pop,jobs:jobsFor(w),rates:colonyOutput(w,tech),
+          replace:completed.replace || null,kept:!!completed.replace && w.buildings.includes(completed.replace),
+          newPopulationSlot:source.pop<6 && w.pop>=6,newTechSlot:!hadForge && tech.includes('forge')};
+      }
+      if(!grew) continue;
       if(!turns) { turns=t;nextJobs=jobsFor(w);after=colonyOutput(w,tech); }
       if(w.pop===6) milestone=t;
     }
@@ -67,5 +76,5 @@ export function projectColony(source,tech,remaining,research,includeGrowth=true)
     }
     if(t===64 && remaining>0) project=t+Math.ceil(remaining/colonyOutput(w,tech).work);
   }
-  return {rates,project,turns,after,nextJobs,milestone};
+  return {rates,project,turns,after,nextJobs,milestone,completion};
 }

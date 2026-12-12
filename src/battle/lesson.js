@@ -5,10 +5,10 @@ export function flightSchool(sim) {
   const guard=sim.ships.find(u=>!u.side && u.type==='cruiser');
   const relay=sim.points[0];
   if(!scout || !guard || !relay) return null;
-  let contact=false, completed=false, ended=false;
+  let contact=false, completed=false, ended=false, watching=false, rescue=false;
   const cue=(step,text,act,mark=null)=>({step,text,act,mark});
   const select=(step,text,ship)=>cue(step,text,'unit/'+ship.id,ship);
-  function guidance({started,paused,selected,aim,queued}) {
+  function guidance({started,paused,selected,aim,queued,distressed}) {
     if(ended || sim.winner!==null) return null;
     const only=u=>selected.has(u.id) && selected.size===1;
     if(!started) {
@@ -36,9 +36,20 @@ export function flightSchool(sim) {
     }
     if(!contact) return paused?cue(6,'Resume to reach the relay.','pause'):
       cue(6,'Watch the scout. We’ll pause at first contact.');
+    // An optional chance to undo the fleet focus for one wounded ship.
+    // It appears only when the normal critical alert actually stops play.
+    if(rescue) {
+      if(!paused || !scout.alive) {ended=true;return null;}
+      if(scout.order==='retreat') return cue(0,'Resume to cover the scout’s withdrawal.','pause');
+      if(!only(scout)) return distressed===scout?
+        cue(0,'Select the hull alert to help '+scout.name+'.','distress',scout):
+        select(0,'Select '+scout.name+' alone.',scout);
+      if(scout.order!=='auto') return cue(0,'Try Auto to give the scout back to its captain.','command/auto');
+      return cue(0,'Resume. The others keep their orders.','pause');
+    }
     if(completed) {
-      if(paused) return cue(8,'Resume. Keep the central relay blue.','pause');
-      ended=true;
+      if(paused && !watching) return cue(8,'Resume. Focus replaces the escort order.','pause');
+      watching=true;
       return null;
     }
     const allies=sim.ships.filter(u=>u.alive && !u.side);
@@ -54,6 +65,9 @@ export function flightSchool(sim) {
     guidance,
     onOrder(kind,selected) {
       if(contact && kind==='focus' && sim.ships.every(u=>u.side || !u.alive || selected.has(u.id))) completed=true;
+    },
+    onCritical(ship) {
+      if(!ended && completed && ship===scout && ship.order!=='auto') rescue=true;
     },
     pauseAtContact() {
       if(contact || ended || !sim.time || sim.winner!==null) return false;

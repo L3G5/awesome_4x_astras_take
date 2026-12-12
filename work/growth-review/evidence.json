@@ -1,0 +1,395 @@
+{
+  "release": "119aedd24f63a61b0250b051a6a5a6527fc22016",
+  "first": {
+    "change": {
+      "total": {
+        "credits": -6,
+        "science": 2
+      },
+      "structure": {
+        "credits": -3,
+        "science": 2
+      },
+      "workers": {
+        "credits": -3
+      },
+      "moves": {
+        "clerk": 1,
+        "broker": -1
+      }
+    },
+    "branches": {
+      "growth": {
+        "start": {
+          "turn": 3,
+          "people": 5,
+          "growth": 20,
+          "focus": "growth",
+          "slots": 3,
+          "buildings": [
+            "yard",
+            "mine",
+            "market"
+          ],
+          "jobs": {
+            "clerk": 0,
+            "grower": 2,
+            "engineer": 0,
+            "miner": 1,
+            "researcher": 1,
+            "broker": 1
+          },
+          "rates": {
+            "credits": 17,
+            "ore": 10,
+            "science": 8,
+            "work": 9,
+            "growth": 60
+          },
+          "sixthIn": 2,
+          "projectIn": 2
+        },
+        "done": {
+          "turn": 5,
+          "people": 6,
+          "growth": 40,
+          "focus": "growth",
+          "slots": 4,
+          "buildings": [
+            "yard",
+            "mine",
+            "market",
+            "lab"
+          ],
+          "jobs": {
+            "clerk": 0,
+            "grower": 2,
+            "engineer": 0,
+            "miner": 1,
+            "researcher": 1,
+            "broker": 2
+          },
+          "rates": {
+            "credits": 23,
+            "ore": 10,
+            "science": 10,
+            "work": 10,
+            "growth": 60
+          },
+          "sixthIn": 0,
+          "projectIn": 0
+        },
+        "history": [
+          {
+            "turn": 5,
+            "text": "The tide is high. Jump directly between any two charted gates for two turns.",
+            "kind": "gate",
+            "world": null
+          },
+          {
+            "turn": 5,
+            "text": "Solace completed Laboratory.",
+            "kind": "build",
+            "world": 0,
+            "project": "lab"
+          },
+          {
+            "turn": 5,
+            "text": "Solace grew to 6. A building slot opened.",
+            "kind": "colony",
+            "world": 0
+          },
+          {
+            "turn": 5,
+            "text": "Research complete · Phase drives. Choose the next project.",
+            "kind": "research",
+            "world": null
+          }
+        ]
+      },
+      "balanced": {
+        "start": {
+          "turn": 3,
+          "people": 5,
+          "growth": 20,
+          "focus": "balanced",
+          "slots": 3,
+          "buildings": [
+            "yard",
+            "mine",
+            "market"
+          ],
+          "jobs": {
+            "clerk": 0,
+            "grower": 0,
+            "engineer": 1,
+            "miner": 1,
+            "researcher": 1,
+            "broker": 2
+          },
+          "rates": {
+            "credits": 22,
+            "ore": 10,
+            "science": 8,
+            "work": 12,
+            "growth": 24
+          },
+          "sixthIn": 4,
+          "projectIn": 2
+        },
+        "done": {
+          "turn": 5,
+          "people": 5,
+          "growth": 68,
+          "focus": "balanced",
+          "slots": 3,
+          "buildings": [
+            "yard",
+            "mine",
+            "lab"
+          ],
+          "jobs": {
+            "clerk": 2,
+            "grower": 0,
+            "engineer": 1,
+            "miner": 1,
+            "researcher": 1,
+            "broker": 0
+          },
+          "rates": {
+            "credits": 13,
+            "ore": 10,
+            "science": 10,
+            "work": 12,
+            "growth": 24
+          },
+          "sixthIn": 2,
+          "projectIn": 0
+        },
+        "history": [
+          {
+            "turn": 5,
+            "text": "The tide is high. Jump directly between any two charted gates for two turns.",
+            "kind": "gate",
+            "world": null
+          },
+          {
+            "turn": 5,
+            "text": "Solace completed Laboratory.",
+            "kind": "build",
+            "world": 0,
+            "project": "lab"
+          },
+          {
+            "turn": 5,
+            "text": "Research complete · Phase drives. Choose the next project.",
+            "kind": "research",
+            "world": null
+          }
+        ]
+      }
+    }
+  },
+  "payroll": [
+    {
+      "focus": "balanced",
+      "settlement": 0,
+      "accept": false,
+      "builds": 4,
+      "negative": 7,
+      "warnings": 0,
+      "minBalance": 7,
+      "departures": 0
+    },
+    {
+      "focus": "balanced",
+      "settlement": 2,
+      "accept": false,
+      "builds": 7,
+      "negative": 0,
+      "warnings": 0,
+      "minBalance": 16,
+      "departures": 0
+    },
+    {
+      "focus": "growth",
+      "settlement": 0,
+      "accept": false,
+      "builds": 4,
+      "negative": 0,
+      "warnings": 0,
+      "minBalance": 19,
+      "departures": 0
+    },
+    {
+      "focus": "growth",
+      "settlement": 2,
+      "accept": false,
+      "builds": 7,
+      "negative": 0,
+      "warnings": 0,
+      "minBalance": 7,
+      "departures": 0
+    },
+    {
+      "focus": "manual",
+      "settlement": 0,
+      "accept": false,
+      "builds": 4,
+      "negative": 6,
+      "warnings": 3,
+      "minBalance": 0,
+      "departures": 3,
+      "firstRisk": {
+        "turn": 4,
+        "credits": 5,
+        "net": -7,
+        "pop": 4,
+        "upkeep": 15,
+        "risk": "Peregrine",
+        "shortfall": 2,
+        "gain": 8
+      }
+    },
+    {
+      "focus": "manual",
+      "settlement": 2,
+      "accept": false,
+      "builds": 5,
+      "negative": 1,
+      "warnings": 0,
+      "minBalance": 1,
+      "departures": 0
+    },
+    {
+      "focus": "manual",
+      "settlement": 0,
+      "accept": true,
+      "builds": 5,
+      "negative": 4,
+      "warnings": 1,
+      "minBalance": 1,
+      "departures": 0,
+      "firstRisk": {
+        "turn": 4,
+        "credits": 5,
+        "net": -7,
+        "pop": 4,
+        "upkeep": 15,
+        "risk": "Peregrine",
+        "shortfall": 2,
+        "gain": 8,
+        "after": 1
+      }
+    }
+  ],
+  "opportunities": {
+    "outcome": {
+      "voyage": {
+        "turns": 192,
+        "withOption": 14,
+        "saves": 2,
+        "midTurns": 108,
+        "midOptions": 12,
+        "midSaved": 0
+      },
+      "auto": {
+        "turns": 192,
+        "withOption": 0,
+        "saves": 0,
+        "midTurns": 108,
+        "midOptions": 0,
+        "midSaved": 0
+      },
+      "invest": {
+        "turns": 192,
+        "withOption": 21,
+        "saves": 0,
+        "midTurns": 108,
+        "midOptions": 21,
+        "midSaved": 0
+      },
+      "push": {
+        "turns": 154,
+        "withOption": 47,
+        "saves": 3,
+        "midTurns": 70,
+        "midOptions": 47,
+        "midSaved": 3
+      }
+    },
+    "example": {
+      "style": "push",
+      "seed": "GROWTH-8",
+      "turn": 14,
+      "worlds": 8,
+      "hasOption": true,
+      "savesOne": true,
+      "name": "Tamar",
+      "world": 2,
+      "key": "yard",
+      "replace": "market",
+      "milestone": 2,
+      "eta": 2,
+      "before": {
+        "turn": 14,
+        "people": 5,
+        "growth": 36,
+        "focus": "balanced",
+        "slots": 3,
+        "buildings": [
+          "market",
+          "lab",
+          "mine"
+        ],
+        "jobs": {
+          "clerk": 0,
+          "grower": 0,
+          "engineer": 1,
+          "miner": 1,
+          "researcher": 1,
+          "broker": 2
+        },
+        "rates": {
+          "credits": 22,
+          "ore": 14,
+          "science": 7,
+          "work": 15,
+          "growth": 48
+        },
+        "sixthIn": 2,
+        "projectIn": 2
+      },
+      "after": {
+        "turn": 16,
+        "people": 6,
+        "growth": 32,
+        "focus": "balanced",
+        "slots": 4,
+        "buildings": [
+          "market",
+          "lab",
+          "mine",
+          "yard"
+        ],
+        "jobs": {
+          "clerk": 0,
+          "grower": 0,
+          "engineer": 1,
+          "miner": 2,
+          "researcher": 1,
+          "broker": 2
+        },
+        "rates": {
+          "credits": 23,
+          "ore": 18,
+          "science": 7,
+          "work": 16,
+          "growth": 48
+        },
+        "sixthIn": 0,
+        "projectIn": 0
+      }
+    }
+  }
+}

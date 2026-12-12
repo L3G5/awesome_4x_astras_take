@@ -1,7 +1,7 @@
 import { $, $$, button, tool, icon, panel, escape as e, signed, bar } from '../ui/common.js';
 import { JOBS, FOCUS, POP_LIMIT, jobCapacity } from '../campaign/workforce.js';
 import { CATALOG, FINAL_TURN } from '../campaign/catalog.js';
-import { staffPreview, transfer, buildingImpact } from '../campaign/employment.js';
+import { staffPreview, transfer, buildingImpact, replacementForecast } from '../campaign/employment.js';
 import './jobs.css';
 
 const quantities={
@@ -22,9 +22,21 @@ const slotHint=(w,key,capacity)=>{
   return slots[key].filter(([b])=>w.buildings.includes(b)||w.charter===b).map(([,name])=>name).join(' + ') || 'Colony';
 };
 
+function replacementNote(turn,result,showRate=false) {
+  if(!result?.replace) return '';
+  const finish=turn+result.elapsed,name=CATALOG[result.replace].name;
+  if(finish>FINAL_TURN) return '<span class="gold">Finishes after turn '+FINAL_TURN+'</span>';
+  const extra=result.newPopulationSlot?'6 people':result.newTechSlot?'Orbital works':'Open slot';
+  const outcome=result.kept?extra+' · Keeps '+name:'Replaces '+name;
+  const rates=showRate?' · '+result.rates.credits+' local credits':'';
+  return `<span class="replacement-note ${result.kept?'green':'gold'}">Turn ${finish} · ${outcome}${rates}</span>`;
+}
+
 export function changeInOutput(s,w,plan,replace) {
   if(plan.ship) return `<span class="job-impact">${icon('credits',14)} ${plan.upkeep} upkeep per turn</span>`;
-  const impact=buildingImpact(s,w,plan,replace);
+  const forecast=replacementForecast(s,w,plan,replace);
+  if(forecast && s.turn+forecast.elapsed>FINAL_TURN) return '';
+  const impact=forecast||buildingImpact(s,w,plan,replace);
   if(!impact) return '';
   const {total,moves,workers}=impact;
   const yields=changes=>Object.entries(changes).filter(([,n])=>n).map(([key,n])=>
@@ -34,9 +46,12 @@ export function changeInOutput(s,w,plan,replace) {
     return count+' '+(count===1?name.slice(0,-1):name);
   }).join(', ');
   const reassigned=Object.keys(moves).length>0;
-  if(!Object.keys(total).length && !reassigned) return '';
-  return `<span class="job-impact">At ${w.pop} people · Total ${yields(total)||'unchanged'}
-    ${reassigned?`<small>${change(-1)} → ${change(1)} ${yields(workers)}</small>`:''}</span>`;
+  if(!Object.keys(total).length && !reassigned && !forecast) return '';
+  const hires=(forecast?.pop??w.pop)-w.pop;
+  const from=[change(-1),hires?hires+' new worker'+(hires===1?'':'s'):''].filter(Boolean).join(', ');
+  const when=forecast?'Total change by completion':'At '+w.pop+' people · Total';
+  return `<span class="job-impact">${replacementNote(s.turn,forecast)}${when} ${yields(total)||'unchanged'}
+    ${reassigned?`<small>${from} → ${change(1)} ${hires?'':yields(workers)}</small>`:''}</span>`;
 }
 
 export function jobLink(w,outlook,inList=false) {
@@ -100,7 +115,7 @@ export function jobsPanel(s,id,back=null) {
   let manual=start.focus==='manual'?start:null;
   function render(plan) {
     box.jobPlan=plan;
-    const {jobs,rates,turns:n,project,empire,milestone,nextJobs,after}=staffPreview(s,w,plan);
+    const {jobs,rates,turns:n,project,empire,milestone,nextJobs,after,completion}=staffPreview(s,w,plan);
     if(plan.focus==='manual') {
       manual=plan;
       if(!select.querySelector('[value="manual"]')) select.add(new Option('Manual','manual'));
@@ -133,7 +148,7 @@ export function jobsPanel(s,id,back=null) {
     if(n) values.innerHTML=`<p>After the next arrival, with current jobs, projects and research</p>
       <div>${Object.entries(quantities).map(([key,[name,glyph]])=>`<span>${icon(glyph,16)} ${after[key]} ${name.toLowerCase()}</span>`).join('')}</div>`;
     const help=jobs.clerk?'+ assigns a clerk. − returns one.':'Use − to free a clerk first.';
-    note.innerHTML=`<span>${policy}</span><b class="${jobs.clerk?'cyan':'gold'}">${help}</b>`;
+    note.innerHTML=`${replacementNote(s.turn,completion,true)||('<span>'+policy+'</span>')}<b class="${jobs.clerk?'cyan':'gold'}">${help}</b>`;
     for(const row of $$('.job-row',box)) {
       const key=row.dataset.job,n=jobs[key];
       row.classList.toggle('filled',n>0);

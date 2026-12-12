@@ -36,6 +36,7 @@ function orderButton([key,label,glyph,shortcut,desc]) {
   return `<button data-act="command/${key}" class="battle-command" title="${desc}${shortcut ? ' ['+shortcut+']':''}" aria-label="${label}">
     ${icon(glyph,20)}<span>${label}</span>${shortcut ? hint(shortcut):''}</button>`;
 }
+let abilitiesExplained=false;
 const speeds = [.5,1,2,4];
 const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria-pressed="${speed===1}">${speed}×</button>`;
 
@@ -177,6 +178,8 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
   function issue(which,options={},shift=false) {
     if (!selected.size || over) return;
     const adding=queueNext || shift;
+    const explaining=!abilitiesExplained && !lesson && !practice && !adding && ['move','attackMove','focus','escort','hold'].includes(which) &&
+      selection().some(u=>u.order==='auto');
     const count=(adding?orders.append:orders.order)(selected,which,{...options,formation});
     if(!count) return announce(orders.error || 'Choose a different target','bad');
     dismissNotice();
@@ -186,6 +189,11 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     aim='';
     sound.play('order');
     status(true);
+    if(explaining) {
+      announce('You trigger abilities on these ships. Auto lets captains decide.','instruction');
+      feedbackTime=performance.now()+4900;
+      abilitiesExplained=true;
+    }
     if(adding) {
       const depth=Math.max(0,...selection().map(u=>orders.depth(u.id)));
       announce(depth?'Waypoint '+depth+' · '+names[which]:names[which]+' · First order','good');
@@ -308,7 +316,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
   }
   function teach() {
     if(!lesson) return;
-    const guide=lesson.guidance({started,paused,selected,aim,queued:queueNext});
+    const guide=lesson.guidance({started,paused,selected,aim,queued:queueNext,distressed});
     const target=guide?.act ? $('[data-act="'+guide.act+'"]',$('.combat')) : null;
     if(target!==cueTarget) {
       cueTarget?.classList.remove('coached');
@@ -321,7 +329,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     $('#coach').hidden=!guide;
     $('.combat').classList.toggle('teaching',!!guide);
     if(guide) {
-      setText('#lesson-count',guide.step+' / 8');
+      setText('#lesson-count',guide.step?guide.step+' / 8':'Rescue');
       setText('#lesson-guide',guide.text);
     }
   }
@@ -417,9 +425,16 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       $('#formation').disabled = selected.size<2;
       $('.combat').classList.toggle('paused',paused);
       const cue = $('#b-hint');
+      const deployHint = !manual?'Select ships, then choose a destination or enemy. Auto controls the rest.':
+        squad.some(u=>u.order!=='auto')?'Orders set. E uses abilities. G returns control to captains.':'Orders set. Begin when ready.';
       const body = position ? (queueNext?'Queue':aim==='deploy'?'Arrange':names[aim])+' · '+position+' · Shift for fine steps · [ ] to turn · Enter to confirm'
         : canSteer() ? (queueNext?'Queue · ':'')+(prompts[aim] || 'Choose a waypoint')+' · Click or use arrows and Enter'
-        : queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : drill && !manual ? 'Change the current orders, then resume or run your plan instantly.' : practice && !manual ? 'Give new orders here. The original result stays unchanged.' : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+        : queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy')
+        : aim ? prompts[aim]
+        : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description
+        : drill && !manual ? 'Change the current orders, then resume or run your plan instantly.'
+        : practice && !manual ? 'Give new orders here. The original result stays unchanged.'
+        : !started ? deployHint : ship ? ship.ability+' · '+ship.description : '';
       cue.innerHTML = (paused ? `<strong>${drill?'Trial':practice?'Practice':started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
       cue.hidden = (!paused && !body) || (drill && !aim && !queueNext && !ship);
     }
@@ -611,6 +626,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
           warnings.add(risk.id);paused=true;changed=true;
           dismissNotice();
           distressed=risk;
+          lesson?.onCritical(risk);
           const alarm=$('#hull-alarm');
           alarm.innerHTML=icon('alert',17)+`<b>Auto-paused · ${e(risk.name)} · ${Math.ceil(risk.hp)} hull</b> ${icon('right',15)}`;
           alarm.setAttribute('aria-label','Auto-paused. Select '+risk.name+' at '+Math.ceil(risk.hp)+' hull');

@@ -8,7 +8,7 @@ import { perform } from '../src/campaign/actions.js';
 import { endTurn, dismissReport } from '../src/campaign/turns.js';
 import { autoConflict } from '../src/campaign/conflict.js';
 import { jobCapacity, jobsFor, manualPlan, FOCUS, POP_LIMIT, SPECIALISTS, validStaff } from '../src/campaign/workforce.js';
-import { transfer, staffPreview, gains, buildingImpact, bestIncomeColony } from '../src/campaign/employment.js';
+import { transfer, staffPreview, gains, buildingImpact, replacementForecast, bestIncomeColony } from '../src/campaign/employment.js';
 
 await initHelm();
 const restore=s=>assertCampaign(JSON.parse(JSON.stringify(s)));
@@ -272,5 +272,63 @@ test('only Admiral brings forward the early escort, paying the ordinary construc
       assert.equal(project.ore,price.ore);
       assert.equal(project.remaining,price.work-8);
     }
+  }
+});
+test('the sixth arrival can keep a workplace on the very tick a fallback project finishes',()=>{
+  const load=()=>restore(JSON.parse(readFileSync(new URL('../work/growth-review/opening.json',import.meta.url),'utf8')));
+  const start=load(),w=start.worlds[0];
+  const plan=blueprint(start,w,'lab',0,'market');
+  assert.equal(plan.turns,2);
+  const proposal=replacementForecast(start,w,plan,'market');
+  assert.deepEqual(proposal.total,{credits:6,work:1,science:2});
+  assert.deepEqual(proposal.moves,{broker:1});
+  assert.equal(proposal.pop,6);
+  assert.equal(proposal.kept,true);
+  assert.equal(proposal.newPopulationSlot,true);
+  assert.deepEqual(start, load());
+  step(start,'build',{world:0,key:'lab',replace:'market'});
+  const original=restore(start);
+  for(const focus of ['growth','balanced','science','ore','work','credits']) {
+    const s=restore(start),world=s.worlds[0];
+    const p=staffPreview(s,world,{focus});
+    if(focus==='balanced' || focus==='growth') {
+      assert.equal(p.project,2);
+      assert.equal(p.completion.kept,focus==='growth');
+      assert.equal(p.completion.rates.credits,focus==='growth'?23:13);
+    }
+    if(focus!=='growth') step(s,'jobs',draft(focus));
+    const finish=s.turn+p.project;
+    while(world.project) advance(s);
+    assert.equal(s.turn,finish);
+    const q=p.completion;
+    assert.equal(q.kept,world.buildings.includes('market'));
+    assert.equal(q.pop,world.pop);
+    assert.deepEqual(q.jobs,jobsFor(world));
+    assert.deepEqual(q.rates,output(s,world));
+    assert.ok(s.history.some(entry=>entry.text.includes(q.kept?'kept Exchange':'Replaced Exchange')));
+  }
+  assert.deepEqual(start,original);
+});
+
+test('a fallback forecast respects research and the remaining construction, including a last-tick extra slot',()=>{
+  for(const study of ['forge','physics','guilds']) {
+    const s=createCampaign(),w=s.worlds[0],f=s.factions[0];
+    w.buildings.push('market');
+    f.tech.push('bios','drive');
+    f.research=study;
+    f.science=75;
+    const plan=blueprint(s,w,'lab',0,'mine');
+    step(s,'build',{world:0,key:'lab',replace:'mine'});
+    w.project.remaining=8;
+    const projected=replacementForecast(s,w,plan,'mine');
+    assert.equal(projected.elapsed,1);
+    assert.equal(projected.newPopulationSlot,false);
+    assert.equal(projected.newTechSlot,study==='forge');
+    assert.equal(projected.kept,study==='forge');
+    assert.deepEqual(projected.rates,staffPreview(s,w).completion.rates);
+    advance(s);
+    assert.equal(w.project,null);
+    assert.deepEqual(projected.rates,output(s,w));
+    assert.equal(projected.kept,w.buildings.includes('mine'));
   }
 });

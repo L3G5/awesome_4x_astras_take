@@ -1,0 +1,1480 @@
+{
+  "version": 1,
+  "seed": "ASTERION",
+  "level": "standard",
+  "turn": 3,
+  "phase": "player",
+  "acting": 0,
+  "serial": 43,
+  "nextFleet": 18,
+  "worlds": [
+    {
+      "owner": 0,
+      "home": 0,
+      "pop": 5,
+      "growth": 20,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 0,
+      "name": "Solace",
+      "type": 0,
+      "x": -811,
+      "y": -7,
+      "ore": 4,
+      "science": 5,
+      "harsh": false,
+      "buildings": [
+        "yard",
+        "mine",
+        "market"
+      ],
+      "vault": false,
+      "staff": {
+        "focus": "growth"
+      }
+    },
+    {
+      "owner": 0,
+      "home": -1,
+      "pop": 2,
+      "growth": 48,
+      "project": null,
+      "charter": "industry",
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 1,
+      "name": "Iris",
+      "type": 2,
+      "x": -649,
+      "y": -183,
+      "ore": 2,
+      "science": 6,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 2,
+      "name": "Tallis",
+      "type": 1,
+      "x": -617,
+      "y": 181,
+      "ore": 6,
+      "science": 2,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": true,
+      "works": 0,
+      "insight": 0,
+      "id": 3,
+      "name": "Seraph",
+      "type": 5,
+      "x": -502,
+      "y": -24,
+      "ore": 3,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": true
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 4,
+      "name": "Bellatrix",
+      "type": 4,
+      "x": -322,
+      "y": -261,
+      "ore": 7,
+      "science": 1,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "ark",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 5,
+      "name": "Vela",
+      "type": 5,
+      "x": -216,
+      "y": 55,
+      "ore": 3,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "reef",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 6,
+      "name": "Kestrel",
+      "type": 0,
+      "x": -620,
+      "y": -497,
+      "ore": 3,
+      "science": 3,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": 1,
+      "home": 1,
+      "pop": 4,
+      "growth": 48,
+      "project": {
+        "key": "colony",
+        "remaining": 15,
+        "credits": 36,
+        "ore": 42,
+        "replace": null
+      },
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 7,
+      "name": "Veyra",
+      "type": 0,
+      "x": 23,
+      "y": -662,
+      "ore": 4,
+      "science": 5,
+      "harsh": false,
+      "buildings": [
+        "yard",
+        "mine"
+      ],
+      "vault": false
+    },
+    {
+      "owner": 1,
+      "home": -1,
+      "pop": 2,
+      "growth": 48,
+      "project": {
+        "key": "lab",
+        "remaining": 12,
+        "credits": 26,
+        "ore": 22,
+        "replace": null
+      },
+      "charter": "learning",
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 8,
+      "name": "Hesper",
+      "type": 0,
+      "x": 247,
+      "y": -520,
+      "ore": 2,
+      "science": 6,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 9,
+      "name": "Nacre",
+      "type": 1,
+      "x": -257,
+      "y": -463,
+      "ore": 6,
+      "science": 2,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": true,
+      "works": 0,
+      "insight": 0,
+      "id": 10,
+      "name": "Aurelia",
+      "type": 5,
+      "x": 36,
+      "y": -394,
+      "ore": 4,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 11,
+      "name": "Sundrift",
+      "type": 5,
+      "x": 329,
+      "y": -275,
+      "ore": 4,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "engine",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 12,
+      "name": "Tamar",
+      "type": 3,
+      "x": -73,
+      "y": -198,
+      "ore": 3,
+      "science": 2,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 13,
+      "name": "Antares",
+      "type": 0,
+      "x": 590,
+      "y": -502,
+      "ore": 2,
+      "science": 3,
+      "harsh": false,
+      "buildings": [],
+      "vault": false,
+      "heritage": {
+        "key": "choir",
+        "choice": 1,
+        "id": 1
+      }
+    },
+    {
+      "owner": 2,
+      "home": 2,
+      "pop": 4,
+      "growth": 48,
+      "project": {
+        "key": "colony",
+        "remaining": 15,
+        "credits": 36,
+        "ore": 42,
+        "replace": null
+      },
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 14,
+      "name": "Kharos",
+      "type": 0,
+      "x": 802,
+      "y": 15,
+      "ore": 4,
+      "science": 5,
+      "harsh": false,
+      "buildings": [
+        "yard",
+        "mine"
+      ],
+      "vault": false
+    },
+    {
+      "owner": 2,
+      "home": -1,
+      "pop": 2,
+      "growth": 48,
+      "project": {
+        "key": "lab",
+        "remaining": 9,
+        "credits": 26,
+        "ore": 22,
+        "replace": null
+      },
+      "charter": "industry",
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 15,
+      "name": "Corvus",
+      "type": 1,
+      "x": 670,
+      "y": 207,
+      "ore": 6,
+      "science": 2,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 16,
+      "name": "Calyx",
+      "type": 2,
+      "x": 571,
+      "y": -211,
+      "ore": 2,
+      "science": 6,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": true,
+      "works": 0,
+      "insight": 0,
+      "id": 17,
+      "name": "Morrow",
+      "type": 5,
+      "x": 494,
+      "y": 22,
+      "ore": 2,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 18,
+      "name": "Orison",
+      "type": 3,
+      "x": 341,
+      "y": 247,
+      "ore": 3,
+      "science": 2,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "reef",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 19,
+      "name": "Phaedra",
+      "type": 5,
+      "x": 226,
+      "y": -55,
+      "ore": 4,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "mutiny",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 20,
+      "name": "Pallas",
+      "type": 0,
+      "x": 632,
+      "y": 483,
+      "ore": 5,
+      "science": 3,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": 3,
+      "home": 3,
+      "pop": 4,
+      "growth": 48,
+      "project": {
+        "key": "colony",
+        "remaining": 15,
+        "credits": 36,
+        "ore": 42,
+        "replace": null
+      },
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 21,
+      "name": "Lumen",
+      "type": 0,
+      "x": -26,
+      "y": 660,
+      "ore": 4,
+      "science": 5,
+      "harsh": false,
+      "buildings": [
+        "yard",
+        "mine"
+      ],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 22,
+      "name": "Nyx",
+      "type": 1,
+      "x": -254,
+      "y": 552,
+      "ore": 6,
+      "science": 2,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": 3,
+      "home": -1,
+      "pop": 2,
+      "growth": 48,
+      "project": {
+        "key": "lab",
+        "remaining": 12,
+        "credits": 26,
+        "ore": 22,
+        "replace": null
+      },
+      "charter": "learning",
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 23,
+      "name": "Thalassa",
+      "type": 2,
+      "x": 230,
+      "y": 492,
+      "ore": 2,
+      "science": 6,
+      "harsh": false,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": true,
+      "works": 0,
+      "insight": 0,
+      "id": 24,
+      "name": "Arden",
+      "type": 5,
+      "x": -41,
+      "y": 366,
+      "ore": 4,
+      "science": 6,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 25,
+      "name": "Meridian",
+      "type": 4,
+      "x": -334,
+      "y": 281,
+      "ore": 7,
+      "science": 4,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "choir",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 26,
+      "name": "Aster",
+      "type": 3,
+      "x": 64,
+      "y": 211,
+      "ore": 3,
+      "science": 3,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": "archive",
+      "gate": false,
+      "works": 0,
+      "insight": 0,
+      "id": 27,
+      "name": "Carina",
+      "type": 3,
+      "x": -620,
+      "y": 505,
+      "ore": 2,
+      "science": 3,
+      "harsh": true,
+      "buildings": [],
+      "vault": false
+    },
+    {
+      "owner": -1,
+      "home": -1,
+      "pop": 0,
+      "growth": 0,
+      "project": null,
+      "charter": null,
+      "event": null,
+      "gate": true,
+      "works": 0,
+      "insight": 0,
+      "id": 28,
+      "x": 0,
+      "y": 0,
+      "name": "Asterion",
+      "type": 5,
+      "vault": true,
+      "buildings": [],
+      "ore": 7,
+      "science": 8,
+      "harsh": true
+    }
+  ],
+  "lanes": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      5,
+      28
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      6,
+      9
+    ],
+    [
+      4,
+      12
+    ],
+    [
+      5,
+      25
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      7,
+      9
+    ],
+    [
+      7,
+      10
+    ],
+    [
+      8,
+      10
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      8,
+      13
+    ],
+    [
+      13,
+      11
+    ],
+    [
+      10,
+      12
+    ],
+    [
+      11,
+      12
+    ],
+    [
+      12,
+      28
+    ],
+    [
+      11,
+      16
+    ],
+    [
+      13,
+      16
+    ],
+    [
+      11,
+      19
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      14,
+      16
+    ],
+    [
+      14,
+      17
+    ],
+    [
+      15,
+      17
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      15,
+      20
+    ],
+    [
+      20,
+      18
+    ],
+    [
+      17,
+      19
+    ],
+    [
+      18,
+      19
+    ],
+    [
+      19,
+      28
+    ],
+    [
+      18,
+      23
+    ],
+    [
+      20,
+      23
+    ],
+    [
+      18,
+      26
+    ],
+    [
+      21,
+      22
+    ],
+    [
+      21,
+      23
+    ],
+    [
+      21,
+      24
+    ],
+    [
+      22,
+      24
+    ],
+    [
+      23,
+      24
+    ],
+    [
+      22,
+      27
+    ],
+    [
+      27,
+      25
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      25,
+      26
+    ],
+    [
+      26,
+      28
+    ],
+    [
+      25,
+      2
+    ],
+    [
+      27,
+      2
+    ],
+    [
+      22,
+      25
+    ],
+    [
+      26,
+      23
+    ]
+  ],
+  "factions": [
+    {
+      "id": 0,
+      "credits": 95,
+      "ore": 108,
+      "science": 22,
+      "research": "drive",
+      "tech": [],
+      "orders": 4,
+      "known": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        25,
+        27
+      ],
+      "surveyed": [
+        0,
+        1,
+        2
+      ],
+      "alignment": 0,
+      "eliminated": false,
+      "marks": 0
+    },
+    {
+      "id": 1,
+      "credits": 119,
+      "ore": 85,
+      "science": 30,
+      "research": null,
+      "tech": [
+        "drive"
+      ],
+      "orders": 4,
+      "known": [
+        7,
+        8,
+        9,
+        10,
+        13,
+        4,
+        6,
+        12,
+        3,
+        17,
+        24,
+        28,
+        11,
+        16
+      ],
+      "surveyed": [
+        7,
+        8,
+        9,
+        10,
+        13
+      ],
+      "alignment": 0,
+      "eliminated": false,
+      "marks": 1
+    },
+    {
+      "id": 2,
+      "credits": 87,
+      "ore": 105,
+      "science": 20,
+      "research": "shield",
+      "tech": [],
+      "orders": 4,
+      "known": [
+        14,
+        15,
+        16,
+        17,
+        20,
+        11,
+        13,
+        19,
+        3,
+        10,
+        24,
+        28,
+        12
+      ],
+      "surveyed": [
+        14,
+        15,
+        16,
+        17,
+        11
+      ],
+      "alignment": 0,
+      "eliminated": false,
+      "marks": 1
+    },
+    {
+      "id": 3,
+      "credits": 93,
+      "ore": 85,
+      "science": 6,
+      "research": null,
+      "tech": [
+        "physics"
+      ],
+      "orders": 4,
+      "known": [
+        21,
+        22,
+        23,
+        24,
+        27,
+        25,
+        18,
+        20,
+        26,
+        3,
+        10,
+        17,
+        28,
+        19
+      ],
+      "surveyed": [
+        21,
+        22,
+        23,
+        24,
+        18
+      ],
+      "alignment": 0,
+      "eliminated": false,
+      "marks": 1
+    }
+  ],
+  "fleets": [
+    {
+      "id": 1,
+      "owner": 0,
+      "at": 0,
+      "ships": [
+        {
+          "uid": 1,
+          "type": "frigate",
+          "name": "Peregrine",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 2,
+          "type": "frigate",
+          "name": "Daybreak",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 3,
+          "type": "frigate",
+          "name": "Sparrow",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 4,
+          "type": "scout",
+          "name": "Tempest",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "First Light",
+      "moves": 1,
+      "destination": null
+    },
+    {
+      "id": 3,
+      "owner": 0,
+      "at": 0,
+      "ships": [
+        {
+          "uid": 6,
+          "type": "scout",
+          "name": "Wanderer",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Wayfarer",
+      "moves": 2,
+      "destination": null
+    },
+    {
+      "id": 4,
+      "owner": 1,
+      "at": 7,
+      "ships": [
+        {
+          "uid": 7,
+          "type": "frigate",
+          "name": "Calypso",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 9,
+          "type": "frigate",
+          "name": "Cloudline",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 10,
+          "type": "scout",
+          "name": "Lark",
+          "hp": 82,
+          "veterancy": 1,
+          "kills": 0
+        }
+      ],
+      "name": "Gilded Sun",
+      "moves": 2,
+      "destination": null
+    },
+    {
+      "id": 6,
+      "owner": 1,
+      "at": 13,
+      "ships": [
+        {
+          "uid": 12,
+          "type": "scout",
+          "name": "Orion",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Lookout",
+      "moves": 3,
+      "destination": null
+    },
+    {
+      "id": 7,
+      "owner": 2,
+      "at": 14,
+      "ships": [
+        {
+          "uid": 13,
+          "type": "frigate",
+          "name": "Kite",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 14,
+          "type": "frigate",
+          "name": "Cerulean",
+          "hp": 70,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 15,
+          "type": "frigate",
+          "name": "Faraday",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 16,
+          "type": "scout",
+          "name": "Quill",
+          "hp": 82,
+          "veterancy": 1,
+          "kills": 0
+        }
+      ],
+      "name": "Red Guard",
+      "moves": 1,
+      "destination": null
+    },
+    {
+      "id": 9,
+      "owner": 2,
+      "at": 11,
+      "ships": [
+        {
+          "uid": 18,
+          "type": "scout",
+          "name": "Mistral",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Lookout",
+      "moves": 2,
+      "destination": null
+    },
+    {
+      "id": 10,
+      "owner": 3,
+      "at": 21,
+      "ships": [
+        {
+          "uid": 19,
+          "type": "frigate",
+          "name": "Vigil",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 20,
+          "type": "frigate",
+          "name": "Rook",
+          "hp": 65,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 21,
+          "type": "frigate",
+          "name": "Solstice",
+          "hp": 150,
+          "veterancy": 1,
+          "kills": 1
+        },
+        {
+          "uid": 22,
+          "type": "scout",
+          "name": "Seabird",
+          "hp": 82,
+          "veterancy": 1,
+          "kills": 0
+        }
+      ],
+      "name": "The Hymn",
+      "moves": 1,
+      "destination": null
+    },
+    {
+      "id": 12,
+      "owner": 3,
+      "at": 18,
+      "ships": [
+        {
+          "uid": 24,
+          "type": "scout",
+          "name": "Moth",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Lookout",
+      "moves": 2,
+      "destination": null
+    },
+    {
+      "id": 13,
+      "owner": 4,
+      "at": 3,
+      "ships": [
+        {
+          "uid": 25,
+          "type": "frigate",
+          "name": "Warden 1",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 26,
+          "type": "frigate",
+          "name": "Warden 2",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 27,
+          "type": "scout",
+          "name": "Warden 3",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Gate watch",
+      "moves": 0,
+      "destination": null
+    },
+    {
+      "id": 17,
+      "owner": 4,
+      "at": 28,
+      "ships": [
+        {
+          "uid": 37,
+          "type": "cruiser",
+          "name": "Warden 1",
+          "hp": 330,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 38,
+          "type": "frigate",
+          "name": "Warden 2",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 39,
+          "type": "frigate",
+          "name": "Warden 3",
+          "hp": 150,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 40,
+          "type": "carrier",
+          "name": "Warden 4",
+          "hp": 220,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 41,
+          "type": "scout",
+          "name": "Warden 5",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        },
+        {
+          "uid": 42,
+          "type": "scout",
+          "name": "Warden 6",
+          "hp": 82,
+          "veterancy": 0,
+          "kills": 0
+        }
+      ],
+      "name": "Gate watch",
+      "moves": 0,
+      "destination": null
+    }
+  ],
+  "relations": {
+    "1": {
+      "status": "peace",
+      "trust": 10,
+      "met": false,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    },
+    "2": {
+      "status": "peace",
+      "trust": -10,
+      "met": false,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    },
+    "3": {
+      "status": "peace",
+      "trust": 10,
+      "met": false,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    },
+    "12": {
+      "status": "peace",
+      "trust": -9,
+      "met": true,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    },
+    "13": {
+      "status": "peace",
+      "trust": 10,
+      "met": false,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    },
+    "23": {
+      "status": "peace",
+      "trust": -10,
+      "met": false,
+      "since": 0,
+      "truce": 0,
+      "gift": 0
+    }
+  },
+  "history": [
+    {
+      "turn": 3,
+      "text": "Solace completed Exchange.",
+      "kind": "build",
+      "world": 0,
+      "project": "market"
+    },
+    {
+      "turn": 1,
+      "text": "Founded Iris under a Foundry charter.",
+      "kind": "colony",
+      "world": 1
+    },
+    {
+      "turn": 1,
+      "text": "Two worlds stand ready for an ark. A Warden fleet holds the nearest tide gate.",
+      "kind": "story",
+      "world": 0
+    }
+  ],
+  "battles": [],
+  "admiral": {
+    "id": 0,
+    "xp": 2,
+    "perks": [],
+    "deeds": [
+      {
+        "turn": 1,
+        "amount": 2,
+        "deed": "Founded Iris",
+        "world": 1
+      }
+    ],
+    "voyage": null
+  },
+  "pending": null,
+  "report": null,
+  "victory": null
+}

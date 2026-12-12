@@ -996,3 +996,35 @@ test('a blocked autosave stays marked through redraws and can be rescued from a 
   await expect(page.locator('.local-status')).toBeVisible();
   expect((await state(page)).turn).toBe(1);
 });
+test('Flight school can hand a distressed scout back to its captain while everyone else keeps Focus',async({page})=>{
+  test.setTimeout(75_000);
+  await choose(page,'skirmish','lobby-learn','unit/1','targets','mark/relay/0','ability',
+    'unit/2','command/escort','unit/1','pause');
+  const lesson=page.locator('#lesson-guide');
+  await expect(lesson).toContainText('Select Fleet',{timeout:15_000});
+  await choose(page,'wing/all','targets','mark/focus/5');
+  await expect(lesson).toContainText('replaces the escort');
+  await choose(page,'pause');
+  await expect(act(page,'distress')).toContainText('Daybreak',{timeout:15_000});
+  await expect(lesson).toContainText('hull alert');
+  await choose(page,'distress');
+  await expect(lesson).toContainText('Try Auto');
+  await choose(page,'command/auto');
+  await expect(lesson).toContainText('others keep their orders');
+  await expect(page.locator('.unit-card[data-order="focus"]')).toHaveCount(4);
+  await expect(act(page,'unit/1')).toHaveAttribute('data-order','auto');
+  await choose(page,'battle-menu','finish-orders');
+  await expect(page.locator('.outcome-ship').filter({hasText:'Daybreak'})).not.toHaveClass(/lost/);
+  await expect(page.locator('.outcome-ship').filter({hasText:'Daybreak'})).toContainText(' / ');
+});
+
+test('one scout can overturn the relay race while the captains fly the other five ships',async({page})=>{
+  await choose(page,'skirmish','lobby-scenario/divide','lobby-start','unit/5','targets','mark/relay/2');
+  await expect(page.locator('#battle-notice')).toContainText('abilities');
+  await expect(page.locator('.unit-card[data-order="auto"]')).toHaveCount(5);
+  await expect(page.locator('.unit-card[data-order="move"]')).toContainText('Wanderer');
+  await choose(page,'battle-menu','finish-orders');
+  await expect(page.locator('#panel-title')).toContainText('Victory');
+  await expect(page.locator('.battle-summary')).toContainText('70');
+  await expect(page.locator('.battle-summary')).toContainText('11');
+});

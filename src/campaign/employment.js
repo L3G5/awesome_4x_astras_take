@@ -25,8 +25,21 @@ export function buildingImpact(s,w,plan,replace) {
   const buildings=w.buildings.filter(k=>k!==replace || w.buildings.length<slots(s,w));
   if(buildings.length>=slots(s,w)) return null;
   const proposed={...w,buildings:[...buildings,plan.key]};
-  const before=output(s,w),after=output(s,proposed);
-  const from=jobsFor(w),to=jobsFor(proposed),moves={},workers={};
+  return compare(output(s,w),output(s,proposed),jobsFor(w),jobsFor(proposed));
+}
+
+// On a full colony the chosen replacement is conditional. Compare today's
+// workforce with the projected workforce on the actual completion turn.
+export function replacementForecast(s,w,plan,replace) {
+  if(plan.ship || !replace || !w.buildings.includes(replace) || w.buildings.includes(plan.key)) return null;
+  const project=w.project?.key===plan.key?w.project:{key:plan.key,replace,remaining:plan.work};
+  const {completion}=colonyForecast(s,{...w,project},project.remaining,false);
+  if(!completion) return null;
+  return {...completion,...compare(output(s,w),completion.rates,jobsFor(w),completion.jobs)};
+}
+
+function compare(before,after,from,to) {
+  const moves={},workers={};
   for(const [role,{rate,resource}] of Object.entries(JOBS)) {
     if(from[role]===to[role]) continue;
     moves[role]=to[role]-from[role];

@@ -196,10 +196,11 @@ export function forecast(s,id = PLAYER) {
     atRisk:shortfall?(unpaidCrew(s,id)?.ship||null):null,finishing};
 }
 
-// Only the two infrastructure technologies can change time to grow or build.
+// Forecast active research that could affect either timing or local yields.
 export function colonyForecast(s,w,work=w.project?.remaining??0,includeGrowth=true) {
   const id=w.owner,f=s.factions[id];
-  const study=f && (f.research==='bios' || f.research==='forge');
+  const study=f && (f.research==='bios' || f.research==='forge' ||
+    ((includeGrowth || w.project?.replace) && (f.research==='physics' || f.research==='guilds')));
   const trade=study?tradeCount(s,id)*pactYield(s,id).science:0;
   const research=study?{
     key:f.research,bank:f.science,others:owned(s,id).filter(o=>o.id!==w.id),

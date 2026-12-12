@@ -49,8 +49,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Show the service behind each appointment, correct promotion text and remember the ship in the ending.
 - [x] Preserve named campaign checkpoints separately from autosave and keep file import and export available.
 - [x] Review group selection in a busy fight and the campaign UI on smaller laptops.
-- [ ] Show how a change of jobs can keep a building or put it at risk on a full world.
-- [ ] Test how fleet splitting and ability timing affect outcomes, and communicate what a captain does on Auto.
+- [x] Show how a change of jobs can keep a building or put it at risk on a full world.
+- [x] Test how fleet splitting and ability timing affect outcomes, and communicate what a captain does on Auto.
+- [ ] Package a standalone PC download and test it with the network disabled.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
@@ -159,3 +160,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 20:24 — Checked stale slots, autosave conflicts from two browser tabs, retry after another revision, file exports and a localStorage failure that previously showed Autosaved after a map redraw. Seven checks passed in three engines, including desktop and emulated touch. All 154 individual rule cases passed in 19 files, plus the balance guard, lint, native and WASM checks. Started the local 66-journey suite.
 - 20:25 — [0.16.0 deployed and verified from 119aedd](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49020987174). All 59 journeys passed in Chromium, Firefox, WebKit and live Chrome.
 - 20:28 — All 66 local Chromium journeys passed on the 0.17 release bundle. The new tests include deletion, cross-tab recovery and cancellation of an individual touch order while a wing is selected.
+- 20:29 — The [growth review](work/growth-review/) reproduced a Solace dilemma on desktop and phone. The sixth arrival can save an Exchange with its two brokers. The [tactical review](work/agency-review/) found that Wanderer alone reversed a loss at Split horizon. A timely use of Abilities kept four crews at the first gate in nine of nine tested openings. No changes to battle balance.
+- 20:31 — Jobs, Build and active projects show which building would be kept or lost, and the Logbook records what actually happened. Flight school can hand a distressed scout back to its captain. The rescue, relay reversal and 23 vs 13 credit decision passed in Chromium, Firefox and WebKit.
+- 20:34 — Added a late-project warning and moved the first manual order reminder away from the top line of enemy ships in portrait play. The 156 individual rule checks passed, plus lint, native and WebAssembly tests. Started the 70-journey local run. Working on a portable HTML edition for PCs.
+- 20:39 — 0.17 deployed from efdddf5 after all 66 pre-deployment journeys passed in each engine. Repeated the local 0.18 suite from the start after an interrupted test process left the preview server up.
+- 20:42 — Confirmed the preview manifest still read 0.18.0 and all 70 local Chromium checks passed on the rerun. That includes the late construction warning and both tactical comparisons.
+- 20:45 — [0.17.0 from efdddf5 verified on public Pages](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49022506390). All 66 journeys passed in live Chrome as well as the three engines before deployment.

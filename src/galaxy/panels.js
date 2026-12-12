@@ -81,6 +81,9 @@ export function discovery(s,id) {
     foot:`<span class="tiny muted push">+2 XP · No orders required</span>${back('Decide later')}` });
 }
 
+const constructionLimit=(s,n)=>s.turn+n>FINAL_TURN?
+  '<small class="project-reason">Too late at this pace · campaign ends on turn '+FINAL_TURN+'</small>':'';
+
 export function building(s,id,tab='projects',replace=null,origin=null) {
   const w=s.worlds[id], ships=tab==='ships', full=w.buildings.length>=slots(s,w);
   if (w.project) return project(s,id,origin);
@@ -93,15 +96,15 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
   const el=panel({title:`Build at ${e(w.name)}`,eyebrow:'Construction · 1 order',size:'medium construction',onBack:origin?.returnToList,
     body:`${head}
       ${ships && !w.buildings.includes('yard') ? '<p class="gold reason">Build a shipyard here first.</p>':''}
-      ${full&&!ships ? `<label class="row replace">Replace
+      ${full&&!ships ? `<label class="row replace">If full, replace
         <select id="replace"><option value="">Choose a building</option>
         ${w.buildings.map(k=>`<option value="${k}" ${replace===k?'selected':''}>${CATALOG[k].name}</option>`).join('')}</select>
-        </label><small>New slots open at 6 population and with Orbital works. A free slot saves the selected building.</small>` : ''}
+        </label><small>A sixth person or Orbital works can save the selected building. Forecasts assume your current jobs and research.</small>` : ''}
       <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option ${plan.key===origin?.key?'recommended':''}" data-replace="${replace||''}" ${disabled(plan.reason)}>
         <span class="project-title">${ships ? shipArt(plan.key) : icon(plan.icon,21)}<b>${plan.name}</b></span>
         <p>${plan.effect}</p>${changeInOutput(s,w,plan,replace)}
         <span class="spread">${price(plan.credits,plan.ore)}<span class="tiny">${qty(plan.turns,'turn')}</span></span>
-        ${plan.reason ? `<small class="project-reason">${plan.reason}</small>`:''}</button>`).join('')}</div>`,
+        ${plan.reason ? `<small class="project-reason">${plan.reason}</small>`:constructionLimit(s,plan.turns)}</button>`).join('')}</div>`,
     foot:`<div class="row push">${price(s.factions[0].credits,s.factions[0].ore)}${statusIcon('orders',s.factions[0].orders+' left')}</div>${back(origin?'Colonies':'Close')}` });
   if ($('#replace',el)) $('#replace',el).onchange=event=>building(s,id,tab,event.target.value || null,origin);
   if(origin) {
@@ -113,11 +116,13 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
 }
 export function project(s,id,origin=null) {
   const w=s.worlds[id], q=w.project, item=blueprint(s,w,q.key,0,q.replace);
+  const remaining=workTurns(s,w,q.remaining);
   const el=panel({title:item.name,eyebrow:`In progress · ${e(w.name)}`,size:'compact',onBack:origin?.returnToList,
     body:`<div class="stack"><p class="lead">${item.effect}</p>${changeInOutput(s,w,item,q.replace)}
-      ${label(qty(workTurns(s,w,q.remaining),'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
+      ${constructionLimit(s,remaining)}
+      ${label(qty(remaining,'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
       ${bar(item.work-q.remaining,item.work)}
-      ${q.replace ? `<p>Replaces ${CATALOG[q.replace].name} only if all slots are still full at completion.</p>`:''}
+      ${q.replace ? `<p>This projection depends on your current jobs and research. ${CATALOG[q.replace].name} stays if a slot opens by completion.</p>`:''}
       <p>Cancel to recover ${Math.floor(q.credits*.8)} credits and ${Math.floor(q.ore*.8)} alloy. Work and orders are spent.</p></div>`,
     foot:button('scrap/'+id,'Cancel project','close','danger push')+button('close-panel',origin?'Colonies':'Keep building') });
   if(origin) el.returnToList=origin.returnToList;
