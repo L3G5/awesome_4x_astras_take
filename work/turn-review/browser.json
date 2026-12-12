@@ -1,0 +1,91 @@
+{
+  "reports": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "idle",
+      "seed": "3",
+      "turn": 17,
+      "actions": [
+        "end-turn",
+        "end-turn",
+        "end-turn"
+      ],
+      "end": {
+        "reason": "Dominion",
+        "winner": 1,
+        "turn": 19
+      },
+      "kharos": 1,
+      "title": "CAMPAIGN CONCLUDED · DOMINION The Concord falls"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "divert",
+      "seed": "3",
+      "turn": 17,
+      "actions": [
+        "diplomacy",
+        "deal/1/endTrade",
+        "close-panel",
+        "end-turn",
+        "end-turn",
+        "end-turn",
+        "end-turn"
+      ],
+      "cancel": "Cancel pact Trust −20. Lose 20 credits and 4 science per turn. Both recall visitors. War from turn 18 · Trade from turn 20.",
+      "end": {
+        "reason": "Alignment",
+        "winner": 0,
+        "turn": 21
+      },
+      "kharos": 1,
+      "title": "CAMPAIGN CONCLUDED · ALIGNMENT The Concord prevails"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "name": "kharos",
+      "seed": "3",
+      "turn": 17,
+      "actions": [
+        "diplomacy",
+        "deal/1/endTrade",
+        "close-panel",
+        "end-turn",
+        "diplomacy",
+        "deal/1/war",
+        "declare/1",
+        "victory",
+        "goto/14",
+        "jump/1/14",
+        "jump/1/14",
+        "simulate",
+        "after",
+        "end-turn",
+        "end-turn",
+        "end-turn"
+      ],
+      "cancel": "Cancel pact Trust −20. Lose 20 credits and 4 science per turn. Both recall visitors. War from turn 18 · Trade from turn 20.",
+      "watch": "Veyr · 2 capitals 2 / 3 One more wins Dominion. Guard your capital or retake one of theirs. Veyra Kharos At war",
+      "first": "Kharos First Light · 1 order Jump",
+      "second": "Nereid → Kharos 1 order Engage",
+      "encounter": "TURN 18 · DELEGATED Victory · Kharos",
+      "end": {
+        "reason": "Alignment",
+        "winner": 0,
+        "turn": 21
+      },
+      "kharos": 0,
+      "title": "CAMPAIGN CONCLUDED · ALIGNMENT The Concord prevails"
+    }
+  ],
+  "errors": []
+}

@@ -24,8 +24,19 @@ export function networks(s) {
   // ordering keeps tied networks in the same place after every command.
   return active.sort((a,b)=>Number(b.ready)-Number(a.ready) || b.progress-a.progress || b.count-a.count || a.id-b.id);
 }
+// A funding forecast for the Concord is available. Other empires reveal
+// only their active sites and progress. A shared finish is conditional.
+export function tiedLeaders(active) {
+  const ours=active.find(n=>n.ours && n.inTime && n.ready && n.turns>0);
+  if(!ours || active.some(n=>n.ready && n.progress>ours.progress)) return [];
+  const leaders=active.filter(n=>n.ready && n.progress===ours.progress);
+  return leaders.length>1?leaders:[];
+}
+
 export function priorityNetwork(s) {
   const list=networks(s).filter(a=>a.inTime);
+  const tie=tiedLeaders(list);
+  if(tie.length) return {...tie.find(n=>!n.ours),tied:true};
   return list.find(a=>!a.ours && a.ready && a.progress)
     || list.find(a=>a.ours)
     || list.find(a=>!a.ours && a.ready);

@@ -1,6 +1,8 @@
 import { $, $$, panel, button, escape as e, tool, icon, toast, sound, prefs, closePanel, ask, inDialog } from '../ui/common.js';
 import { endTurn, advanceRivals, dismissReport, victoryCheck } from '../campaign/turns.js';
 import { encounter, settleConflict, autoConflict, sendSupport, withdraw } from '../campaign/conflict.js';
+import { progress } from '../campaign/scenarios.js';
+import { directive, scenarioMenu, scenarioResult } from '../ui/scenarios.js';
 import { jobsPanel } from './jobs.js';
 import { bestIncomeColony } from '../campaign/employment.js';
 import { owned, forecast, fleetOf, navy, known, surveyed, availableRank } from '../campaign/state.js';
@@ -24,6 +26,7 @@ const events = {
 
 export function mountMap(game) {
   let s = game.campaign;
+  const spec=game.exercise;
   const current = game.viewState?.state===s ? game.viewState.view : null;
   const v = current || {
     world:s.pending?.world ?? s.report?.world ?? owned(s)[0]?.id ?? navy(s)[0]?.at ?? 0,
@@ -68,7 +71,7 @@ export function mountMap(game) {
     const y = scroll ? $('.inspector-scroll')?.scrollTop || 0 : 0;
     const was = document.activeElement?.dataset;
     $('#resources').innerHTML = header(s);
-    $('#map-nav').innerHTML = navigation(s);
+    $('#map-nav').innerHTML = navigation(s,spec);
     $('#map-nav').scrollTop=n;
     $('#inspector').innerHTML = inspector(s,v);
     $('#inspector').classList.toggle('expanded',!!v.expanded);
@@ -80,10 +83,11 @@ export function mountMap(game) {
       if(item.offsetLeft+item.offsetWidth>x+dockItems().clientWidth) dockItems().scrollLeft=item.offsetLeft+item.offsetWidth-dockItems().clientWidth;
       else if(item.offsetLeft<x) dockItems().scrollLeft=item.offsetLeft;
     }
-    $('.chart-objective').innerHTML=objective(s,v);
+    $('.chart-objective').innerHTML=spec?directive(spec,s):objective(s,v);
     $('.chart-legend').innerHTML=legend(s);
     if(turnCooldown) lockTurn(true);
-    $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span><span class="save-alert">Autosave paused</span>`;
+    $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span>`+
+      (spec?'<span class="cyan">Practice · Unsaved</span>':`<span class="local-status">${icon('check',14)} Autosaved</span><span class="save-alert">Autosave paused</span>`);
     chart.set(s,v);
     if(game.keyboard && !inDialog()) {
       const command=()=>$$('#inspector button.primary:enabled').find(b=>b.getClientRects().length);
@@ -149,9 +153,13 @@ export function mountMap(game) {
     if (s.report) {
       const won = s.report.ourVictory;
       sound.scene(s.report.winner===-1?'map':won?'victory':'defeat');
-      battleReport(s.report,{campaign:s,onPractice:game.practice});
+      battleReport(s.report,{campaign:s,scenario:spec,onPractice:game.practice});
     } else if (s.pending) {
       sound.play('alert');panels.confrontation(s);
+    } else if (spec && (s.victory || s.turn>=spec.deadline)) {
+      const result=progress(spec,s);
+      sound.scene(result.success?'victory':'defeat');
+      scenarioResult(spec,s,result);
     } else if (s.victory) {
       sound.scene(s.victory.winner===0?'victory':'defeat');
       panels.victory(s);
@@ -277,7 +285,12 @@ export function mountMap(game) {
       }
     }
     switch(key) {
-      case 'menu': panels.gameMenu(s);break;
+      case 'menu':
+      case 'scenario-info': if(spec) scenarioMenu(spec,s);else panels.gameMenu(s);break;
+      case 'scenario-exit':
+        ask('Leave this scenario?','This attempt will end. Your campaign will stay where you left it.','scenario-leave','Leave',{onBack:()=>scenarioMenu(spec,s)});break;
+      case 'scenario-reset':
+        ask('Restart this scenario?','You will return to turn '+spec.start+' and lose this attempt.','scenario-retry','Restart',{onBack:()=>scenarioMenu(spec,s)});break;
       case 'economy': panels.economy(s);break;
       case 'rank': panels.admiral(s);break;
       case 'voyage':panels.voyage(s);break;
@@ -384,7 +397,7 @@ export function mountMap(game) {
     if(k===' ') {event.preventDefault();if(!event.repeat)end();return;}
     if (k==='escape') {
       if (v.expanded || v.fleet) { v.expanded=false;v.fleet=null;render(); }
-      else panels.gameMenu(s);
+      else click('menu');
       return;
     }
     if(k==='j') {

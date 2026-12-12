@@ -63,7 +63,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     button('groups','Groups','split','wing-editor');
   $('#app').innerHTML = `<section class="combat${drill?' on-trial':practice?' practicing':''}">
       <header class="combat-header">
-        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${drill?'Command trial':practice?'Practice':config.campaign?'Campaign':config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${drill?'Command trial':practice?'Practice':config.campaign?(game.exercise?game.exercise.title:'Campaign'):config.patrol?'The Bell Run · '+config.leg+'/3':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
           <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
@@ -472,7 +472,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
         ${button('guide/2','Battle guide','book')+button('settings','Settings','settings')}
         ${button('finish-orders','Run plan · Keep current orders','forward')}
         ${button('delegate','Delegate remaining battle','auto')}
-        ${drill?button('reset-battle','Retry trial','reset')+button('leave-battle','Choose a trial','back','ghost'):practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign',game.warning?'Return to title':'Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
+        ${drill?button('reset-battle','Retry trial','reset')+button('leave-battle','Choose a trial','back','ghost'):practice?button('reset-battle','Retry this moment','reset')+button('leave-battle','Return to original replay','back','ghost'):config.campaign ? button('leave-campaign',game.exercise?'Leave scenario':game.warning?'Return to title':'Save encounter & return to title','exit','ghost') : config.patrol ? button('abandon-patrol','Leave patrol','exit','ghost') : button('reset-battle','Restart battle','reset')+button('leave-battle','Exit skirmish','exit','ghost')}
       </div>`,
       foot:button('close-panel','Back to orders','back','primary'),
     });
@@ -530,12 +530,12 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       case 'trial-hint':paused=true;status(true);briefing(drill);break;
       case 'next-trial':if(trialResult?.passed && trialResult.next) practice.next(trialResult.next);break;
       case 'finish-orders':
-        if(config.campaign) ask('Run your plan?', 'Skip to the result with your orders and waypoints intact. Captains on Auto continue independently. There will be no pauses for damaged ships. The result counts in the campaign.', 'run-confirm','Run plan',{onBack:options});
+        if(config.campaign) ask('Run your plan?', 'Skip to the result with your orders and waypoints intact. Captains on Auto continue independently. There will be no pauses for damaged ships. The result counts in this '+(game.exercise?'scenario.':'campaign.'), 'run-confirm','Run plan',{onBack:options});
         else fastFinish(true);
         break;
       case 'run-confirm':fastFinish(true);break;
       case 'delegate': {
-        if (config.campaign) ask('Hand over command?', 'Your captains will finish from current positions. Ships already retreating will continue. The result counts in the campaign.', 'delegate-confirm','Delegate',{onBack:options});
+        if (config.campaign) ask('Hand over command?', 'Your captains will finish from current positions. Ships already retreating will continue. The result counts in this '+(game.exercise?'scenario.':'campaign.'), 'delegate-confirm','Delegate',{onBack:options});
         else fastFinish(false);
         break;
       }
@@ -544,6 +544,10 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       case 'abandon-patrol':confirmExit(options);break;
       case 'leave-battle': exit?.();break;
       case 'leave-campaign':
+        if(game.exercise) {
+          ask('Leave this scenario?','This attempt will end. Your campaign will stay where you left it.','scenario-leave','Leave',{onBack:options});
+          break;
+        }
         ask('Return to title?', game.warning?'Autosave is paused. Choose Saved campaigns on the title screen to keep a copy of this encounter. Continuing will restart the engagement.':'Your campaign is saved at the start of this encounter. Continuing will restart the engagement.', 'title','Return to title',{onBack:options});
         break;
       case 'another': openSkirmish(spec=>game.sortie(spec,exit),()=>battleReport(describeBattle(config,sim),{onPractice:game.practice}),config);break;

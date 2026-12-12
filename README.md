@@ -14,6 +14,14 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a battle in under a minute**, choose [First contact](https://l3g5.github.io/awesome_4x_astras_take/#battle=first) → Deploy fleet. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
+**For a short campaign**, open **New campaign → Scenarios** or use a link below. Each plays a few real campaign turns in a separate copy. You can experiment with alternatives, retry or leave during a battle and still return to your original campaign and undo history. Your browser remembers only the best completion mark for each scenario.
+
+| Scenario | Turns to play | Decision |
+| --- | --- | --- |
+| [First watch](https://l3g5.github.io/awesome_4x_astras_take/#scenario=seraph) | 1 | Settle a second world and recover the cache at Seraph. Spend the last order on fleet support or keep it for yourself. |
+| [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) | 2 | Solace needs a Laboratory but all three slots are full. Grow the colony in time to keep the Exchange and aim to staff both broker jobs. |
+| [The third capital](https://l3g5.github.io/awesome_4x_astras_take/#scenario=kharos) | 4 | Veyr is closing on Lumen. Protect your beacon lead or risk sending First Light to retake Kharos. |
+
 **For a tactical puzzle**, choose [Command trials](https://l3g5.github.io/awesome_4x_astras_take/#trial=window) under Fleet battle. Step into three paused fights with orders already underway. Get a convoy through in time, rescue the last atlas or split two wings to stop a false warning. You can win an engagement and still miss your assignment. Hints, a replay of the original orders and an instant retry are available. Your browser remembers completed trials.
 
 **For a short story**, choose [The Bell Run](https://l3g5.github.io/awesome_4x_astras_take/#battle=patrol) under Fleet battle. Lead a patrol in search of a missing ferry across three fights. Repair at Pilgrim Yard or let a volunteer lead you through an asteroid belt. Experienced crews deal more damage, survivors keep their injuries and losses are permanent. You can preview both options at each stop. Finish in one sitting as leaving the patrol or reloading ends it.
@@ -68,7 +76,9 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 
 Every 100 growth adds a worker. The sixth person opens a building slot. Natural growth stops at eight, when growers take other jobs and Growth returns to Balanced. A rescued ark can bring more people. Living domes double base growth and each grower still contributes 18. The forecast follows existing construction, research and jobs while trade stays unchanged. Open **Growth forecast and job rules** to see output after the next arrival. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
 
-**Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A sixth person or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. The [turn-three scenario](work/growth-review/opening.json) starts just before this decision. Load the JSON file, commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
+**Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A sixth person or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. Play [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) to try it or import the [turn-three save](work/growth-review/opening.json). Commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
+
+**Can a staffing choice win the game?** In [two campaigns on the same seed](work/evidence/), two extra miners on Tallis for two turns paid for a beacon in time to beat Veyr. The other run ended with both networks at 5/5. For a simultaneous finish, the empire with more Legacy wins. Victory now shows the current tiebreak when both networks could finish together.
 
 <p align="center">
   <img src="docs/screenshots/workers-phone.webp" width="310" alt="Two growers will open a building slot and keep the Exchange on turn five">

@@ -1,5 +1,6 @@
 import { ARENAS, SKIRMISHES } from './battle/scenarios.js';
 import { ADMIRALS, FACTIONS, LEVELS } from './campaign/catalog.js';
+import { scenarioById } from './campaign/scenarios.js';
 import { DRILLS } from '../work/drills/drills.js';
 
 // A fleet is an ordered sequence. Counts alone cannot reproduce which
@@ -45,6 +46,8 @@ export function readLink(hash) {
       !/^\d$/.test(id) || +id>=ADMIRALS.length || !Object.hasOwn(LEVELS,level)) return null;
     return {campaign:{seed,leader:+id,level}};
   }
+  const exercise=params.get('scenario');
+  if(keys.length===1 && scenarioById(exercise)) return {exercise};
   const trial=params.get('trial');
   if(keys.length===1 && DRILLS.some(d=>d.id===trial)) return {scenario:'trials',trial};
   const scenario=params.get('battle');

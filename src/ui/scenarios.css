@@ -1,0 +1,49 @@
+#panel.scenario-brief{width:min(550px,94vw)}
+.scenario-card{display:flex;gap:18px;align-items:center;border:1px solid var(--edge);border-radius:5px;padding:14px;background:linear-gradient(100deg,#20426057,#16314a27);line-height:1.3}
+.scenario-card .portrait{width:82px}
+.scenario-card:is(:hover,:focus-visible){background:#2b556d4d;border-color:#e9b57482}
+.scenario-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:#bdd0e6;font-size:14px}
+.scenario-copy b{font-size:21px;letter-spacing:-.03em;color:var(--sand)}
+.scenario-badge{display:flex;gap:5px;font:500 12px var(--mono);color:var(--cyan);align-items:center}
+.scenario-card>.ico{color:var(--gold)}
+.scenario-officer{display:flex;gap:15px;align-items:flex-start;border-bottom:1px solid var(--edge);padding-bottom:16px}
+.scenario-officer .portrait{width:80px}
+.scenario-officer h4{margin-bottom:5px}
+.scenario-officer p{color:#bed1e5}
+.scenario-goals{display:grid;gap:8px}
+.scenario-goals>div{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#182b3b90;border-radius:4px;font-size:14px;line-height:1.3}
+.scenario-goals em{color:var(--gold);font-style:normal;margin-right:3px}
+.scenario-goals .met .ico{color:var(--green)}
+.scenario-goals .missed .ico{color:var(--red)}
+.scenario-hint summary{color:var(--gold);cursor:pointer;padding-block:10px;font-size:14px}
+.scenario-hint p{margin:0 0 8px 7px;border-left:2px solid var(--gold);padding-left:12px}
+.scenario-tools .btn{flex:1}
+.sr-goal{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:660px){
+ .scenario-card{display:grid;grid-template-columns:auto 1fr auto;gap:5px 12px;padding:12px}
+ .scenario-card .portrait{width:64px;grid-row:1}
+ .scenario-copy{font-size:13px}
+ .scenario-copy b{font-size:19px}
+ .scenario-card .eyebrow{font-size:10px;letter-spacing:.075em}
+ .scenario-card>.ico{grid-row:1;grid-column:3}
+ .scenario-badge{grid-column:2/-1;font-size:11px}
+ .scenario-badge .ico{width:15px;height:15px}
+ .scenario-brief .panel-foot .btn{padding-inline:10px}
+ .setup .panel-foot{flex-wrap:nowrap}
+ .setup .panel-foot .btn{padding-inline:12px;gap:7px;font-size:14px}
+ .setup .panel-foot .primary{width:auto;flex:1}
+}
+@media(max-width:440px){
+ .scenario-brief .panel-head h2,.scenario-list .panel-head h2{font-size:clamp(19px,5.7vw,24px)}
+ .scenario-brief .panel-head .eyebrow{letter-spacing:.045em;font-size:10px}
+ .scenario-brief .panel-foot{gap:6px}
+ .scenario-brief .panel-foot .btn{font-size:13px;padding:9px}
+ .scenario-officer .portrait{width:60px}
+ .scenario-tools .btn{gap:5px;padding-inline:5px}
+}
+@media(max-width:380px){
+ .scenario-brief .panel-foot .ico,.setup .panel-foot .ico,.scenario-tools .ico,.scenario-card>.ico{display:none}
+ .scenario-card{grid-template-columns:auto 1fr;padding:10px}
+ .scenario-card .portrait{width:48px}
+ .scenario-brief .panel-foot .btn,.setup .panel-foot .btn{padding-inline:8px}
+}

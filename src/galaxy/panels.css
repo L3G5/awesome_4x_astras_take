@@ -421,3 +421,6 @@ button.completion:hover{background:#74ffe71b;color:var(--sand)}
 @media(max-width:354px){
  .campaign-menu .twocol .btn{font-size:12px;gap:5px}
 }
+.shared-finish{padding:11px 14px;border-radius:4px;background:#e6a45211;border:1px solid #cc8d534d}
+.shared-finish h4{color:var(--gold);display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.shared-finish p{font-size:14px;color:#e4d7c5}

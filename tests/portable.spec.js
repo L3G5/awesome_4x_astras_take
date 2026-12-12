@@ -49,7 +49,10 @@ test('the PC download plays offline, transfers a campaign in both directions and
   await local.goto(pathToFileURL(file).href);
   await use(local,'settings');
   await expect(local.locator('dialog')).toContainText('PC edition');
-  await use(local,'close-panel','slots');
+  await use(local,'close-panel','new','scenarios','briefing/kharos','scenario-play/kharos');
+  await use(local,'diplomacy','deal/1/endTrade','close-panel','end-turn','end-turn','end-turn','end-turn');
+  await expect(local.locator('#panel-title')).toHaveText('Scenario cleared');
+  await use(local,'scenario-leave','slots');
   await importSave(local,await save.path());
   await use(local,'jobs/0');
   await expect(local.locator('#job-focus')).toHaveValue('growth');

@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCampaign, relation, forecast } from '../src/campaign/state.js';
+import { standings } from '../src/campaign/turns.js';
+import { sharedFinish } from '../src/campaign/finale.js';
 import { networks, priorityNetwork, captureGoal, capitalAlerts, intervention } from '../src/campaign/networks.js';
 
 function light(s,id,count,progress) {
@@ -105,4 +107,52 @@ test('last possible challenge accounts for truce, orders and the final economic 
   assert.equal(intervention(s,3),null);
   s.turn=40;
   assert.equal(priorityNetwork(s),undefined);
+});
+test('a simultaneous pace is visible before the final tick without disclosing hidden scores or rival budgets',()=>{
+  const s=createCampaign();
+  s.turn=21;
+  light(s,0,3,3);
+  light(s,1,3,3);
+  light(s,2,3,2);
+  s.factions[1].marks=7;
+  const race=()=>sharedFinish(s,networks(s),standings(s));
+  assert.equal(priorityNetwork(s).tied,true);
+  const unseen=race();
+  assert.equal(unseen.turn,23);
+  assert.match(unseen.detail,/unknown/);
+  assert.doesNotMatch(unseen.detail,/Veyr|\d/);
+  s.factions[1].credits=0;
+  s.factions[1].marks=1;
+  assert.deepEqual(race(),unseen);
+  relation(s,0,1).met=true;
+  const visible=race();
+  assert.match(visible.detail,/Veyr leads Concord on Legacy/);
+  s.factions[1].credits=150;
+  assert.deepEqual(race(),visible);
+  s.factions[2].alignment=4;
+  assert.equal(race(),null);
+  assert.equal(priorityNetwork(s).id,2);
+  s.factions[2].alignment=3;
+  assert.match(race().detail,/unknown/);
+  s.factions[0].credits=0;
+  s.turn=40;
+  assert.equal(race(),null);
+});
+
+test('a network tiebreak follows the real ranking and updates with colony and funding changes',()=>{
+  const s=createCampaign();
+  light(s,0,3,4);light(s,1,3,4);
+  relation(s,0,1).met=true;
+  const active=networks(s);
+  const score=[{id:0,score:350,capitals:2},{id:1,score:350,capitals:1}];
+  assert.match(sharedFinish(s,active,score).detail,/Concord holds more capitals/);
+  score[1].capitals=2;
+  assert.match(sharedFinish(s,active,score).detail,/Founding order favors Concord/);
+  s.worlds[0].project={key:'lab',remaining:1,replace:'beacon'};
+  assert.equal(sharedFinish(s,networks(s),score),null);
+  s.worlds[0].project=null;
+  s.factions[0].credits=24-forecast(s).credits;
+  assert.equal(sharedFinish(s,networks(s),score),null);
+  s.factions[0].credits++;
+  assert.equal(sharedFinish(s,networks(s),score).turn,s.turn+1);
 });

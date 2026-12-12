@@ -83,7 +83,7 @@ const guide = [
  ['Victory',[
   ['Dominion','Hold three of the four original homeworlds at once. A crown marks each one. You can also win as the last empire standing. Losing all colonies and all colony arks ends your campaign.'],
   ['Alignment','Research Resonance theory and Orbital works, then the Asterion protocol. Build three beacons. Keep 25 credits available after income for five turns. A missed payment or too few sites costs one step. The last payment happens as turn 40 begins. Every active site is public. Reduce a rival to two beacons or fewer to reverse their countdown. Check Victory for public sites, pact restrictions and the number of captures needed. Each beacon adds two frigate guards. At 60 trust, a rival fighting elsewhere will avoid opening a second front against your alignment.'],
-  ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power.'],
+  ['Legacy','If nobody has won after turn 40, the highest score prevails. Each colony adds 15, population 2, technology 9, vault mark 9, beacon 22, survey 2 and trade pact 8. Fleet strength also counts at one point per five power. If several empires align together, the highest Legacy among them wins. A tie goes to the empire with more capitals, then to the first in the founding order.'],
  ]],
  ['Controls',[
   ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, J for colony jobs, F to select the next ready fleet and Ctrl or Cmd + Enter to end the turn. Space also ends it when no keyboard button is focused. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
@@ -99,8 +99,10 @@ export function manual(index = 0,back = null) {
       <p class="tiny">${t.maxHp} hull · ${t.maxShield} shield · ${t.range} range</p><p><span class="gold">${t.ability}.</span> ${t.description}</p></div></article>`;
   }).join('');
   const body = sections ? sections.map(([title,text])=>`<article><h4>${title}</h4><p>${text}</p></article>`).join('') : ships;
+  const scenarios=index===0 && !back && !document.body.hasAttribute('data-exercise') ?
+    button('scenarios','Try a campaign scenario','campaign','accent'):'';
   const el = panel({ title:'Field guide',eyebrow:'Asterion · Broken Tide',size:'medium guide',onBack:back,
-    body:`<nav>${guide.map(([title],i)=>button('guide-page/'+i,title,null,'small '+(index===i?'chosen':'ghost'))).join('')}</nav><section>${body}</section>`,
+    body:`<nav>${guide.map(([title],i)=>button('guide-page/'+i,title,null,'small '+(index===i?'chosen':'ghost'))).join('')}</nav><section>${scenarios+body}</section>`,
     foot:button('close-panel','Close') + (index < guide.length - 1 ? button('guide-page/'+(index+1),guide[index+1][0]+icon('right',16),null,'primary') : '') });
   for (const tab of $$('[data-act^="guide-page/"]',el)) tab.onclick = evt=>{ evt.stopPropagation(); manual(+tab.dataset.act.split('/')[1],back); };
 }

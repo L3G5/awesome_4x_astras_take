@@ -66,7 +66,7 @@ export function battleReport(result,options = {}) {
       ${detail ? `<p class="result-story">${detail}</p>`:''}
       <div class="twocol">${table(0)}${table(1)}</div>`,
     foot:trial ? trialActions(trial):practice ? button('leave-battle','Original replay','back','ghost push')+button('rematch','Retry moment','reset','primary') : archived ? button('close-panel','Close') : campaign
-      ? button('after','Continue campaign '+icon('arrow'),null,'primary')
+      ? button('after',(options.scenario?'Continue scenario ':'Continue campaign ')+icon('arrow'),null,'primary')
       : button('leave-battle','Back','back','ghost push') + button('another','Change battle','settings') + button('rematch','Rematch','reset','primary'),
   });
   if(trial) {

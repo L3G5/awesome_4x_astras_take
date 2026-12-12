@@ -101,7 +101,7 @@ export function mountTitle(app) {
         <p id="difficulty-info">${LEVELS[setup.level].description}</p>
         <div class="preview-title"><span class="row-label">First colony sites</span>${last?button('last-seed','Replay map','undo','small ghost'):''}</div>
         <div class="seed-preview" aria-live="polite">${firstSites(setup.seed)}</div>`,
-      foot:`<span class="tiny muted push">29 systems · 40 turns</span>${button('start','Begin campaign '+icon('arrow'),null,'primary big')}`,
+      foot:`<span class="tiny muted push">29 systems · 40 turns</span>${button('scenarios','Scenarios','book','accent')+button('start','Begin campaign '+icon('arrow'),null,'primary big')}`,
     });
     $('#galaxy-seed').oninput = evt=>{
       setup.seed=evt.target.value;

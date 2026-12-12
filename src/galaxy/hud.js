@@ -27,7 +27,7 @@ export function header(s) {
     <div class="top-actions">${tool('guide','book','Field guide (?)')+tool('menu','menu','Campaign menu')}</div>`;
 }
 
-export function navigation(s) {
+export function navigation(s,scenario=null) {
   const f = s.factions[0], a = s.admiral, rank = availableRank(s);
   const voyage=voyageStatus(s);
   const posted=voyage.ready || (!voyage.v && s.turn>=2);
@@ -44,7 +44,7 @@ export function navigation(s) {
     ${nav('log','Logbook','journal',unread)}
     ${nav('victory','Victory','crown',s.factions.some(o=>o.alignment>0) || capitalAlerts(s).length)}
     <div class="nav-spacer"></div>
-    ${nav('skirmish','Battle','battle')}`;
+    ${scenario?nav('scenario-info','Goals','star'):nav('skirmish','Battle','battle')}`;
 }
 
 const hullType = group=>group.find(ship=>ship.type==='cruiser')?.type || group.find(ship=>ship.type==='carrier')?.type || group[0].type;
@@ -80,6 +80,7 @@ export function objective(s,v) {
   if(dispatch?.unread) return task('log/battles','journal',e(dispatch.brief),'Review delegated defenses',dispatch.lost.length?'urgent':'');
   if (race) {
     const {id,ours,progress,missing,shortfall,captures}=race;
+    if(race.tied) return task('victory','alert',`Tied at ${progress}/${TIDE_TURNS} alignment`,'Check the Legacy tiebreak','urgent');
     if(!ours) return task('victory','alert',`${FACTIONS[id].short} · ${progress}/${TIDE_TURNS} aligned`,captureGoal(captures),'urgent');
     if(missing && income.colonies<3) return task('victory','alert','Need three colonies','Restore the beacon network','urgent');
     if(missing) return task('victory','alert','Restore '+missing+(missing===1?' beacon':' beacons'),'Alignment will recede','urgent');

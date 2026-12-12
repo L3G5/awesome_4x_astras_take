@@ -9,7 +9,7 @@ import { debrief, findCrew } from '../campaign/dispatches.js';
 import { previewTravel } from '../../work/routes/travel.js';
 import { itinerary } from '../campaign/planning.js';
 import { watchBoard } from './watch.js';
-import { decidingMoment } from '../campaign/finale.js';
+import { decidingMoment, sharedFinish } from '../campaign/finale.js';
 import { pathsFrom } from '../campaign/atlas.js';
 import { networks, captureGoal, intervention } from '../campaign/networks.js';
 import { standings } from '../campaign/turns.js';
@@ -405,9 +405,13 @@ export function logbook(s,tab='history') {
     foot:back(s.victory?'Campaign results':'Return') });
 }
 
-function raceBoard(s) {
+function raceBoard(s,ranking) {
   const active=networks(s);
   if (!active.length) return '';
+  const tie=sharedFinish(s,active,ranking);
+  const warning=tie?`<aside class="shared-finish">
+    <h4>${icon('star',18)} Possible tie on turn ${tie.turn}</h4>
+    <p>If funding holds, the final standings will decide the race. ${e(tie.detail)}</p></aside>`:'';
   const rows=active.map(net=>{
     const {id,ours,sites,progress,ready,turns,missing,captures,shortfall,pact,projection}=net;
     const timing=turns===1?'Could finish this turn.':qty(turns,'funded turn')+' to go.';
@@ -435,7 +439,7 @@ function raceBoard(s) {
           pact.met ? button('diplomacy/'+id,pact.status==='war'?'At war':pact.status==='trade'?'Trade pact':'Diplomacy','diplomacy','small ghost'):''}
       </div></article>`;
   }).join('');
-  return `<section class="network-board">${label('Beacon race','Public sites')}${rows}</section>`;
+  return `<section class="network-board">${label('Beacon race','Public sites')}${warning}${rows}</section>`;
 }
 
 export function victory(s) {
@@ -465,7 +469,7 @@ export function victory(s) {
         ${finalAction ? `<button class="dispatch" data-act="record/0">${icon('battle',20)}
           <span class="grow"><b>Last engagement · ${e(finalAction.name)}</b>
           <p>Turn ${finalAction.turn} · ${finalAction.winner===-1?'Draw against ':finalAction.ourVictory?'Victory over ':'Defeat by '}${FACTIONS[finalAction.enemy].name}${finalAction.captured ? ' · '+captureText(finalAction):''}</p></span>${icon('right',16)}</button>`:''}`:''}
-      ${ended?'':watchBoard(s)+raceBoard(s)}
+      ${ended?'':watchBoard(s)+raceBoard(s,ranking)}
       <div class="win-paths">
         <article>${icon('crown',23)}<h4>Dominion · ${y.capitals}/3</h4><p>Hold three of the four original homeworlds.</p></article>
         <article>${icon('beacon',23)}<h4>Alignment · ${s.factions[0].alignment}/5</h4><p>Run three beacons for five turns at 25 credits per turn.</p>${!ended && y.beacons<3 ? has(s,0,'beacon') ? button('colonies/beacon','Compare sites','industry','small ghost') : button('research','Research','science','small ghost'):''}</article>
@@ -558,7 +562,7 @@ export function gameMenu(s) {
     share:{open:()=>shareCampaign({seed:s.seed,leader:s.admiral.id,level:s.level},()=>gameMenu(s))},
     body:`<div class="stack">
       <p class="save-alert">Autosave paused. Save in a slot or export before reloading.</p>
-      ${button('skirmish','Standalone fleet battle','battle')}
+      <div class="twocol">${button('scenarios','Scenarios','campaign')+button('skirmish','Fleet battle','battle')}</div>
       <div class="twocol">${button('guide','Field guide','book')+button('map-key','Map key','map')}</div>
       <div class="twocol">${button('tide','Tide routes','gate')+button('settings','Settings','settings')}</div>
       ${button('slots','Saved campaigns','folder','accent','title="Save and load slots (Ctrl or Cmd + S)"')}

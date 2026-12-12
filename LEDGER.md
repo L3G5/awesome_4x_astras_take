@@ -1,5 +1,9 @@
 # Asterion development ledger
 
+[![Pages build, release and verification](https://github.com/L3G5/awesome_4x_astras_take/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/L3G5/awesome_4x_astras_take/actions/workflows/pages.yml) · [Play](https://l3g5.github.io/awesome_4x_astras_take/) · [PC download](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Review](docs/design-review.md)
+
+The badge tracks the current release. A green run requires pre-deployment tests in Chromium, Firefox and WebKit, publication, a check of the public build and all three engine binaries, and another browser run against the published game.
+
 The goal is a desktop-first space 4X that makes the ships you build worth remembering. A player can command an encounter from the campaign or practice independently. The same rules must resolve both.
 
 ## First playable release
@@ -53,15 +57,17 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Test how fleet splitting and ability timing affect outcomes, and communicate what a captain does on Auto.
 - [x] Package a standalone PC download and test it with the network disabled.
 - [x] Include real gameplay screenshots and a concise design retrospective with the release.
-- [ ] Turn the strongest colony and political decisions into playable scenarios without touching the campaign.
-- [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
+- [x] Turn the strongest colony and political decisions into playable scenarios without touching the campaign.
+- [x] Compare whole campaigns started through the UI, changing only two turns of jobs on one colony.
+- [x] Document controls, local builds, evidence, remaining tradeoffs and live release.
+- [x] Include scenario isolation, the PC build and the tiebreak in the public release checks.
 
 ## Contributors and evidence
 - **Lead** owns the campaign, battle presentation, integration, verification and deployment. Work lives in src/, work/studio/ and work/evidence/.
 - **Helm** develops and tests the tactical engine in work/helm/.
 - **Campaign** examines the earlier game's choices and pacing in work/campaign/.
 - **Critique** compares the earlier mechanics against player and designer perspectives in work/critique/.
-- **Playtesting** continues with the same three reviewers in work/helm-review/, work/galaxy-review/ and work/playtest/.
+- **Playtesting** includes work from the same three reviewers in work/helm-review/, work/galaxy-review/ and work/playtest/.
 
 ## 2026-12-12 UTC
 - 15:00 — Inspected the prior project without changing it. Its four factions, seeded worlds, constrained construction, branching discoveries and alternative victories are valuable. Aggregate fleets exchange automatic damage in sequence. A single battle with named ships should replace that interaction.
@@ -174,3 +180,12 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 20:52 — All 71 Chromium checks passed locally for 0.19. The portable build contains the same art, fonts and three engine binaries with no network dependency.
 - 20:56 — 0.18.0 passed 70 browser journeys in each of Chromium, Firefox and WebKit before deployment. The team checked a separate late-game position where ending a pact one turn earlier can avert Dominion.
 - 21:00 — [0.18.0 from e0fab63 verified on public Pages](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49024158902). All 70 journeys passed in live Chrome. Publishing the PC build and design review as 0.19.0.
+- 21:01 — Pushed 9f49a48 for 0.19. Three [campaign scenarios](src/campaign/scenarios.js) now cover fleet support, balancing a full settlement and [a last chance to stop Dominion](work/turn-review/). They keep their own campaign, selection, battle and undo stack. Verified fresh starts, the diplomacy routes, missed goals, retry, combat exit and the offline version in local Chromium, Firefox and WebKit.
+- 21:05 — 74 local Chromium journeys passed for 0.20, alongside lint, 20 rule suites and native/compiled engine tests. Testing a full campaign with Mara on ASTERION from the title to the end, including one commanded fight, one delegated defense, an admiral’s promise and an Exchange on Iris.
+- 21:07 — Changing Wanderer’s escort from Daybreak to Tempest brought all five ships through the opening battle. Daybreak could receive the keeper’s shield. Starting the paired browser runs on desktop and touch in [work/evidence](work/evidence/).
+- 21:08 — Both desktop runs finished. On turn 9 Tallis could move two growers into mining jobs. Two turns later they went back to growing. That extra 16 alloy paid for the third beacon on turn 15. Concord won on turn 22. Leaving both on Growth led to a tied finish on turn 23, and Veyr won by Legacy.
+- 21:09 — Added a projected tiebreak to Victory. It uses current standings and only the public progress of rival beacons. Unknown scores stay private. A later loss still reports the actual deciding scores.
+- 21:11 — Repeated the [two campaigns](work/evidence/) with mouse and touch against the production build. The action lists and all the recorded turn values matched within each pair. The [turn 21 save](work/evidence/tie.json.gz) matched byte for byte. The new browser regression checked a forecast of 358 to 272 and a final score of 429 to 272 in all three engines.
+- 21:12 — All 162 rule cases passed individually. Lint, the balance regression and native and WebAssembly checks passed. Started the full set of 75 local browser journeys. All three build jobs for 0.19 passed and the live check confirmed the ZIP, release ID and all engine bytes.
+- 21:16 — [0.19.0 from 9f49a48 verified online](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49025752149). The 71 live journeys include transferring a campaign into the downloaded PC edition, fighting a battle offline and bringing the next turn back.
+- 21:16 — All 75 Chromium journeys passed on the local 0.20 build. Publishing [First watch](https://l3g5.github.io/awesome_4x_astras_take/#scenario=seraph), [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) and [The third capital](https://l3g5.github.io/awesome_4x_astras_take/#scenario=kharos). The [release checks](https://github.com/L3G5/awesome_4x_astras_take/actions/workflows/pages.yml) repeat every journey in three browsers and on public Pages.

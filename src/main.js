@@ -1,6 +1,8 @@
 import './ui/base.css';
 import { $, prefs, sound, toast, clearToast, ask, dismiss, inDialog, closePanel, applyPreferences, escape as e, icon } from './ui/common.js';
 import { settings, manual } from './ui/manual.js';
+import { scenarioById } from './campaign/scenarios.js';
+import { briefing, scenarioList } from './ui/scenarios.js';
 import { saveLibrary } from './ui/saves.js';
 import { mountTitle } from './ui/title.js';
 import { createCampaign } from './campaign/state.js';
@@ -21,7 +23,7 @@ const store=autosave();
 function displayWarning(previous) {
   const alert=store.warning;
   document.body.toggleAttribute('data-unsaved',!!alert);
-  if(alert && alert!==previous) toast(alert,'error');
+  if(!scenarioGame && alert && alert!==previous) toast(alert,'error');
 }
 window.addEventListener('storage',event=>{
   if(!game.campaign || (event.key!==autosaveKey && event.key!==null)) return;
@@ -30,7 +32,7 @@ window.addEventListener('storage',event=>{
   displayWarning(previous);
 });
 
-let screen, incoming, loading = false, mode = 'title';
+let screen, incoming, scenarioGame, loading = false, mode = 'title';
 const game = {
   campaign:null,
   get keyboard(){return keyboardFocus;},
@@ -52,6 +54,7 @@ const game = {
     });
   },
   slots(back=null) {
+    if(scenarioGame) return screen.click('scenario-info');
     saveLibrary({current:game.campaign,store,save:game.save,back,download:exportGame,restore:resumeSaved});
   },
   title:()=>change('title',mountTitle),
@@ -85,6 +88,28 @@ async function ready(start) {
   start();
 }
 
+// A separate state, view and undo history travel between chart and battle.
+// Returning to the long campaign reuses its original object and camera.
+function startScenario(spec) {
+  if(!spec) return;
+  ready(()=>{
+    const returnToMap=scenarioGame?.returnToMap ?? (mode==='map');
+    scenarioGame={
+      exercise:spec,campaign:spec.source(),returnToMap,
+      get keyboard(){return keyboardFocus;},
+      save:()=>true,practice,map:game.map,battle:game.battle,
+    };
+    change('map',mountMap);
+  });
+}
+function leaveScenario(more=false) {
+  const returnToMap=scenarioGame?.returnToMap;
+  scenarioGame=null;
+  if(returnToMap) change('map',mountMap);
+  else game.title();
+  if(more) scenarioList();
+}
+
 function change(name,mount,options) {
   closePanel(false);
   screen?.destroy?.();
@@ -93,8 +118,9 @@ function change(name,mount,options) {
   mode = name;
   document.body.dataset.screen = name;
   sound.scene(name);
-  screen = mount(game,options);
-  if(game.warning && (mode==='title' || mode==='map') && !inDialog()) toast(game.warning,'error');
+  document.body.toggleAttribute('data-exercise',!!scenarioGame);
+  screen = mount(scenarioGame||game,options);
+  if(!scenarioGame && game.warning && (mode==='title' || mode==='map') && !inDialog()) toast(game.warning,'error');
 }
 
 // Rehearsals are a temporary screen. Keep the exact campaign, undo stack,
@@ -184,9 +210,17 @@ document.addEventListener('click',event=>{
   if (!el || el.disabled) return;
   const [key,arg,more] = el.dataset.act.split('/');
   if (key !== 'mute') sound.play('click');
+  if(scenarioGame && ['import','export','import-confirm','slots','skirmish','scenarios'].includes(key)) return;
   switch (key) {
     case 'close-panel': dismiss(); break;
-    case 'title': game.title(); break;
+    case 'title': if(scenarioGame) leaveScenario(); else game.title();break;
+    case 'scenarios':
+      scenarioList($('#panel.setup')?()=>screen.click('new'):$('#panel.guide')?()=>manual():()=>screen.click('menu'));
+      break;
+    case 'scenario-play': startScenario(scenarioById(arg));break;
+    case 'scenario-retry': startScenario(scenarioGame.exercise);break;
+    case 'scenario-leave': leaveScenario();break;
+    case 'scenario-more': leaveScenario(true);break;
     case 'settings': settings(screen?.backToPause); break;
     case 'guide': manual(arg ? +arg : 0,screen?.backToPause); break;
     case 'fullscreen': fullscreen();break;
@@ -208,7 +242,7 @@ document.addEventListener('click',event=>{
 // A second tap can fall on a costly command that just appeared under the
 // same finger. Keep repeated taps within one screen and dialog unaffected.
 let keyboardFocus=false, tap, touch=false, blocked=false;
-const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm','slot-confirm']);
+const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm','slot-confirm','scenario-retry','scenario-leave']);
 const touchGrace=360, near=24;
 function sameContext() { return tap.screen===screen && tap.panel===$('#panel[open]'); }
 // Let a player see why an immediate second tap above the same spot would
@@ -282,7 +316,8 @@ function openSharedStart() {
     return;
   }
   if(!link) {toast('This starting link is incomplete or unrecognized.','error');return;}
-  if(link.campaign) screen.fromLink(link.campaign);
+  if(link.exercise) briefing(scenarioById(link.exercise));
+  else if(link.campaign) screen.fromLink(link.campaign);
   else if(link.lesson) game.battle({...skirmish(),lesson:true,scenario:'first'},null,game.title);
   else game.skirmish(link);
 }
