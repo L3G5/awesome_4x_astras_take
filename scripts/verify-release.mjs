@@ -1,0 +1,38 @@
+import { execFileSync } from 'node:child_process';
+import { setTimeout as wait } from 'node:timers/promises';
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const release = process.env.GITHUB_SHA || execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const root = process.env.GAME_URL || 'https://l3g5.github.io/awesome_4x_astras_take/';
+const expected = JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
+const read = async path=>{
+  const url = new URL(path,root);
+  url.searchParams.set('release',release);
+  const res = await fetch(url,{signal:AbortSignal.timeout(10000)});
+  if (!res.ok) throw new Error(url.href+' returned '+res.status);
+  return res;
+};
+for (let attempt=0;attempt<12;attempt++) {
+  try {
+    const info = await (await read('build-info.json')).json();
+    assert.equal(info.commit,release);
+    assert.equal(info.version,expected);
+    const home = await (await read('./')).text();
+    const script = home.match(/<script[^>]* src="([^"]+)"/)?.[1];
+    assert.ok(script?.startsWith('./assets/'));
+    const js = await (await read(script)).text();
+    const wasm = js.match(/helm-[\w-]+\.wasm/)?.[0];
+    assert.ok(wasm,'Helm file reference');
+    const response = await read('./assets/'+wasm);
+    const buffer = await response.arrayBuffer();
+    assert.ok(WebAssembly.validate(buffer));
+    assert.deepEqual(Buffer.from(buffer),await readFile(new URL('../work/helm/helm.wasm',import.meta.url)));
+    console.log(`${root} verified v${expected} at ${release}. Helm ${buffer.byteLength} bytes. Entry ${script}.`);
+    break;
+  } catch (error) {
+    if (attempt===11) throw error;
+    console.log('Waiting for the public deployment.',error.message.slice(0,180));
+    await wait(5000);
+  }
+}
