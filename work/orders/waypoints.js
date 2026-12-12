@@ -199,6 +199,7 @@ export function createOrders(sim) {
   }
   return {
     order,append,canAppend,clear,step,resolve,
+    queueHint:(ids,command)=>restriction(candidates(ids),command),
     deploy:(ids,options)=>order(ids,'deploy',options),
     route:id=>Number.isInteger(id) ? routes[id]?.slice() ?? [] : [],
     depth:id=>Number.isInteger(id) ? routes[id]?.length ?? 0 : 0,

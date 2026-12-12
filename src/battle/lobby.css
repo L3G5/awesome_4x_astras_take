@@ -61,3 +61,11 @@
  .lobby-intel{gap:10px}
  .scenario{padding:5px}
 }
+.lobby .lesson-btn{color:var(--cyan);background:#1632488a}
+@media(max-width:650px){
+ .lobby .panel-foot:has(.lesson-btn){flex-wrap:nowrap}
+ .lobby .panel-foot:has(.lesson-btn) .btn{flex:1;min-height:45px;padding-inline:5px;width:auto;font-size:14px}
+}
+@media(max-width:370px){
+ .lobby .panel-foot:has(.lesson-btn) .btn{font-size:13px;gap:5px}
+}

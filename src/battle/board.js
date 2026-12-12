@@ -89,7 +89,8 @@ export class Board {
   radarBounds() {
     const scale = this.w<600 ? .058 : .083;
     const width=(this.tall?HEIGHT:WIDTH)*scale,height=(this.tall?WIDTH:HEIGHT)*scale;
-    const top = this.h-height-12;
+    const compact=this.h<390 && this.w>this.h;
+    const top=Math.max(12,this.h-height-(compact?58:12));
     return {left:12,top,width,height,scale};
   }
   overRadar(p) {
@@ -126,7 +127,7 @@ export class Board {
         return;
       }
       this.drag = { start:p,pos:p,unit:this.hit(p,touch),button:event.button,touch,
-        additive:event.shiftKey || event.ctrlKey || event.metaKey, moved:false };
+        shift:event.shiftKey,additive:event.shiftKey || event.ctrlKey || event.metaKey, moved:false };
     };
     canvas.onpointermove = event=>{
       const p = client(event), old = this.pointers.get(event.pointerId);
@@ -140,7 +141,7 @@ export class Board {
       if (this.pinch) {
         const other = [...this.pointers].find(([id])=>id!==event.pointerId)?.[1];
         if (other) {
-          this.magnify(screenDistance(p,other)/Math.max(1,screenDistance(old,other)),other);
+          this.magnify(screenDistance(p,other)/Math.max(1,screenDistance(old,other)),{x:(old.x+other.x)/2,y:(old.y+other.y)/2});
           this.pan((p.x-old.x)/2,(p.y-old.y)/2);
         }
         return;
@@ -162,12 +163,12 @@ export class Board {
       this.drag = null;
       if (!d || d.radar || d.panning || d.button === 1) return;
       const p = client(event), start = this.point(d.start), end = this.point(p);
-      const aim=this.handlers.aim();
+      const aim=this.handlers.aim(), append=d.shift || event.shiftKey;
       if (d.moved && d.button === 2) {
-        this.handlers.ground(start,Math.atan2(end.y-start.y,end.x-start.x));
+        this.handlers.ground(start,Math.atan2(end.y-start.y,end.x-start.x),append);
       } else if ((aim==='move'||aim==='attackMove'||aim==='deploy') && (!d.moved || d.touch)) {
         // Explicit movement keeps the current selection even near a hull.
-        this.handlers.ground(end);
+        this.handlers.ground(end,undefined,append);
       } else if (d.moved && d.touch) {
         if (aim) {
           const target=this.hit(p,true);
@@ -182,8 +183,8 @@ export class Board {
         const ids = this.sim.ships.filter(u=>!u.side && u.alive && u.x>=x && u.y>=y &&
           u.x<=Math.max(start.x,end.x) && u.y<=Math.max(start.y,end.y)).map(u=>u.id);
         if (ids.length) this.handlers.select(ids,d.additive);
-      } else if (d.unit?.alive) this.handlers.tap(d.unit,d.additive,d.button===2);
-      else this.handlers.ground(end);
+      } else if (d.unit?.alive) this.handlers.tap(d.unit,d.additive,d.button===2,append);
+      else this.handlers.ground(end,undefined,append);
     };
     canvas.onpointercancel = e=>{
       this.pointers.delete(e.pointerId);this.drag=null;if (!this.pointers.size) this.pinch=false;
@@ -266,12 +267,90 @@ export class Board {
       }
       if (!u.side && u.order !== 'auto' && u.order !== 'hold') this.path(u,k,selected.has(u.id));
     }
-    for (const u of this.sim.ships) if (u.alive) this.unit(u,k,selected.has(u.id));
+    this.waypoints(selected,k);
+    // Draw the inspected ship on top. Nearby ships use shield and hull
+    // arcs so one crew's health bars cannot settle on a neighbor's deck.
+    const top=this.hover?.alive?this.hover:selected.size===1?this.sim.ships[selected.values().next().value]:null;
+    for (const u of this.sim.ships) if (u.alive && u!==top) this.unit(u,k,selected.has(u.id));
+    if(top?.alive) this.unit(top,k,selected.has(top.id),true);
     this.plan(aim,k);
     for (const effect of this.fx) this.effect(effect,k);
     c.restore();
+    const mark=this.handlers.lesson?.();
+    if(mark) this.pointerMark(mark);
     this.cursor();
     if (this.zoom>1.12) this.radar();
+  }
+  pointerMark(mark) {
+    const {x,y}=this.screen(mark);
+    const c=this.c;
+    const radius=Math.max(17,mark.r*this.scale*(mark.id==null ? .86:1.7))+4+1.5*Math.cos(4*this.now);
+    c.save();c.translate(x,y);
+    c.lineJoin='round';
+    for(let i=0;i<4;i++) {
+      c.rotate(Math.PI/2);
+      c.beginPath();
+      c.moveTo(-5,-radius-6);c.lineTo(0,-radius);c.lineTo(5,-radius-6);
+      c.strokeStyle='#060e1e';c.lineWidth=4;c.stroke();
+      c.strokeStyle=gold;c.lineWidth=2.4;c.stroke();
+    }
+    c.restore();
+  }
+  waypoints(selected,k) {
+    if(!this.handlers.route || !selected.size) return;
+    const edges=new Map(), c=this.c;
+    // Flight slots are assigned at dispatch. Connect formation centers
+    // for future legs and draw a shared leg just once for each group.
+    for (const id of selected) {
+      const u=this.sim.ships[id];
+      if(!u?.alive) continue;
+      let prev=null;
+      for (const [i,leg] of this.handlers.route(id).entries()) {
+        const end=leg.command==='focus'?this.sim.ships[leg.target]:leg;
+        if(!end || end.alive===false) break;
+        if(!edges.has(leg))edges.set(leg,{links:new Map(),end,index:i+1});
+        const edge=edges.get(leg);
+        edge.index=Math.max(edge.index,i+1);
+        if(!edge.links.has(prev))edge.links.set(prev,{x:0,y:0,n:0});
+        const origin=edge.links.get(prev);
+        const start=prev || (u.order==='hold'?u:{x:u.tx,y:u.ty});
+        origin.x+=start.x;origin.y+=start.y;origin.n++;
+        prev=end;
+      }
+    }
+    if(!edges.size)return;
+    c.save();
+    c.lineWidth=1.7*k;
+    for (const [leg,{links,end}] of edges) {
+      c.strokeStyle=leg.command==='focus'?red:gold;
+      c.setLineDash([3*k,5*k]);c.lineDashOffset=-this.now*10*k;
+      for(const start of links.values()) {
+        const x=start.x/start.n,y=start.y/start.n;
+        c.beginPath();c.moveTo(x,y);c.lineTo(end.x,end.y);c.stroke();
+        c.setLineDash([]);
+        if(Math.hypot(x-end.x,y-end.y)>30*k){
+          c.save();c.translate(x*.45+end.x*.55,y*.45+end.y*.55);
+          c.rotate(Math.atan2(end.y-y,end.x-x));
+          c.beginPath();c.moveTo(-4*k,-4*k);c.lineTo(k,0);c.lineTo(-4*k,4*k);c.stroke();
+          c.restore();
+        }
+        c.setLineDash([3*k,5*k]);
+      }
+    }
+    c.setLineDash([]);
+    for (const [leg,{end,index}] of edges) {
+      const radius=9*k, focused=leg.command==='focus', color=focused?red:gold;
+      c.save();c.translate(end.x,end.y);
+      if (this.tall) c.rotate(Math.PI/2);
+      if(focused || this.sim.points.some(p=>screenDistance(end,p)<15*k)) c.translate(17*k,-18*k);
+      c.lineWidth=1.3*k;
+      c.fillStyle='#0b1724';c.strokeStyle=color;
+      circle(c,0,0,radius);c.fill();c.stroke();
+      c.fillStyle=color;c.font=`600 ${11*k}px Space, sans-serif`;
+      c.textAlign='center';c.textBaseline='middle';c.fillText(String(index),0,.5*k);
+      c.restore();
+    }
+    c.restore();
   }
   plan(aim,k) {
     const d=this.drag,c=this.c;
@@ -285,12 +364,15 @@ export class Board {
     const to=facing && this.point(d.pos);
     const heading=facing?Math.atan2(to.y-from.y,to.x-from.x):undefined;
     const slots=this.handlers.preview(from,heading);
-    const color=aim==='attackMove'?gold:blue;
+    const append=(d?.shift || this.handlers.queueing?.()) && aim!=='deploy';
+    const color=aim==='attackMove'||append?gold:blue;
     c.save();c.strokeStyle=color;c.lineWidth=k;
     for (const slot of slots) {
       const u=this.sim.ships[slot.id];
       c.globalAlpha=.48;c.setLineDash([4*k,5*k]);
-      c.beginPath();c.moveTo(u.x,u.y);c.lineTo(slot.x,slot.y);c.stroke();
+      const end=append ? this.handlers.route?.(u.id).at(-1):null;
+      const from=end?.command==='focus'?this.sim.ships[end.target]:end || (append && ['move','attackMove','regroup'].includes(u.order)?{x:u.tx,y:u.ty}:u);
+      c.beginPath();c.moveTo(from.x,from.y);c.lineTo(slot.x,slot.y);c.stroke();
       c.globalAlpha=1;c.setLineDash([]);
       c.save();c.translate(slot.x,slot.y);c.rotate(slot.heading);
       const r=Math.max(u.r*1.2,6*k);
@@ -337,11 +419,21 @@ export class Board {
     circle(c,dest.x,dest.y,(u.focus>=0 ? 14:4)*k);c.stroke();
     c.restore();
   }
-  unit(u,k,selected) {
+  unit(u,k,selected,inspected=false) {
     const c = this.c, color = tint(u);
     const dense=this.sim.ships.length>15 && this.scale<.42;
     const minSize=(u.type==='scout'?23:29)*(dense?.71:1);
-    const d = Math.max(u.r*scaleHull[u.type],minSize*k);
+    const nominal=Math.max(u.r*scaleHull[u.type],minSize*k);
+    let room=Infinity;
+    for (const v of this.sim.ships) {
+      if(v===u || !v.alive)continue;
+      const dx=u.x-v.x,dy=u.y-v.y;
+      const weight=2*u.r/(u.r+v.r);
+      room=Math.min(room,(dx*dx+dy*dy)*weight*weight);
+    }
+    room=Math.sqrt(room);
+    const crowded=room<nominal+14*k || dense && this.h<320;
+    const d=inspected?nominal:clamp(room*.85,nominal*.68,nominal);
     const vessel = u.owner===4 && u.type==='frigate' ? 'warden':u.type;
     const r = d*.55;
     c.save();c.translate(u.x,u.y);
@@ -354,7 +446,7 @@ export class Board {
     }
     c.save(); c.rotate(u.heading);
     const lit = selected || u === this.hover;
-    if (lit) {
+    if (lit && (!crowded || inspected)) {
       c.lineWidth=k*1.2;c.strokeStyle=color;
       c.fillStyle=color+'13';circle(c,0,0,r);c.fill();
       for (let i=0;i<4;i++) {
@@ -375,10 +467,33 @@ export class Board {
     c.globalCompositeOperation='source-over';
     hull(c,vessel,d,this.scale*this.dpr,u.side && vessel !== 'warden' ? '#e5463d6e' : null);
     c.fillStyle=color;
-    c.beginPath();c.moveTo(r+5*k,0);c.lineTo(r-1*k,-3*k);c.lineTo(r-1*k,3*k);c.fill();
+    if(!crowded || inspected) {
+      c.beginPath();c.moveTo(r+5*k,0);c.lineTo(r-1*k,-3*k);c.lineTo(r-1*k,3*k);c.fill();
+    }
     c.restore();
     if (this.tall) c.rotate(Math.PI/2);
     c.scale(k,k);
+    if(crowded && !inspected) {
+      const radius=Math.max(5.5,r/k);
+      const arc=(start,fraction,tint)=>{
+        c.lineCap='round';
+        c.beginPath();c.arc(0,0,radius,start,start+Math.PI*.8);
+        c.strokeStyle='#020a13d4';c.lineWidth=3;c.stroke();
+        if(fraction<=0)return;
+        c.beginPath();c.arc(0,0,radius,start,start+Math.PI*.8*fraction);
+        c.strokeStyle=tint;c.lineWidth=selected ? 2:1.5;c.stroke();
+      };
+      arc(1.1*Math.PI,u.shield/Math.max(1,u.maxShield),u.side?'#ffd2b1':'#95d1ff');
+      arc(.1*Math.PI,u.hp/u.maxHp,u.hp/u.maxHp<.3?gold:color);
+      if(selected || u.side) {
+        c.fillStyle=color;
+        const y=-(radius+1);
+        if(u.side) {
+          c.beginPath();c.moveTo(0,y-1);c.lineTo(3,y-5);c.lineTo(-3,y-5);c.fill();
+        } else c.fillRect(-2,y-3,4,2);
+      }
+      c.restore();return;
+    }
     const size = Math.max(dense?13:22,Math.min(50,d/k*.78));
     const top = Math.round(r/k)+(dense?2:6);
     c.fillStyle='#030912e0';c.fillRect(-size/2-2,top-1,size+4,8);
@@ -389,11 +504,13 @@ export class Board {
       c.beginPath();c.moveTo(0,-top-2);c.lineTo(-4,-top-7);c.lineTo(4,-top-7);c.fill();
     }
     if (u === this.hover) {
-      c.font='500 12px DM';c.textBaseline='bottom';c.textAlign='center';
-      const text = u.name + '  ' + Math.ceil(u.hp)+'/'+u.maxHp;
-      const width = c.measureText(text).width;
-      c.fillStyle='#040b15f0';c.fillRect(-width/2-6,-top-32,width+12,21);
-      c.fillStyle=color;c.fillText(text,0,-top-14);
+      c.font='500 12px DM';c.textBaseline='middle';c.textAlign='center';
+      const text = u.name+'  ·  '+Math.ceil(u.hp)+'/'+u.maxHp+' hull · '+Math.ceil(u.shield)+' shield';
+      const width=Math.min(c.measureText(text).width,this.w-32);
+      const p=this.screen(u);
+      const x=clamp(p.x,width/2+12,this.w-width/2-12)-p.x, y=p.y<top+68 ? top+24 : -top-22;
+      c.fillStyle='#040b15f0';c.fillRect(x-width/2-7,y-12,width+14,24);
+      c.fillStyle=color;c.fillText(text,x,y,width);
     }
     c.restore();
   }

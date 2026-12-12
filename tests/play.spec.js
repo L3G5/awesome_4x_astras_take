@@ -53,6 +53,81 @@ for (const [width,height] of [[1440,900],[390,844],[740,360]]) {
       expect(next.factions[0].research).toBe('physics');
     });
 
+    test('flight school teaches individual movement, escort and fleet focus',async({page})=>{
+      await choose(page,'skirmish','lobby-learn');
+      const instruction=page.locator('#lesson-guide');
+      await expect(instruction).toContainText('Daybreak');
+      await choose(page,'unit/1');
+      await expect(instruction).toContainText('relay A');
+      if(width<=800) {
+        const b=await page.locator('#battle-board').boundingBox();
+        await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+      } else {
+        await page.keyboard.press('v');
+        await expect(act(page,'mark/relay/0')).toBeFocused();
+        await page.keyboard.press('Enter');
+      }
+      await expect(act(page,'unit/1')).toHaveAttribute('data-order','move');
+      await expect(instruction).toContainText('Slipstream');
+      await choose(page,'ability','unit/2');
+      if(width<=800) await choose(page,'command/escort','unit/1');
+      else {
+        await page.keyboard.press('c');
+        await page.keyboard.press('v');
+        await page.keyboard.press('ArrowDown');
+        await expect(act(page,'mark/escort/1')).toBeFocused();
+        await page.keyboard.press('Enter');
+      }
+      await expect(act(page,'unit/2')).toHaveAttribute('data-order','escort');
+      await expect(act(page,'unit/3')).toHaveAttribute('data-order','auto');
+      await expect(instruction).toContainText('Begin');
+      await choose(page,'pause');
+      await expect(instruction).toContainText('Select Fleet',{timeout:12500});
+      await expect(act(page,'pause')).toContainText('Resume');
+      await choose(page,'wing/all','command/focus','targets','mark/focus/6');
+      await expect(page.locator('.unit-card[data-order="focus"]')).toHaveCount(5);
+      await expect(instruction).toContainText('Resume');
+      await choose(page,'pause');
+      await expect(page.locator('#coach')).toBeHidden();
+      await choose(page,'battle-menu','delegate','view-replay','watch-report');
+      await expect(act(page,'rematch')).toBeVisible();
+      expect(await state(page)).toBeNull();
+    });
+
+    test('route a fleet and redirect one ship without canceling the rest of the route',async({page})=>{
+      await choose(page,'skirmish','lobby-start','wing/all','command/move');
+      const canvas=page.locator('#battle-board'), box=await canvas.boundingBox();
+      const send=async(x,y,append=false,face=false)=>{
+        const point=[box.x+x*box.width,box.y+y*box.height];
+        if(width<=800) {
+          if(append) await choose(page,'queue');
+          await page.touchscreen.tap(...point);
+        } else {
+          if(append) await page.keyboard.down('Shift');
+          await page.mouse.move(...point);
+          await page.mouse.down({button:'right'});
+          if(face) await page.mouse.move(point[0]+50,point[1]+18,{steps:4});
+          await page.mouse.up({button:'right'});
+          if(append) await page.keyboard.up('Shift');
+        }
+      };
+      await send(.39,.58);
+      await send(.50,.50,true);
+      await send(.60,.36,true,true);
+      await expect(page.locator('.unit-card[data-queued="2"]')).toHaveCount(5);
+      await choose(page,'unit/0','command/hold');
+      await expect(page.locator('.unit-card[data-queued="2"]')).toHaveCount(4);
+      await expect(act(page,'unit/0')).toHaveAttribute('data-queued','0');
+      await choose(page,'unit/1');
+      if(width<=800) await choose(page,'clear-queue');
+      else await page.keyboard.press('Backspace');
+      await expect(page.locator('.unit-card[data-queued="2"]')).toHaveCount(3);
+      await expect(act(page,'unit/1')).toHaveAttribute('data-order','move');
+      await choose(page,'wing/all','command/auto');
+      await expect(page.locator('.unit-card[data-queued="0"]')).toHaveCount(5);
+      await expect(page.locator('.unit-card[data-order="auto"]')).toHaveCount(5);
+    });
+
     test('formation, individual movement, ability, pause, report and rematch',async({page})=>{
       await choose(page,'skirmish','lobby-start','wing/all','formation','layout/wedge','command/hold');
       await expect(page.locator('.unit-card[data-order="hold"]')).toHaveCount(5);
@@ -146,6 +221,7 @@ test.describe('Phone bridge',()=>{
     await page.reload();
     await choose(page,'continue','log','log/battles','record/0','view-replay','watch-report');
     await expect(act(page,'view-replay')).toBeVisible();
+    await expect(page.locator('.panel-head')).toContainText('Shared command');
     expect((await state(page)).report).toBeNull();
   });
 });
@@ -183,5 +259,29 @@ test.describe('Personal voyages',()=>{
     expect(campaign.fleets.find(f=>f.id===3).ships[0].post).toBe('echo');
     await choose(page,'close-panel','fleet/3','expand','memory/6');
     await expect(page.locator('dialog[open]')).toContainText('Gather the pearls');
+  });
+});
+test.describe('Narrow phone',()=>{
+  test.use({viewport:{width:320,height:568},hasTouch:true,isMobile:process.env.BROWSER!=='firefox'});
+  test('queue stays under a repeated tap and the replay fits',async({page})=>{
+    await choose(page,'skirmish','lobby-learn','lesson-end','targets','mark/relay/0');
+    await expect(page.locator('#coach')).toBeHidden();
+    const {x,y,width,height}=await act(page,'queue').boundingBox();
+    const tap=()=>page.touchscreen.tap(x+width/2,y+height/2);
+    const b=await page.locator('#battle-board').boundingBox();
+    await tap();
+    await page.touchscreen.tap(b.x+b.width*.62,b.y+b.height*.34);
+    await tap();
+    await expect(act(page,'queue')).toHaveAttribute('aria-pressed','true');
+    await choose(page,'targets','mark/relay/0');
+    await expect(page.locator('.unit-card[data-queued="2"]')).toHaveCount(5);
+    await choose(page,'battle-menu','delegate','view-replay');
+    for(const selector of ['#replay-board','.transport','[data-act="watch-report"]']) {
+      const rect=await page.locator(selector).boundingBox();
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.x+rect.width).toBeLessThanOrEqual(320);
+    }
+    await choose(page,'watch-report','leave-battle');
+    await expect(act(page,'new')).toBeVisible();
   });
 });

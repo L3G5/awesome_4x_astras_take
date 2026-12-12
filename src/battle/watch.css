@@ -3,7 +3,7 @@
 .watch .panel-head{padding-block:10px}
 .watch .panel-head h2{font-size:22px}
 .watch .panel-head .eyebrow{font-size:10px;margin-bottom:3px}
-.watch .panel-content{display:grid;grid-template-rows:minmax(0,1fr) auto;flex:1;overflow:hidden;padding:0;scrollbar-gutter:auto}
+.watch .panel-content{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;flex:1;overflow:hidden;padding:0;scrollbar-gutter:auto}
 .watch-score{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:17px;white-space:nowrap;font-size:14px;pointer-events:none}
 .watch-score .tiny{color:var(--muted)}
 .watch-score b:not(.tiny){font-size:20px;margin-inline:6px;font-variant-numeric:tabular-nums}

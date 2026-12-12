@@ -322,7 +322,7 @@
  .wings .wing{min-width:0}
  .wings .wing-editor{padding-inline:9px}
 }
-#deploy-tools{position:absolute;right:18px;top:12px;display:flex;gap:6px;align-items:center;z-index:2}
+#deploy-tools{position:absolute;right:18px;top:12px;display:flex;flex-direction:row-reverse;gap:6px;align-items:center;z-index:2}
 #deploy-tools button{background:#071525ed;border-color:var(--line);color:var(--cyan)}
 #deploy-tools button[aria-pressed=true]{color:#071525;background:var(--cyan)}
 #deploy-tools:not([hidden])+.instant-message.show{top:50px}
@@ -343,3 +343,97 @@
  .unit-card:has(.ship-post){box-shadow:inset 0 2px 0 var(--gold)}
  .ship-post{display:none}
 }
+#deploy-tools button[data-act=queue],#deploy-tools button[data-act=clear-queue]{color:var(--gold)}
+#deploy-tools button[data-act=queue][aria-pressed=true]{background:var(--gold);color:#0b1b2d}
+.unit-card[data-queued]:not([data-queued="0"]) small{color:var(--gold)}
+.combat.queue-next #battle-board{cursor:crosshair}
+@media(max-width:530px){
+ .target-text .goal-detail{display:none}
+ #deploy-tools .btn.small{min-height:34px}
+}
+@media(max-width:395px){
+ #deploy-tools [data-act=queue] svg,#deploy-tools [data-act=deploy] svg{display:none}
+ #deploy-tools{gap:3px}
+}
+@media(max-width:345px){
+ #deploy-tools .btn.small{padding-inline:5px}
+ #deploy-tools .btn.tool{width:29px}
+ .target-text{max-width:113px;line-height:1.15}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #deploy-tools{flex-flow:row wrap;max-width:135px}
+ #deploy-tools button.small{padding-inline:6px;font-size:11px;min-height:31px;gap:3px;justify-content:center}
+ #deploy-tools button.tool{width:32px}
+ #deploy-tools:not([hidden])+.instant-message.show{top:8px;right:auto;left:50%;transform:translateX(-50%);max-width:51vw;font-size:11px}
+ #compact-order{pointer-events:none}
+}
+/* Explicit destinations stay reachable under a crowded stack of ships. */
+button.target-text{pointer-events:auto;top:12px;left:max(16px,env(safe-area-inset-left));display:flex;gap:6px;
+ padding:6px 10px;min-height:33px;color:var(--gold);border:1px solid var(--line);border-radius:5px;background:#071525ed;font-weight:600}
+button.target-text:hover{border-color:var(--gold)}
+.target-text .goal-detail{font-weight:400;color:#c5d4e1;border-left:1px solid var(--line);padding-left:12px;margin-left:5px}
+.relay-marks,.ship-marks{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(174px,1fr))}
+.relay-marks{margin-bottom:19px}
+.ship-marks{gap:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ship-marks .row-label{margin-bottom:10px}
+.mark{display:flex;align-items:center;gap:10px;border:1px solid var(--edge);border-radius:5px;background:#112134;padding:9px 10px;font-size:14px;
+ width:100%;min-width:0;text-align:left;color:var(--cyan)}
+.mark+.mark:not(.relay-mark){margin-top:5px}
+.mark .ship-art{width:39px;flex:none}
+.mark>span:not(.ship-art){flex:1;overflow:hidden}
+.mark strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mark small{color:#b2c7db;display:block;font-size:12px;font-weight:400;margin-top:2px}
+.mark b{font-size:12px;display:flex;align-items:center;gap:2px}
+.foe-mark{color:var(--red)}
+.foe-mark .ship-art{filter:sepia(.8) hue-rotate(310deg) saturate(1.9)}
+.btn.relay-mark{color:var(--gold);background:#ffb8610c}
+.mark:is(:focus,:hover):enabled{background:#20354c;border-color:currentColor}
+@media(max-width:800px),(max-height:640px){
+ button.target-text{left:6px;top:4px;min-height:34px;gap:4px;padding:4px 8px;font-size:12px}
+ .target-text kbd,.target-text .goal-detail,.target-list .panel-foot .push{display:none}
+}
+@media(max-width:650px){
+ .ship-marks{grid-template-columns:1fr}
+ .relay-marks{display:flex;flex-wrap:wrap;gap:4px}
+ .relay-marks .mark{flex:1;min-width:88px;gap:4px;flex-flow:column;padding:7px 3px;text-align:center;font-size:13px}
+ .relay-mark .ico{display:none}
+ .mark{gap:7px;padding:7px;font-size:13px}
+ .mark small{font-size:11px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ button.target-text{left:auto;right:max(6px,env(safe-area-inset-right));top:6px;min-height:31px}
+}
+@media(max-height:335px) and (orientation:landscape){
+ button.target-text{right:47px}
+}
+#coach{display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 9px;
+ background:linear-gradient(90deg,#121f2b,#2d2925,#121f2b);color:#fff2d8;border-bottom:1px solid #edbd6d55}
+#lesson-count{color:var(--gold);font:500 12px var(--mono);white-space:nowrap;letter-spacing:-.02em}
+#lesson-guide{font-size:15px;font-weight:550;line-height:1.24}
+#coach .tool{min-height:31px;width:34px;color:var(--gold)}
+.teaching .battle-hint{display:none}
+.teaching .coached{box-shadow:inset 0 0 0 1px #ffe0a9,0 0 11px #ffbb584a;border-color:var(--gold)!important;background-color:#ad733549;color:#ffdcac}
+.teaching #pause.coached{color:#081625;background:var(--gold)}
+@media(max-width:950px),(max-height:640px){
+ #lesson-guide{font-size:13px}
+ #coach{justify-content:space-between;gap:8px;padding:2px 6px 2px 10px;min-height:39px}
+}
+@media(max-width:740px){
+ .teaching .battle-strip{height:0;border:none;padding:0}
+ .teaching #compact-order,.teaching .b-camera{display:none}
+ #coach{min-height:42px}
+ #lesson-count{font-size:11px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #coach{min-height:32px;justify-content:center;padding-block:0}
+ #coach .tool{min-height:31px}
+ #lesson-guide{font-size:12px}
+ .teaching #compact-order{display:none}
+}
+@media(min-width:951px) and (min-height:641px){
+ .teaching .b-camera{bottom:54px}
+}
+@media(max-width:430px) and (orientation:portrait){
+ #deploy-tools:not([hidden])+.instant-message.show.good{top:auto;bottom:4px}
+}
+.mark:disabled{opacity:.45;filter:grayscale(.7)}

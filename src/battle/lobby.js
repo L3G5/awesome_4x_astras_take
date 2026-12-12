@@ -52,13 +52,14 @@ export function openSkirmish(onStart, onBack = null, previous = null) {
           <p>${config.objective}</p><div class="custom-fleets">${fleetPicker('blue')}${fleetPicker('red')}</div></section>`}
       </div>`;
     const el = panel({title:'Fleet battle',eyebrow:'Standalone skirmish',size:'large lobby',body,focus,onBack,
-      foot:`<span class="push muted">Campaign progress stays untouched.</span>${button('lobby-start','Deploy fleet '+icon('arrow'),null,'primary big',!scenario && !ready?'disabled':'')}` });
+      foot:`<span class="push muted">Campaign progress stays untouched.</span>${key==='first'?button('lobby-learn','Flight school','book','lesson-btn','title="Guided first battle"'):''}${button('lobby-start','Deploy fleet '+icon('arrow'),null,'primary big',!scenario && !ready?'disabled':'')}` });
     el.onclick = event=>{
       const target = event.target.closest('[data-act^="lobby-"]');
       if (!target) return;
       event.stopPropagation();
       const [act,arg,kind] = target.dataset.act.split('/');
-      if (act === 'lobby-start') {
+      if (act === 'lobby-start' || act === 'lobby-learn') {
+        if(act==='lobby-learn') config.lesson=true;
         config.scenario = key;
         config.lineup = structuredClone(custom);
         onStart(config);

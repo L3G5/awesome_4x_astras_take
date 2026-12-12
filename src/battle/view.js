@@ -1,8 +1,11 @@
 import { $, $$, escape as e, button, tool, icon, panel, ask, hint, closePanel, inDialog, sound, shipArt, prefs, timeText } from '../ui/common.js';
 import { FACTIONS, SHIPS } from '../campaign/catalog.js';
 import { postName } from '../campaign/voyages.js';
+import { createOrders } from '../../work/orders/waypoints.js';
 import { recordBattle } from './recording.js';
 import { FORMATIONS, DEPLOY_ZONE } from '../../work/helm/helm.js';
+import { flightSchool } from './lesson.js';
+import { targetList } from './targets.js';
 import { Board } from './board.js';
 import { wingName, groupEditor } from './groups.js';
 import { ARENAS, ordersText, sideName } from './scenarios.js';
@@ -15,7 +18,7 @@ const commands = [
   ['move','Move','move','M','Set a destination. The fleet fires on the move.'],
   ['attackMove','Advance','battle','X','Stop to engage contacts along a route.'],
   ['focus','Focus','focus','T','Pursue one enemy ship.'],
-  ['escort','Escort','escort','','Protect a friendly ship.'],
+  ['escort','Escort','escort','C','Protect a friendly ship.'],
   ['hold','Hold','hold','H','Defend current positions.'],
   ['regroup','Regroup','regroup','R','Reform at the center of the selection.'],
   ['auto','Auto','auto','G','Let the captains maneuver and use abilities.'],
@@ -35,6 +38,10 @@ const speedButton = speed=>`<button class="speed" data-act="speed/${speed}" aria
 
 export function mountBattle(game,{ config,finish,exit }) {
   const sim = recordBattle(config);
+  const orders=createOrders(sim);
+  const lesson=config.lesson?flightSchool(sim):null;
+  let cueTarget=null, cueMark=null;
+  let queueNext=false;
   const ours = sim.ships.filter(u=>u.side === 0);
   const wings = [...new Set(ours.map(u=>u.squad))];
   const all = ()=>ours.filter(u=>u.alive).map(u=>u.id);
@@ -49,7 +56,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     button('groups','Groups','split','wing-editor');
   $('#app').innerHTML = `<section class="combat">
       <header class="combat-header">
-        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
+        <div class="combat-name">${icon('battle',27)}<div><span class="eyebrow">${config.campaign?'Campaign':lesson?'Flight school':'Skirmish'} · ${ARENAS[config.arena].name}</span><h3>${e(config.name)}</h3></div></div>
         <div class="scoreboard">
           <div class="b-team blue-team"><span>${sideName(config,0)}</span><b id="blue-score"></b></div>
           <div class="b-time"><strong id="clock"></strong><small>${sim.goal ? 'GOAL '+sim.goal : 'FLEET'}</small></div>
@@ -61,17 +68,21 @@ export function mountBattle(game,{ config,finish,exit }) {
       </header>
       <div class="theatre">
         <canvas id="battle-board" aria-label="Fleet battlefield. Use the ship roster to select a ship, then choose orders."></canvas>
-        <div class="target-text">${icon(sim.goal?'beacon':'battle',17)}
-          <span>${sim.goal ? (sim.points.length===1 ? 'Hold the relay' : 'Capture relays') + ' · '+sim.goal+' pts' : 'Defeat the enemy fleet'}</span>
-        </div>
+        <button class="target-text" data-act="targets" aria-label="Choose targets [V]" title="Target list [V]">${icon('focus',17)}
+          <span>Targets</span>${icon('down',13)}${hint('V')}
+          <span class="goal-detail">${sim.goal ? (sim.points.length===1 ? 'Hold the relay' : 'Capture relays') + ' · '+sim.goal+' pts' : 'Defeat the fleet'}</span>
+        </button>
         <div id="deploy-tools">
+          ${button('queue','Queue','route','small','title="Add a waypoint [Q] or Shift-right-click" aria-pressed="false"')}
           ${button('deploy','Arrange','move','small', 'title="Place selected ships before battle (D)" aria-pressed="false"')}
           ${tool('reset-placement','reset','Reset deployment and orders','small','hidden')}
+          ${tool('clear-queue','close','Clear queued orders and keep the current order [Backspace]','small','hidden')}
         </div>
         <div class="instant-message" id="battle-notice" role="status"></div>
         <button hidden aria-live="polite" id="hull-alarm" data-act="distress"></button>
       </div>
       <section class="bridge" aria-label="Fleet orders">
+        <div id="coach" hidden><span id="lesson-count"></span><b id="lesson-guide" role="status"></b>${tool('lesson-end','close','Leave flight school and keep playing','small')}</div>
         <div class="battle-strip">
           <div id="compact-order" role="status"></div>
           <div class="battle-hint" id="b-hint"></div>
@@ -99,6 +110,7 @@ export function mountBattle(game,{ config,finish,exit }) {
   const orderRows = $$('.battle-command');
   const board = new Board($('#battle-board'),sim,config,{
     select,tap,ground,preview,aim:()=>aim,selected:id=>selected.has(id),
+    queueing:()=>queueNext,route:orders.route,lesson:()=>cueMark,
   });
   const selection = ()=>Array.from(selected,id=>sim.ships[id]).filter(u=>u?.alive);
   const setText = (sel,value)=>{
@@ -124,6 +136,10 @@ export function mountBattle(game,{ config,finish,exit }) {
     const box = $('#battle-notice'); box.textContent = message;box.className = 'instant-message show '+kind;
     feedbackTime = performance.now()+2600;
   };
+  function dismissNotice() {
+    $('#battle-notice').className='instant-message';
+    feedbackTime=0;
+  }
   function revealCard(id) {
     const item=unitRows.find(node=>+node.dataset.unit===id);
     if (item) item.scrollIntoView({block:'nearest',inline:selected.size>1?'start':'nearest'});
@@ -137,7 +153,9 @@ export function mountBattle(game,{ config,finish,exit }) {
       if (add && newSet.has(id)) newSet.delete(id);
       else newSet.add(id);
     }
+    dismissNotice();
     selected = newSet;
+    queueNext=false;
     if (aim!=='deploy' || !selected.size) aim = '';
     if (selected.size) {
       sound.play('select');
@@ -146,21 +164,45 @@ export function mountBattle(game,{ config,finish,exit }) {
     }
     status(true);
   }
-  function issue(which,options = {}) {
+  function issue(which,options={},shift=false) {
     if (!selected.size || over) return;
-    const count = sim.order(selected,which,{...options,formation});
-    if (!count) { announce('Choose a different target');return; }
-    manual = true;
-    aim = '';
+    const adding=queueNext || shift;
+    const count=(adding?orders.append:orders.order)(selected,which,{...options,formation});
+    if(!count) return announce(orders.error || 'Choose a different target','bad');
+    dismissNotice();
+    if(!adding) lesson?.onOrder(which,selected);
+    manual=true;
+    queueNext=false;
+    aim='';
     sound.play('order');
     status(true);
+    if(adding) {
+      const depth=Math.max(0,...selection().map(u=>orders.depth(u.id)));
+      announce(depth?'Waypoint '+depth+' · '+names[which]:names[which]+' · First order','good');
+    }
   }
-  function tap(u,add,right) {
+  function queue() {
+    if(over) return;
+    if(!queueNext && !orders.canAppend(selected,aim || 'move')) {
+      return announce(orders.queueHint(selected,aim || 'move'));
+    }
+    dismissNotice();
+    queueNext=!queueNext;
+    status(true);
+  }
+  function clearRoute() {
+    if (over) return;
+    queueNext=false;aim='';
+    const cleared=orders.clear(selected);
+    if(cleared) announce('Queue cleared · current order kept');
+    status(true);
+  }
+  function tap(u,add,right,shift=false) {
     if (over) return;
     if (u.side) {
       if (aim==='escort') return announce('Escort a friendly ship');
-      issue('focus',{target:u.id});
-    } else if (aim==='escort' || right) issue('escort',{target:u.id});
+      issue('focus',{target:u.id},shift);
+    } else if (aim==='escort' || right) issue('escort',{target:u.id},shift);
     else if (aim==='focus') announce('Pick a red ship to focus');
     else select([u.id],add);
   }
@@ -172,23 +214,24 @@ export function mountBattle(game,{ config,finish,exit }) {
     if (!selected.size || (aim==='deploy' && p.x>DEPLOY_ZONE)) return [];
     return sim.preview(selected,aim||'move',destination(p,heading));
   }
-  function ground(p,heading) {
+  function ground(p,heading,shift=false) {
     if (over) return;
     if (!selected.size) return announce('Select a ship or the whole fleet first');
     if (aim==='focus'||aim==='escort') return announce(prompts[aim]);
     const target=destination(p,heading);
     if(aim==='deploy' && !started) {
       if(p.x>DEPLOY_ZONE) return announce('Place ships inside the blue zone');
-      if(!sim.deploy(selected,target)) return announce('Too crowded here. Shift the formation or select fewer ships.');
+      if(!orders.deploy(selected,target)) return announce('Too crowded here. Shift the formation or select fewer ships.');
       manual=true;aim='';
       sound.play('order');status(true);
       announce('Formation placed · ships on Auto','good');
       return;
     }
-    issue(aim==='attackMove' ? 'attackMove':'move',target);
+    issue(aim==='attackMove' ? 'attackMove':'move',target,shift);
   }
   function orderMode(which) {
     if (!selected.size || (which==='deploy'&&started)) return;
+    if(!['move','attackMove','focus'].includes(which)) queueNext=false;
     if (prompts[which]) {
       aim = which === aim ? '' : which;
       status(true);
@@ -222,6 +265,21 @@ export function mountBattle(game,{ config,finish,exit }) {
       event.stopPropagation();changeSpeed(+node.dataset.act.split('/')[1]);back();
     };
   }
+  function targets() {
+    if (over) return;
+    const wasPlaying=!paused;
+    paused=true;status(true);
+    const back=()=>{closePanel();if(wasPlaying)toggle();};
+    targetList({sim,aim,queued:queueNext,selected,onBack:back,onPick:(kind,id)=>{
+      back();
+      if(kind==='select') {
+        aim='';select([id]);board.reveal(sim.ships[id]);
+      } else if(kind==='relay') {
+        const {x,y}=sim.points[id];
+        issue(aim==='attackMove'?'attackMove':'move',{x,y});
+      } else issue(kind,{target:id});
+    }});
+  }
   function assignGroup(index,ids) {
     groups.set(index,[...ids]);
     $('.wings').innerHTML=wingButtons();
@@ -237,7 +295,26 @@ export function mountBattle(game,{ config,finish,exit }) {
       back();select(ids);board.reveal(sim.ships[ids[0]]);
     }});
   }
+  function teach() {
+    if(!lesson) return;
+    const guide=lesson.guidance({started,paused,selected,aim,queued:queueNext});
+    const target=guide?.act ? $('[data-act="'+guide.act+'"]',$('.combat')) : null;
+    if(target!==cueTarget) {
+      cueTarget?.classList.remove('coached');
+      target?.classList.add('coached');
+      if(target?.dataset.unit) revealCard(+target.dataset.unit);
+      cueTarget=target;
+    }
+    cueMark=guide?.mark;
+    $('#coach').hidden=!guide;
+    $('.combat').classList.toggle('teaching',!!guide);
+    if(guide) {
+      setText('#lesson-count',guide.step+' / 8');
+      setText('#lesson-guide',guide.text);
+    }
+  }
   function status(force=false) {
+    teach();
     const squad = selection(), ship = squad.length===1 ? squad[0] : null;
     const friendly = all().length;
     const enemy = sim.ships.filter(u=>u.side && u.alive).length;
@@ -245,7 +322,16 @@ export function mountBattle(game,{ config,finish,exit }) {
     setText('#blue-score',sim.goal ? Math.floor(sim.score[0]) : friendly);
     setText('#red-score',sim.goal ? Math.floor(sim.score[1]) : enemy);
     const scope = $('#selection');
-    const order = squad.every(u=>u.order===squad[0].order) ? names[squad[0]?.order] : 'Mixed orders';
+    const depth=Math.max(0,...squad.map(u=>orders.depth(u.id)));
+    const queued=depth?' +'+depth:'';
+    const order = (squad.every(u=>u.order===squad[0].order) ? names[squad[0]?.order] : 'Mixed orders')+queued;
+    const queueBtn=$('[data-act="queue"]');
+    const canQueue=orders.canAppend(selected,aim||'move');
+    if(!canQueue) queueNext=false;
+    orderState(queueBtn,queueNext);
+    queueBtn.disabled=!canQueue;
+    $('[data-act="clear-queue"]').hidden=!depth;
+    $('.combat').classList.toggle('queue-next',queueNext);
     const wingIndex = [...groups].find(([i,ids])=>ids.filter(id=>sim.ships[id]?.alive).length === squad.length && squad.every(u=>ids.includes(u.id)))?.[0];
     const title = !squad.length ? 'Select ships' : ship ? ship.name : squad.length===friendly ? 'Entire fleet' : wingIndex !== undefined ? wingName(wingIndex) : 'Selection';
     const detail = ship ? `${ship.owner ? FACTIONS[ship.owner].short+' · ' : ''}${SHIPS[ship.type].name} · ${Math.ceil(ship.hp)} hull` : squad.length+' ships';
@@ -254,20 +340,23 @@ export function mountBattle(game,{ config,finish,exit }) {
     const compact = $('#compact-order');
     const count = squad.length;
     const brief = !count ? 'Choose a ship or wing'
+      : queueNext ? 'Queue · '+(prompts[aim] || 'Pick a waypoint or enemy')
       : aim ? `${count} · ${prompts[aim]}`
       : ship ? `${ship.name} · ${Math.ceil(ship.hp)} HP · ${order}${ship.post?' · '+postName(ship.post):''}`
       : `${wingIndex!==undefined && count<friendly?wingName(wingIndex)+' · ':''}${count} ships · ${order}`;
     if (compact.textContent!==brief) compact.textContent=brief;
-    compact.classList.toggle('targeting',!!aim);
+    compact.classList.toggle('targeting',!!aim || queueNext);
     for (const [i,row] of unitRows.entries()) {
       const u = ours[i];
       orderState(row,selected.has(u.id));
       row.disabled = !u.alive;
       row.classList.toggle('low',u.hp/u.maxHp<.3);
-      const [shield,health] = $$('i',row);
+      const [shield,health] = $$('.unit-health i',row);
       shield.style.width = Math.round(100*u.shield/Math.max(1,u.maxShield))+'%';
       health.style.width = Math.round(100*u.hp/u.maxHp)+'%';
-      const text = u.escaped ? 'Escaped' : u.alive ? names[u.order] : 'Lost';
+      const pending=orders.depth(u.id);
+      const text = u.escaped ? 'Escaped' : u.alive ? names[u.order]+(pending?' +'+pending:'') : 'Lost';
+      row.dataset.queued=String(pending);
       const small = $('small',row);
       if (small.textContent !== text) small.textContent = text;
       row.title = `${FACTIONS[u.owner].short} · ${u.name} · ${SHIPS[u.type].name} · ${Math.ceil(u.hp)}/${u.maxHp} hull · ${Math.ceil(u.shield)} shields · ${text}${u.post?' · '+postName(u.post):''}`;
@@ -296,10 +385,10 @@ export function mountBattle(game,{ config,finish,exit }) {
     abilityButton.disabled = !active;
     if (force) {
       const deploy = $('[data-act="deploy"]');
-      $('#deploy-tools').hidden=started;
+      deploy.hidden=started;
       deploy.disabled=!selected.size;
       orderState(deploy,aim==='deploy');
-      $('[data-act="reset-placement"]').hidden=!manual;
+      $('[data-act="reset-placement"]').hidden=started || !manual;
       const pause = $('#pause');
       pause.innerHTML = icon(paused?'play':'pause',17)+'<span>'+(!started?'Begin':paused?'Resume':'Pause')+'</span>'+hint('Space');
       pause.title = (!started?'Begin':paused?'Resume':'Pause')+' battle [Space]';
@@ -308,7 +397,7 @@ export function mountBattle(game,{ config,finish,exit }) {
       $('#formation').disabled = selected.size<2;
       $('.combat').classList.toggle('paused',paused);
       const cue = $('#b-hint');
-      const body = aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
+      const body = queueNext ? 'Queue · '+(prompts[aim] || 'Select a waypoint or enemy') : aim ? prompts[aim] : paused && ship?.post ? postName(ship.post)+' · '+ship.ability+' · '+ship.description : !started ? (manual ? 'Orders set. Begin when ready.' : 'Select ships, then choose a destination or enemy. Auto controls the rest.') : ship ? ship.ability+' · '+ship.description : '';
       cue.innerHTML = (paused ? `<strong>${started ? 'Paused':'Deployment'}</strong>`:'') + (body?`<span>${body}</span>`:'');
       cue.hidden = !paused && !body;
     }
@@ -326,7 +415,7 @@ export function mountBattle(game,{ config,finish,exit }) {
   }
   function delegate() {
     closePanel();
-    sim.resolve(); finishBattle();
+    orders.resolve(); finishBattle();
   }
   function options() {
     if (over) return;
@@ -362,7 +451,11 @@ export function mountBattle(game,{ config,finish,exit }) {
       case 'pause':toggle();break;
       case 'speed-menu':pickSpeed();break;
       case 'groups':editGroup();break;
+      case 'targets':targets();break;
+      case 'lesson-end':lesson?.end();status(true);break;
       case 'deploy':orderMode('deploy');break;
+      case 'queue':queue();break;
+      case 'clear-queue':clearRoute();break;
       case 'reset-placement':if(!started)game.battle(config,finish,exit);break;
       case 'distress':
         if(distressed?.alive) {
@@ -403,7 +496,7 @@ export function mountBattle(game,{ config,finish,exit }) {
     const k = event.key.toLowerCase();
     if (over) return;
     if (k===' ') { event.preventDefault(); if (!event.repeat) toggle();return; }
-    if (k==='escape' || k==='?') { if (aim) { aim='';status(true); } else options();return; }
+    if (k==='escape' || k==='?') { if (aim || queueNext) { aim='';queueNext=false;status(true); } else options();return; }
     if (k==='a' && !event.ctrlKey && !event.metaKey) wing('all');
     if (/^[1-9]$/.test(k)) {
       const n = +k-1;
@@ -415,6 +508,9 @@ export function mountBattle(game,{ config,finish,exit }) {
       } else if (groups.has(n)) wing(n);
     }
     if (event.ctrlKey || event.metaKey) return;
+    if (k==='v' && !event.repeat) targets();
+    if (k==='q' && !event.repeat) queue();
+    if (k==='backspace') {event.preventDefault();clearRoute();}
     if (k === 'e') ability();
     if (k === 'd') orderMode('deploy');
     if (k === 'home') board.home();
@@ -433,9 +529,9 @@ export function mountBattle(game,{ config,finish,exit }) {
     if (over) return;
     const dt = lastFrame ? Math.min(.1,(now-lastFrame)/1000) : 0;
     lastFrame = now;
-    if (feedbackTime && now>feedbackTime) { $('#battle-notice').className='instant-message';feedbackTime=0; }
+    if (feedbackTime && now>feedbackTime) dismissNotice();
     if (!paused && !inDialog() && dt>0) {
-      sim.step(dt*speed);
+      orders.step(dt*speed);
       board.update(sim.events);
       let changed = false;
       for (const evt of sim.events) {
@@ -451,11 +547,15 @@ export function mountBattle(game,{ config,finish,exit }) {
         if (evt.type==='capture') announce(`Relay ${String.fromCharCode(65+evt.target)} ${evt.side?'lost':'secured'}`,evt.side?'bad':'good');
       }
       if (sim.winner !== null) { finishBattle();return; }
+      if (lesson?.pauseAtContact()) {
+        paused=true;changed=true;
+        sound.play('select');
+      }
       if (prefs.autoPause && manual) {
         const risk = ours.find(u=>u.alive && u.hp/u.maxHp<.3 && !warnings.has(u.id) && u.order!=='retreat');
         if (risk) {
           warnings.add(risk.id);paused=true;changed=true;
-          $('#battle-notice').className='instant-message';feedbackTime=0;
+          dismissNotice();
           distressed=risk;
           const alarm=$('#hull-alarm');
           alarm.innerHTML=icon('alert',17)+`<b>${e(risk.name)} · ${Math.ceil(risk.hp)} hull</b> Select ${icon('right',15)}`;

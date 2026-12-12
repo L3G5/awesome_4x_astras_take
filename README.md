@@ -8,6 +8,8 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 ## First flight
 
+**To learn the ropes**, choose **Fleet battle → First contact → Flight school**. Follow the gold arrows to split off a scout, assign an escort and direct the fleet at first contact. Close the lesson strip whenever you want to take over.
+
 **For a battle in under a minute**, choose **Fleet battle → First contact → Deploy fleet**. The clock starts paused. Select a scout, send it to the relay and keep the cruiser close enough to protect it. Before starting, select ships and choose **Arrange** to place them in your blue deployment zone. Right-drag to preview a formation and set facing. Begin when ready. Try a larger battle or build both sides yourself in **Custom battle**. Skirmishes leave your campaign untouched.
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
@@ -18,12 +20,16 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | --- | --- | --- |
 | Select ships | Click a ship or card, Shift-click to toggle, drag a box | Tap a hull, roster card, wing or Fleet |
 | Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
+| Pick by name | V opens Targets, arrows browse and Enter confirms. Press C first to escort | Tap Targets to select, move, focus or escort |
+| Queue stops | Shift-right-click or Q before the next order. Backspace clears queued stops | Tap Queue for the next point or a final enemy. The × removes future stops |
 | Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap Groups to build or recall a selection |
 | Pause or resume | Space in battle | Begin, Pause or Resume |
 | Camera | Wheel to zoom, arrows to pan, Home to reset | Pinch, drag with two fingers or use camera buttons |
 | Campaign | F for a ready fleet, Space to end turn, Ctrl/Cmd + Z to undo | Tap a fleet then a world. Tap the world again for details |
 
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** shows a route’s destination and next jump, with a link to the right government for a closed border. **Victory** lists public beacons and the number of sites a rival would have to lose to interrupt its alignment.
+
+A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
 **Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. Older saves and very long order histories can have reports without a recording.
 

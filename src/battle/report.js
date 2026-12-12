@@ -1,7 +1,7 @@
 import { $, panel, button, icon, timeText, escape as e, shipArt, label, statusIcon } from '../ui/common.js';
 import { sideName } from './scenarios.js';
 import { debrief } from '../campaign/dispatches.js';
-import { captureText } from '../campaign/conflict.js';
+import { captureText, commandLabel } from '../campaign/conflict.js';
 import { playableTape } from './recording.js';
 import { watchBattle } from './watch.js';
 import { postName } from '../campaign/voyages.js';
@@ -34,7 +34,7 @@ export function battleReport(result,options = {}) {
   ].filter(Boolean).join(' ');
   const title = (result.winner === -1 ? 'Draw' : win ? 'Victory' : 'Defeat') + ' · ' + e(result.name);
   const el = panel({
-    title,eyebrow:archived ? 'Battle record' : campaign ? `Turn ${result.turn} · ${result.delegated?'Delegated':'Fleet action'}` : 'Fleet battle · After action',
+    title,eyebrow:(archived?'Battle record':campaign?'Turn '+result.turn:'Fleet battle')+' · '+commandLabel(result),
     size:'large battle-report',onBack:archived ? onBack : false,
     body:`<div class="battle-summary row wrap">
         ${statusIcon(win ? 'crown':'battle',reasons[result.reason],win ? 'gold':'muted')}

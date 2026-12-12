@@ -52,6 +52,7 @@ const paths = {
   carrier:'M4 4h5v16H4zM15 4h5v16h-5zM9 8h6m-6 8h6',
   colony:'M12 2 20 8v9l-8 5-8-5V8z M12 8v8m-4-4h8',
   fleet:'M12 2l4 10-4-2-4 2z M6 12l4 10-4-2-4 2z M18 12l4 10-4-2-4 2z',
+  route:'M3 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M7 18h8a4 4 0 0 0 0-8h-5a3 3 0 0 1 0-6h10m-3-3 3 3-3 3',
   jump:'M3 4l8 8-8 8 M11 4l8 8-8 8',move:'M3 12l18-9-9 18-1-9z',
   focus:'M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16ZM12 1v6m0 10v6M1 12h6m10 0h6m-11 0h.1',
   hold:'M5 5h14v14H5z M9 9h6v6H9z',auto:'M4 11V5h16v6m-16 2v6h16v-6M12 2v3m-4 6v2m8-2v2M10 16h4 M2 10v4m20-4v4',

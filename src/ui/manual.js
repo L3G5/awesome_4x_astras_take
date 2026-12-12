@@ -46,11 +46,14 @@ const guide = [
   ['Sensors','Your colonies and fleets see ships up to one lane away. Charted worlds reveal their flag. Survey to learn their yields. Unknown forces may intercept you outside sensor range.'],
  ]],
  ['Battles',[
+  ['Flight school','From Fleet battle, choose First contact and Flight school to practice at the central relay. Follow the gold markers at your own pace. Close the instruction strip to continue on your own.'],
   ['Plan while paused','You command the blue side. Start with all ships on Auto. Use the fleet button or a wing to select a group, or choose any hull on the map or roster. Drag a box or Shift-click for a custom selection. Orders affect only the highlighted ships.'],
   ['Arrange a deployment','Before starting, select a ship or group, choose a formation and press Arrange. Place it in the blue zone. Right-drag to set facing. An arranged group returns to Auto, ready for new orders. The reset arrow restores all starting positions and abilities.'],
   ['Command groups','Open Groups and select ships to command together. Use them once or save a numbered wing. On touch, dragging one highlighted ship moves the whole selection. Tapping a relay marker sends the formation to its center.'],
   ['Steer and attack','Click or tap open space to send the selection there. Right-click also orders a move. Drag with the right button to set facing. Click an enemy to focus fire. Escort follows a friendly ship. Attack move stops at contact. Hold defends a position. Auto delegates movement and abilities.'],
-  ['Stay alive','Blue bars are shields. Hull is the solid bar beneath them. Shields start regenerating after six seconds without damage. Asteroids block movement and shots. Rear hits hurt 25% more. Select a ship or group and trigger its ability at the right time.'],
+  ['Choose by name','Targets or V pauses for a list of ships and relays. Pick a relay to move to it, a friendly ship to select it or an enemy to focus on it. Use Escort or C first to guard a friendly ship. Arrow keys browse and Enter confirms.'],
+  ['Plan a route','Set your first destination. Hold Shift and right-click another point, or tap Queue before choosing the next point. Move and Advance can lead to another waypoint. Focus can end the route. The gold numbers show the queued stops. A new order replaces the route for selected ships. The × in the order bar clears only future stops.'],
+  ['Stay alive','Blue bars are shields. Hull is the solid bar beneath them. In tight groups, the upper arc shows shields and the lower arc shows hull. Shields start regenerating after six seconds without damage. Asteroids block movement and shots. Rear hits hurt 25% more. Select a ship or group and trigger its ability at the right time.'],
   ['Victory','Eliminate the enemy or meet the score target. A relay takes four uncontested seconds to claim, or eight if the enemy holds it. Each scores a point per second. Ties at the time limit compare remaining hull fractions.'],
   ['Retreat','Retreat sends selected ships back to their starting edge. Ships can still be hit until they escape. Surviving ships fall back to friendly space where available. With no safe fallback, they are lost. Losing a defensive battle can cost you the colony.'],
   ['Campaign continuity','Take command, watch on Auto or delegate instantly. All three run the same tactical engine. Reopening a saved encounter restarts its deployment. Watch a finished fight in its report, or open Logbook → Battle reports. Use Highlights to inspect a key moment. Skirmishes leave your campaign untouched.'],
@@ -63,7 +66,7 @@ const guide = [
  ]],
  ['Controls',[
   ['Galaxy','Drag the map to pan and scroll or pinch to zoom. Use Home to center the capital, Tab to cycle visible controls, F to select the next ready fleet and Space to end the turn. Ctrl or Cmd + Z undoes a recent command. A battle or end of turn locks earlier orders.'],
-  ['Fleet battle','Space pauses. D arranges a deployment. A selects all. 1–9 recall groups. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X orders an attack move, H holds, E uses abilities and R regroups. Press Escape for battle options.'],
+  ['Fleet battle','Space pauses. D arranges a deployment. A selects all. 1–9 recall groups. Shift-click toggles ships. Ctrl + a number sets a group for this battle. M moves, X advances, T focuses, C escorts, V lists targets, H holds, E uses abilities and R regroups. Q queues the next order and Backspace clears waypoints. Press Escape for battle options.'],
   ['On a phone','Tap a ship or use the ship roster if targets overlap. Tap empty space to move. Use two fingers to pan and pinch to zoom. Tap the minimap when zoomed in to move the camera. The full map button recenters the view. Landscape gives a wider field.'],
  ]],
 ];

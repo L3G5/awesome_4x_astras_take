@@ -104,6 +104,18 @@ export function captureText(result) {
   return owner ? FACTIONS[owner].short + ' lost the colony' : 'Colony lost';
 }
 
+// Older saves may lack recordings. Guard those without changing the outcome
+// format or treating a replay of delegated orders as a new manual battle.
+export function commandLabel(result) {
+  if(result.unattended) return 'Delegated in Settings';
+  if(result.delegated) return 'Delegated';
+  const inputs=result.replay?.inputs;
+  if(Array.isArray(inputs)) {
+    if(!inputs.length) return 'Captains on Auto';
+    if(inputs.some(i=>i?.command==='delegate')) return 'Shared command';
+  }
+  return 'Manual';
+}
 export function describeBattle(config,simulation) {
   const ships = simulation.ships.map(unit=>({
     uid:unit.uid, fleet:unit.fleet, name:unit.name, type:unit.type, side:unit.side,...(unit.post?{post:unit.post}:{}),

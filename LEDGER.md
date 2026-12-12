@@ -22,9 +22,12 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Connect admiral and crew stories to persistent places, ships and the end of a campaign.
 - [ ] Recheck mobile command, accessibility, save continuity, critical warnings and economics.
 - [x] Test third-party campaigns and strategic decisions after the opening.
-- [ ] Add multi-step tactical orders for fleet and individual command.
+- [x] Add multi-step tactical orders for fleet and individual command.
+- [x] Make individual targets and relay orders accessible by name and keyboard.
+- [ ] Measure repeated travel, then streamline long journeys without spending orders by surprise.
+- [ ] Add an independent patrol with branching choices, surviving ships and a final test of command.
 - [x] Verify a colony comparison, itinerary, pact warnings and voyage records across saves.
-- [ ] Give players a hands-on way to learn tactical command.
+- [x] Give players a hands-on way to learn tactical command.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -62,3 +65,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 16:54 — Tested permanent service entries for a decorated ship, from the date of appointment through its loss. Added a shortcut to compare the right buildings from the Admiral panel. Isolated portrait map controls in their own strip so the camera can never cover the next destination.
 - 16:57 — The 648-campaign conflict sweep reached 4,883 player-visible encounters. All 19 visitor recalls passed and no fallback preview pointed to a closed border. Fixed a lost notification after consecutive defenses. Restoring a game in the middle of the second battle now keeps both results.
 - 17:00 — Local production checks passed 15 Chromium journeys and 63 Node tests, including ten waypoint prototype checks. Added four saved checkpoints to browser tests and linting to catch incorrect name references before a release. The WebKit test browser downloaded here, but several of its host libraries are unavailable. Added a GitHub runner per browser to verify Chromium, Firefox and WebKit before deployment.
+- 17:07 — [0.3.0 deployed from 6057440](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49001177930) and passed live Chrome verification. The 15 journeys ran on Chromium, Firefox and WebKit before deployment. Connected the [waypoint prototype](work/orders/) to the battle screen and tested a group route with individual exceptions. Helm is checking the UI. Critique is examining repeat strategic travel in work/routes/. Campaign is exploring an optional, self-contained three-battle patrol in work/patrol/.
+- 17:14 — [Queue review](work/orders/review/) reproduced a destructive tap on narrow screens. Adding a waypoint moved Clear to where Queue used to be. Anchored the controls, corrected labels on merged ship routes and repaired the replay layout at 320 pixels.
+- 17:21 — First contact now offers Flight school. It watches the actual simulation for a scout order, engine boost, escort and fleet command, and pauses for the first exchange. The Targets list offers keyboard and touch selection by name. All four new browser journeys passed. Verified the queue placement across 11 phone layouts and adjusted notices away from the initial enemy line. Battle records now distinguish hands-on command, a handoff and Auto. Began testing diplomacy choices in work/treaties/.
+- 17:22 — All 22 Chromium browser journeys, lint, the Node suites and native simulator checks passed locally for 0.4.0. The unavailable self-escort row is now dimmed and marked Selected. Starting a frame timing review for 1×, 4× and paused play in work/performance/.

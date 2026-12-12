@@ -11,7 +11,7 @@ import { standings } from '../campaign/turns.js';
 import { TYPES } from '../../work/helm/helm.js';
 import { arenaPreview, lineUp } from '../battle/lobby.js';
 import { ordersText } from '../battle/scenarios.js';
-import { encounter, refuge, captureText } from '../campaign/conflict.js';
+import { encounter, refuge, captureText, commandLabel } from '../campaign/conflict.js';
 import './panels.css';
 
 const back = (title='Back')=>button('close-panel',title,'back','ghost');
@@ -346,7 +346,7 @@ export function logbook(s,tab='history') {
   const rows = report ? s.battles.map((entry,i)=>
     `<button class="dispatch" data-act="record/${i}"><span class="tiny">${pad(entry.turn)}</span>${icon('battle',16)}
       <span class="grow"><b class="${entry.winner===-1?'muted':entry.ourVictory?'cyan':'red'}">${entry.winner===-1?'Draw':entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
-      <p>${FACTIONS[entry.enemy].name} · ${entry.unattended?'Delegated in Settings':entry.delegated?'Delegated':'Manual'}${entry.captured?' · '+captureText(entry):''}</p></span>${icon('right',16)}</button>`) :
+      <p>${FACTIONS[entry.enemy].name} · ${commandLabel(entry)}${entry.captured?' · '+captureText(entry):''}</p></span>${icon('right',16)}</button>`) :
     s.history.map(entry=>{
       const to=entry.world;
       const act=s.victory?'':Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='voyage'?'voyage':entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
