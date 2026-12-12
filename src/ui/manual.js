@@ -99,8 +99,10 @@ export function manual(index = 0,back = null) {
       <p class="tiny">${t.maxHp} hull · ${t.maxShield} shield · ${t.range} range</p><p><span class="gold">${t.ability}.</span> ${t.description}</p></div></article>`;
   }).join('');
   const body = sections ? sections.map(([title,text])=>`<article><h4>${title}</h4><p>${text}</p></article>`).join('') : ships;
-  const scenarios=index===0 && !back && !document.body.hasAttribute('data-exercise') ?
-    button('scenarios','Try a campaign scenario','campaign','accent'):'';
+  const intro=index===0 && !back && !document.body.hasAttribute('data-exercise');
+  const film=intro && !$('#portable-source')?
+    `<a href="./Seraph.mp4" class="btn" target="_blank" rel="noopener" aria-label="Watch turn one, 1 minute 8 seconds, opens a video in a new tab">${icon('play',17)} Watch turn one · 1:08</a>`:'';
+  const scenarios=intro?`<div class="guide-starts">${button('scenarios','Try a campaign scenario','campaign','accent')}${film}</div>`:'';
   const el = panel({ title:'Field guide',eyebrow:'Asterion · Broken Tide',size:'medium guide',onBack:back,
     body:`<nav>${guide.map(([title],i)=>button('guide-page/'+i,title,null,'small '+(index===i?'chosen':'ghost'))).join('')}</nav><section>${scenarios+body}</section>`,
     foot:button('close-panel','Close') + (index < guide.length - 1 ? button('guide-page/'+(index+1),guide[index+1][0]+icon('right',16),null,'primary') : '') });

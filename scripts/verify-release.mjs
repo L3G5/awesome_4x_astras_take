@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { readFile } from 'node:fs/promises';
@@ -23,6 +24,11 @@ for (let attempt=0;attempt<12;attempt++) {
     const script = home.match(/<script[^>]* src="([^"]+)"/)?.[1];
     assert.ok(script?.startsWith('./assets/'));
     const js = await (await read(script)).text();
+    const film=await read('Seraph.mp4');
+    assert.match(film.headers.get('content-type')||'',/^video\/mp4/);
+    const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+    assert.equal(digest(Buffer.from(await film.arrayBuffer())),digest(await readFile(new URL('../public/Seraph.mp4',import.meta.url))));
+    console.log('First turn video matches the release');
     const archive=unzipSync(new Uint8Array(await (await read('Asterion.zip')).arrayBuffer()));
     assert.deepEqual(Object.keys(archive),['Asterion.html']);
     const document=Buffer.from(archive['Asterion.html']).toString('utf8');

@@ -47,7 +47,10 @@ test('the PC download plays offline, transfers a campaign in both directions and
   await local.route(/^https?:/,route=>route.abort('internetdisconnected'));
   if(browserName!=='webkit') await context.setOffline(true);
   await local.goto(pathToFileURL(file).href);
-  await use(local,'settings');
+  await use(local,'guide');
+  await expect(act(local,'scenarios')).toBeVisible();
+  await expect(local.locator('a[href$=".mp4"]')).toHaveCount(0);
+  await use(local,'close-panel','settings');
   await expect(local.locator('dialog')).toContainText('PC edition');
   await use(local,'close-panel','new','scenarios','briefing/kharos','scenario-play/kharos');
   await use(local,'diplomacy','deal/1/endTrade','close-panel','end-turn','end-turn','end-turn','end-turn');
@@ -81,4 +84,17 @@ test('the PC download plays offline, transfers a campaign in both directions and
   await importSave(page,await copy.path());
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('tide.campaign')))).toEqual(combat);
   expect(errors).toEqual([]);
+});
+test('First steps links the optional video without loading it into the game',async({page})=>{
+  const movies=[];
+  page.on('request',request=>{ if(request.url().includes('Seraph.mp4'))movies.push(request.url()); });
+  await page.goto('./');
+  await use(page,'guide');
+  const film=page.locator('a[href="./Seraph.mp4"]');
+  await expect(film).toBeInViewport();
+  await expect(film).toHaveAttribute('target','_blank');
+  await expect(film).toHaveAccessibleName(/Watch turn one/);
+  await use(page,'scenarios','close-panel','close-panel','new','start');
+  await expect(act(page,'end-turn')).toBeVisible();
+  expect(movies).toEqual([]);
 });

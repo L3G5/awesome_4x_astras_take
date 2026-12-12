@@ -1,6 +1,6 @@
 # Asterion · Broken Tide
 
-[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Download for PC](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Design review](docs/design-review.md) · [Ledger](LEDGER.md)
+[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Watch turn one · 1:08](https://l3g5.github.io/awesome_4x_astras_take/Seraph.mp4) · [Download for PC](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Design review](docs/design-review.md) · [Ledger](LEDGER.md)
 
 Lead the Concord through a 40-turn race across 29 star systems. Build ships, choose a colony charter, negotiate passage and send expeditions through the tide gates. If a fight breaks out, take command in real time, pause to issue orders or hand the battle to your captains. Your named ships keep their hull damage, kills and service history.
 
@@ -9,6 +9,8 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 **Play offline on PC.** Unzip [Asterion.zip](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) and open `Asterion.html` in a desktop browser. It includes the game, art, fonts, sound synthesis and three generations of the tactical simulator. Saved campaigns → Load file brings a web campaign with you. Export your progress before moving or replacing the file. A local file and a website generally have separate browser storage.
 
 ## First flight
+
+[Watch Mara’s first turn](https://l3g5.github.io/awesome_4x_astras_take/Seraph.mp4) with captions and game audio. Jump to 0:06 for jobs, 0:17 for fleet support, 0:24 for deployment or 0:52 for the battle report and a personal voyage. The web game links this optional clip in **Field guide → First steps**. It plays separately and adds no video download to the game or its offline edition.
 
 **To learn the ropes**, open [Flight school](https://l3g5.github.io/awesome_4x_astras_take/#learn) from Fleet battle → First contact. Follow the gold arrows to split off a scout, assign an escort and direct the fleet at first contact. If Daybreak’s hull alarm goes off after you focus the fleet, choose the alert and try **Auto**. That ship’s captain can take cover while the others stay on target. Close the lesson strip whenever you want to take over.
 

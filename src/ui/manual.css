@@ -19,3 +19,6 @@
 .pc-edition .btn{min-height:40px;flex:none;text-decoration:none}
 .pc-edition .btn .ico{color:inherit;margin:0}
 @media(max-width:410px){.pc-edition{flex-wrap:wrap;gap:9px}}
+.guide-starts{display:flex;flex-wrap:wrap;gap:9px}
+.guide-starts .btn{flex:1 0 224px;text-decoration:none;min-height:42px}
+@media(max-width:360px){.guide-starts .btn{padding-inline:8px;font-size:13px}}
