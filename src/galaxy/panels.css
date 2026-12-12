@@ -373,3 +373,26 @@ button.world-memory:hover{background:#65caef11}
  .support-picker .panel-foot{flex-direction:column;align-items:center}
  .support-picker .panel-foot .push{margin:0}
 }
+.site-summary{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.site-summary .site-world{width:100%}
+.completion{display:flex;gap:5px;align-items:center;color:var(--green);font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.completion .ico{flex:none}
+button.completion{align-self:start;max-width:100%;min-height:30px;padding-inline:5px 7px;border-radius:4px;background:#74ffe70b;color:var(--cyan)}
+button.completion:hover{background:#74ffe71b;color:var(--sand)}
+.nav-count{position:absolute;top:5px;right:max(2px,calc(50% - 25px));background:#092936;color:var(--cyan);border:1px solid #508a9c;border-radius:10px;padding:1px 4px;font:500 11px/1.15 var(--mono)}
+@media(max-width:700px){
+ .site-summary{gap:6px}
+ .completion{font-size:11px}
+ .nav-count{top:0;padding:1px 3px;right:4%;font-size:10px}
+}
+@media(max-width:380px){
+ .colonies .panel-head .eyebrow{font-size:9px;letter-spacing:.06em}
+}
+.voyage-targets .option-row .grow{min-width:0;overflow-wrap:anywhere}
+.voyage-targets .candidate-record{font-size:13px;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.voyage-targets .candidate-record b{font-weight:600}
+@media(max-width:460px){
+ .voyage-targets .option-row{padding:9px 8px;gap:9px}
+ .voyage-targets .option-row .ship-art{width:45px}
+ .voyage-targets .candidate-record{font-size:12px;gap:4px 7px}
+}

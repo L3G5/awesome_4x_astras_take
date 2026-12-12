@@ -90,9 +90,9 @@
 }
 @media(max-width:479px){
  .site.registry-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 8px}
- .site-world{grid-row:span 2}
+ .site-summary{grid-row:span 2}
  .site-jobs{flex-direction:row;gap:3px;min-height:34px}
- .site-jobs span:nth-child(2){display:none}
+ .site-jobs:not(.prioritized) span:nth-child(2),.site-jobs.prioritized small{display:none}
  .site-actions{max-width:none}
 }
 @media(max-width:360px){

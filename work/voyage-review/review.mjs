@@ -8,7 +8,10 @@ import {perform} from '../../src/campaign/actions.js'
 import {autoConflict,vessel} from '../../src/campaign/conflict.js'
 import {dismissReport,endTurn,victoryCheck} from '../../src/campaign/turns.js'
 import {voyageStatus,candidates} from '../../src/campaign/voyages.js'
-import {closingLine,distinction} from './memory.mjs'
+import {writeFileSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
+import {closingLine} from '../../src/campaign/voyages.js'
+import {distinction} from './memory.mjs'
 
 await initHelm()
 const save=s=>assertCampaign(JSON.parse(JSON.stringify(s)))
@@ -70,6 +73,9 @@ function branch(id) {
   return save(s)
 }
 const endings=[1,2,3].map(branch)
+if(process.argv.includes('--save-endings')) {
+  writeFileSync(new URL('./endings.json.gz',import.meta.url),gzipSync(JSON.stringify(endings)))
+}
 for(const s of endings) {
   const {v,lost}=voyageStatus(s)
   console.log(v.name,s.victory,{lost,events:v.events,postedReports:s.battles.filter(b=>b.ships.some(u=>u.post)).length},closingLine(s))

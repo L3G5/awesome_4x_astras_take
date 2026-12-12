@@ -45,8 +45,10 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Resolve stalled routes in large formations, verify replay compatibility and check placements near rocks.
 - [x] Preview a two-way shortcut with a real strategic cost and test its effect on campaigns.
 - [x] Make it easy to start a specific battle from a link and to share a fleet setup.
-- [ ] Give Colonies and the Logbook a current-turn completion list with receiving fleet names.
-- [ ] Show the service behind each appointment, correct promotion text and remember the ship in the ending.
+- [x] Give Colonies and the Logbook a current-turn completion list with receiving fleet names.
+- [x] Show the service behind each appointment, correct promotion text and remember the ship in the ending.
+- [ ] Preserve named campaign checkpoints separately from autosave and keep file import and export available.
+- [ ] Review group selection in a busy fight and the campaign UI on smaller laptops.
 - [ ] Include real gameplay screenshots and a concise design retrospective with the release.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
@@ -144,3 +146,8 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 19:53 — All 288 linked custom matchups reproduced the chosen deployment and seed. New link checks passed locally on Chrome, Firefox and WebKit. An existing campaign still requires confirmation to replace. A one-tap link during a campaign leaves it in progress. Verified all 18 WebAssembly checks, the native binary and matching Node and browser results on two sizes.
 - 19:56 — All 57 local Chromium journeys passed with engine 3, archived replays and sharing. Verified that the share dialog keeps the current fleet order and returns to the same custom setup when clipboard access is unavailable.
 - 19:59 — [0.14.0 from 7586c60 deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49018340349). All 53 checks passed on three browser engines before deployment and in Chrome on the public site.
+- 19:57 — Added completion counts and links on Colonies. The new ship link follows a split or rename, including for a ship recruited at a discovery. The original text retains the destination at launch. On the turn-17 save the new frigate Bastion 2 now goes directly to Corona 2. Small displays keep a priority visible on full colonies.
+- 20:01 — Updated service points and scout movement text. Added condition and kills to the voyage appointment list, projected extra workers for the Shipwrights’ quarter and personal endings for ships and occupied worlds. Replayed the three branches after Seraph. Peregrine survived the capture of Kharos with 106 hull. Daybreak and Sparrow were lost in different outcomes.
+- 20:03 — The six affected colony and voyage journeys and the new epilogue check passed locally in all three browsers. Started all 59 Chromium checks. Helm is checking group commands in work/orders-review/ and Critique is reviewing smaller laptops and text scaling in work/display-review/.
+- 20:06 — All 59 local Chromium checks passed with ship dispatches and epilogues.
+- 20:13 — [0.15.0 from 36f407b deployed and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49019450083). All 57 browser checks passed in three engines and again on public Pages. Deployment verification also checked the bytes of all three simulator versions.

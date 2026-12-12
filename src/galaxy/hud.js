@@ -3,7 +3,7 @@ import { jobLink } from './jobs.js';
 import { bestIncomeColony } from '../campaign/employment.js';
 import { offers, publicLane } from '../campaign/passage.js';
 import { voyageStatus, postName } from '../campaign/voyages.js';
-import { debrief } from '../campaign/dispatches.js';
+import { debrief, completions } from '../campaign/dispatches.js';
 import { itinerary } from '../campaign/planning.js';
 import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../campaign/networks.js';
 import { wordmark } from '../ui/icons.js';
@@ -33,10 +33,11 @@ export function navigation(s) {
   const posted=voyage.ready || (!voyage.v && s.turn>=2);
   const war = s.factions.some(o=>o.id && !o.eliminated && hostile(s,0,o.id));
   const unread = debrief(s)?.unread || s.history.some(entry=>entry.turn===s.turn && ['battle','warning','diplomacy'].includes(entry.kind));
-  const nav = (act,text,glyph,hot=false)=>`<button data-act="${act}" class="nav-item ${hot?'marked':''}" title="${text}">${icon(glyph,22)}<span>${text}</span></button>`;
+  const builds=completions(s).length;
+  const nav = (act,text,glyph,hot=false,count=0)=>`<button data-act="${act}" class="nav-item ${hot?'marked':''}" title="${text}${count?' · '+count+' finished this turn':''}">${icon(glyph,22)}<span>${text}</span>${count?'<b class="nav-count" aria-label="'+count+' finished this turn">'+count+'</b>':''}</button>`;
   return `<button class="officer ${rank||posted?'marked':''}" data-act="rank" aria-label="Admiral · ${e(ADMIRALS[a.id].name)}" title="${e(ADMIRALS[a.id].name)} · ${a.xp} XP${rank?' · Promotion ready':''}">
     ${portrait(a.id)}<span>${rank?'Promote':posted?'Voyage':'Admiral'}</span></button>
-    ${nav('colonies','Colonies','orbit')}
+    ${nav('colonies','Colonies','orbit',false,builds)}
     ${nav('fleets','Fleets','fleet')}
     ${nav('research','Research','science',!f.research && f.tech.length < Object.keys(TECH).length)}
     ${nav('diplomacy','Diplomacy','diplomacy',war)}

@@ -32,3 +32,6 @@ A signal can start the same relationship. With Tess on seed `15`, send Wayfarer 
 ## Reproduce
 
 Run `node work/voyage-review/review.mjs` and `node --test tests/voyages.test.js` from the project root. The three endings use Commander, ASTERION, the same [push policy](../balance/style.mjs) after appointment and delegated combat. The policy reacts to changing conditions. These are scripted examples of different outcomes. They cannot establish a best recipient.
+## Integrated follow-up
+
+The game now shows a crew's hull, kills and stars in the appointment decision. Its ending uses the stored service events for a loss and a ship's final hull only when it took part in the confirmed capture. The three outcomes in the table reproduced under the new movement rules. Run `node work/voyage-review/review.mjs --save-endings` to refresh [the completed campaigns](endings.json.gz). [Browser checks](../../tests/strategic.spec.js) return to the victory and defeat panels after loading them.

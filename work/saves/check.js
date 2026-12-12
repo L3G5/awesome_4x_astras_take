@@ -197,7 +197,9 @@ export function assertCampaign(s) {
     && list(a.perks, (k, i) => a.xp >= RANKS[i].xp && RANKS[i].choices.some(c => c.id === k), 0, RANKS.length)
     && list(a.deeds, d => dated(d) && int(d.amount) && text(d.deed)), 'The admiral record is incomplete.')
   checkVoyage(s,world)
-  check(list(s.history, e => dated(e) && text(e.kind) && text(e.text)), 'The campaign log is incomplete.')
+  check(list(s.history, e => dated(e) && text(e.kind) && text(e.text)
+    && (e.project === undefined || (e.kind === 'build' && text(e.project) && Object.hasOwn(CATALOG,e.project)))
+    && (e.ship === undefined || (['event','build'].includes(e.kind) && int(e.ship,1,s.serial-1)))), 'The campaign log is incomplete.')
   check(Array.isArray(s.battles), 'The battle archive is missing.')
   for (const battle of s.battles) checkReport(battle, world, s.turn)
   if (s.report !== null) {

@@ -41,9 +41,15 @@ export function victoryCheck(s,end = false) {
 
 function finishBuilding(s,w,{key}) {
   const id = w.owner;
-  if (SHIPS[key]) launch(s,id,w.id,makeShip(s,key));
+  const ship=SHIPS[key] && makeShip(s,key);
+  const team=ship && launch(s,id,w.id,ship);
   if (!id) {
-    log(s,`${w.name} completed ${CATALOG[key].name}.`,'build',w.id);
+    const line=ship ? w.name+' launched the '+SHIPS[key].name.toLowerCase()+' '+ship.name+
+      (team.ships.length>1?' into '+team.name: ' as an independent fleet')+'.' :
+      w.name+' completed '+CATALOG[key].name+'.';
+    const entry=log(s,line,'build',w.id);
+    entry.project=key;
+    if(ship) entry.ship=ship.uid;
     if (key === 'beacon') gainXP(s,2,`Lit a beacon on ${w.name}`,w.id);
   }
   if (key === 'beacon') {

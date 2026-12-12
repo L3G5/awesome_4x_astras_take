@@ -3,9 +3,9 @@ import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipA
 import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
 import { fleetOf, at, navy, owned, stats, pactYield, forecast, workTurns, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
 import { changeInOutput } from './jobs.js';
-import { voyageStatus, candidates, postName, MILESTONES } from '../campaign/voyages.js';
+import { voyageStatus, candidates, postName, MILESTONES, closingLine } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
-import { debrief } from '../campaign/dispatches.js';
+import { debrief, findCrew } from '../campaign/dispatches.js';
 import { previewTravel } from '../../work/routes/travel.js';
 import { itinerary } from '../campaign/planning.js';
 import { watchBoard } from './watch.js';
@@ -197,7 +197,12 @@ export function voyage(s) {
     <p class="quote">${route.coda}</p>${career(s)}</div>`:'';
   const targetRows=targets.map(item=>`<button class="option-row" data-act="appoint/${item.id}">
       ${route.kind==='ship'?shipArt(item.type):planetArt(item.type)}
-      <div class="grow"><h4>${e(item.name)}</h4><p>${e(item.detail)}</p></div>${icon('right',16)}</button>`).join('');
+      <div class="grow"><h4>${e(item.name)} ${item.stars?'<span class="gold">'+'★'.repeat(item.stars)+'</span>':''}</h4>
+      <p>${e(item.detail)}</p>
+      ${route.kind==='ship'?`<div class="candidate-record">
+        <b class="${item.hp/item.maxHp<.4?'red':'cyan'}">${item.hp}/${item.maxHp} hull</b>
+        <span>${qty(item.kills,'kill')}</span>
+      </div>`:item.workers!=null?`<small class="cyan">+${qty(item.workers,'worker')} · +3 construction</small>`:''}</div>${icon('right',16)}</button>`).join('');
   const assignment=ready?`<p class="lead">${route.story}</p><div class="box">
       <h4 class="gold">${route.post}</h4><p>${route.reward}</p></div>
       ${label('Choose a '+(route.kind==='ship'?'ship':'colony'),'Permanent')}
@@ -285,7 +290,7 @@ export function manage(s,id) {
         <input type="checkbox" value="${u.uid}" aria-label="Detach ${e(u.name)}" ${f.ships.length===1?'disabled':''}>
         ${shipArt(u.type)}
         <div class="grow"><h4>${e(u.name)} <span class="gold">${'★'.repeat(stars(u))}</span> ${tool('rename/'+id+'/'+u.uid,'edit','Rename '+u.name,'small')}</h4>
-          <p>${SHIPS[u.type].name} · ${qty(u.veterancy,'battle')} · ${qty(u.kills,'kill')}</p>${u.post?`<small class="gold">${icon('star',13)} ${postName(u.post)}</small>`:''}</div>
+          <p>${SHIPS[u.type].name} · ${qty(u.veterancy,'service point')} · ${qty(u.kills,'kill')}</p>${u.post?`<small class="gold">${icon('star',13)} ${postName(u.post)}</small>`:''}</div>
         <div class="health"><span>${u.hp} / ${TYPES[u.type].maxHp}</span>${bar(u.hp,TYPES[u.type].maxHp,health(u)<.4?'var(--red)':'var(--cyan)')}</div>
       </div>`).join('')}</div>
       ${others.length ? label('Combine fleets')+others.map(o=>`<div class="spread"><p>${e(o.name)} · ${qty(o.ships.length,'ship')}</p>
@@ -382,9 +387,9 @@ export function logbook(s,tab='history') {
       <span class="grow"><b class="${entry.winner===-1?'muted':entry.ourVictory?'cyan':'red'}">${entry.winner===-1?'Draw':entry.ourVictory?'Victory':'Defeat'} · ${e(entry.name)}</b>
       <p>${FACTIONS[entry.enemy].name} · ${commandLabel(entry)}${entry.captured?' · '+captureText(entry):''}</p></span>${icon('right',16)}</button>`) :
     s.history.map(entry=>{
-      const to=entry.world;
-      const act=s.victory?'':Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='voyage'?'voyage':entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
-      return `<button class="dispatch" ${act?'data-act="'+act+'"':'disabled'}><span class="tiny">${pad(entry.turn)}</span>
+      const to=entry.world, crew=findCrew(s,entry);
+      const act=s.victory?'':crew?'fleet/'+crew.team.id:Number.isInteger(to) && known(s,to)?'goto/'+to : entry.kind==='voyage'?'voyage':entry.kind==='research'?'research':entry.kind==='rank'?'rank':entry.kind==='diplomacy'?'diplomacy':'';
+      return `<button class="dispatch" ${crew && !s.victory?'title="Locate '+e(crew.team.name)+'"':''} ${act?'data-act="'+act+'"':'disabled'}><span class="tiny">${pad(entry.turn)}</span>
         ${icon(symbols[entry.kind]||'journal',16)}<span class="grow">${e(entry.text)}</span>${act?icon('right',16):''}</button>`;
     });
   panel({title:'Logbook',eyebrow:'Concord archives',size:'medium',onBack:s.victory?()=>victory(s):null,
@@ -435,7 +440,7 @@ export function victory(s) {
   const finalAction=s.battles[0], notice=debrief(s);
   const memoir=voyageStatus(s);
   const epilogue=ended && memoir.complete ? `<article class="box"><h4 class="gold">${memoir.story.title} · ${e(memoir.name)}</h4>
-    <p>${memoir.route.coda}</p>${career(s,true)}</article>` : '';
+    <p class="epilogue">${e(closingLine(s))}</p>${career(s,true)}</article>` : '';
   const endingArt=ended ? vignette(ended.reason==='Dominion'?3:ended.reason==='Alignment'?4:5,'voyages',
     ended.winner===-1?'Turn '+ended.turn:FACTIONS[ended.winner].name+' · Turn '+ended.turn):'';
   const subtitle = ended ? (ended.winner===-1?'No empire remained.':ended.reason==='Concord defeated'?`On turn ${s.turn}, the Concord lost its last foothold in the Reach.`:`${FACTIONS[ended.winner].name} achieved ${ended.reason} on turn ${s.turn}.`) : '';

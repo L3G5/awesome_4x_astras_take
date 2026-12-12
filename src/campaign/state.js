@@ -42,8 +42,10 @@ export function repairAmount(s,id,w,team=null) {
 }
 
 export function log(s, text, kind = 'news', world = null) {
-  s.history.unshift({ turn:s.turn,text,kind,world });
+  const entry={turn:s.turn,text,kind,world};
+  s.history.unshift(entry);
   s.history.length = Math.min(s.history.length, 160);
+  return entry;
 }
 
 export function gainXP(s, amount, deed, world = null) {

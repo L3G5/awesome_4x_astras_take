@@ -233,9 +233,16 @@ test.describe('Personal voyages',()=>{
   test('a promise follows a renamed ship into its own fleet and survives a reload',async({page})=>{
     await choose(page,'new','start','rank','voyage','promise/0','close-panel',world(page,3),'jump/1/3','simulate','after');
     await page.reload();
-    await choose(page,'continue','rank','voyage','appoint/1');
+    await choose(page,'continue','rank','voyage');
+    await expect(act(page,'appoint/1')).toContainText('150/150 hull');
+    await expect(act(page,'appoint/1')).toContainText('2 kills');
+    await expect(act(page,'appoint/2')).toContainText('10/150 hull');
+    await expect(act(page,'appoint/2')).toContainText('1 kill');
+    await choose(page,'appoint/1');
     await expect(page.locator('dialog[open]')).toContainText('Peregrine · Keeper’s shield');
-    await choose(page,'close-panel','fleets','manage/1','rename/1/1');
+    await choose(page,'close-panel','fleets','manage/1');
+    await expect(page.locator('.fleet-manager .registry-row').first()).toContainText('1 service point');
+    await choose(page,'rename/1/1');
     await page.locator('#new-name').fill('Lamp of Solace');
     await choose(page,'name/1/1',page.getByRole('checkbox',{name:'Detach Lamp of Solace'}),'detach/1');
     const campaign=await state(page);

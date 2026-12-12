@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initHelm, createBattleSync } from '../work/helm/helm.js';
 import { assertCampaign } from '../work/saves/check.js';
-import { voyageStatus, candidates } from '../src/campaign/voyages.js';
+import { voyageStatus, candidates, closingLine } from '../src/campaign/voyages.js';
 import { createCampaign, fleetOf, repairAmount, garrison, output, stats } from '../src/campaign/state.js';
 import { perform } from '../src/campaign/actions.js';
 import { vessel, encounter, autoConflict } from '../src/campaign/conflict.js';
@@ -217,6 +217,7 @@ test('Wanderer’s last stand is retained after the battle leaves the archive',(
   s.battles.length=0;
   const copy=restored(s);
   assert.equal(voyageStatus(copy).lost,true);
+  assert.match(closingLine(copy),/stamped the name Wanderer/);
   assert.deepEqual(copy.admiral.voyage.events,[
     {turn:4,kind:'appointed',world:0},{turn:4,kind:'lost',world:3},
   ]);
@@ -225,4 +226,5 @@ test('Wanderer’s last stand is retained after the battle leaves the archive',(
   assert.throws(()=>assertCampaign(bad),/service record/);
   delete copy.admiral.voyage.events;
   assert.equal(voyageStatus(restored(copy)).name,'Wanderer');
+  assert.equal(closingLine(copy),voyageStatus(copy).route.coda);
 });

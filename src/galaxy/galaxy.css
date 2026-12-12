@@ -494,5 +494,5 @@ body[data-screen=map]>#toast{top:auto;bottom:119px;left:calc(50% - 106px);max-wi
 @media(max-width:350px){.chart-legend .key-flag svg{display:none}}
 /* Leave room for system-enlarged text in the scrolling phone toolbar. */
 @media(max-width:860px) and (orientation:portrait){
- #map-nav .nav-item,#map-nav .officer{min-width:max-content;padding-inline:5px}
+ #map-nav .nav-item,#map-nav .officer{min-width:max-content;padding-inline:clamp(2px,calc(5vw - 17px),5px)}
 }

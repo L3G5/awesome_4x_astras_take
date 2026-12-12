@@ -11,3 +11,18 @@ export function debrief(s) {
     lost.length?lost.join(' and ')+' lost':minor.length+(minor.length===1?' defense':' defenses')+' delegated';
   return {turn:phaseTurn,minor,lost,brief,unread:minor.some(r=>!r.read)};
 }
+// A ship can join another fleet or change its name between launch and a
+// visit to the Logbook. Lost or settled ships link back to the origin.
+export function findCrew(s,entry) {
+  if(!Number.isSafeInteger(entry?.ship)) return null;
+  for(const team of s.fleets) {
+    if(team.owner!==0) continue;
+    const ship=team.ships.find(u=>u.uid===entry.ship);
+    if(ship) return {team,ship};
+  }
+  return null;
+}
+
+export function completions(s) {
+  return s.history.filter(entry=>entry.kind==='build' && entry.turn===s.turn && Number.isInteger(entry.world));
+}

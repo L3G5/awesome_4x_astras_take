@@ -117,10 +117,13 @@ function discovery(s,w,choice,id) {
   if (reason) return fail(reason);
   const f = s.factions[id], event = DISCOVERIES[w.event], [label,,effect] = event.choices[choice];
   for (const key of ['credits','ore','science']) f[key] += effect[key] || 0;
+  let arrival='', newCrew=null;
   if (effect.ship) {
     const ship = makeShip(s,effect.ship);
     if (effect.veteran) ship.veterancy = 2;
-    launch(s,id,w.id,ship);
+    const team=launch(s,id,w.id,ship);
+    arrival=ship.name+(team.ships.length>1?' joined '+team.name+'.':' formed a new fleet.');
+    newCrew=ship.uid;
   }
   if (effect.people) {
     const home=owned(s,id).sort((a,b)=>b.pop-a.pop)[0];
@@ -141,9 +144,10 @@ function discovery(s,w,choice,id) {
   w.event = null;
   if (id === PLAYER) {
     gainXP(s,2,`${event.name} · ${label}`,w.id);
-    log(s,`${w.name} · ${event.name} · ${label}`,'event',w.id);
+    const entry=log(s,`${w.name} · ${event.name} · ${label}`+(arrival?'. '+arrival:''),'event',w.id);
+    if(newCrew) entry.ship=newCrew;
   }
-  return success(label + '. Signal resolved.');
+  return success(label+'. '+(arrival||'Signal resolved.'));
 }
 
 export function perform(s,action,id = 0) {

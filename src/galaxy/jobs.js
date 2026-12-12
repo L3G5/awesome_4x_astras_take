@@ -43,7 +43,7 @@ export function jobLink(w,outlook,inList=false) {
   const full=w.pop>=POP_LIMIT;
   const step=full?'Full':'+1 in '+turns(outlook.turns);
   const focus=FOCUS[current(w).focus];
-  return `<button class="job-link${inList?' site-jobs':''}" data-act="jobs/${w.id}" aria-label="${e(w.name)} jobs · ${focus} · ${w.pop} people · ${step}">
+  return `<button class="job-link${inList?' site-jobs'+(full && current(w).focus!=='balanced'?' prioritized':''):''}" data-act="jobs/${w.id}" aria-label="${e(w.name)} jobs · ${focus} · ${w.pop} people · ${step}">
     <span>${icon('pop',17)}<b>${inList?w.pop+' · Jobs':'Jobs · '+focus}</b></span>
     <span>${inList?focus:step}${icon('right',14)}</span>
     ${inList?'<small>'+step+'</small>':bar(full?100:w.growth,100,'var(--green)')}

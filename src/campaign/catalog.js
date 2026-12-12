@@ -22,7 +22,7 @@ export const RANKS = [
   ] },
   { xp:14, title:'Council seat', choices:[
     { id:'embassy', name:'Trade envoy', description:'Each trade pact earns another 7 credits and 4 science per turn.' },
-    { id:'pilot', name:'Drift pilots', description:'All ships move 15% faster in battle. Scouts can jump one more time per turn.' },
+    { id:'pilot', name:'Drift pilots', description:'All ships fly 15% faster in battle. From the next turn, scout-only fleets get one extra jump.' },
   ] },
   { xp:28, title:'High command', choices:[
     { id:'logistics', name:'Quartermaster', description:'Reduce upkeep by 1 credit per ship, down to zero.' },

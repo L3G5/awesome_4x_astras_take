@@ -1,6 +1,7 @@
 import { PLAYER, SHIPS, ADMIRALS } from './catalog.js';
 import { POP_LIMIT, reassign } from './workforce.js';
-import { navy, owned, chart, log } from './state.js';
+import { navy, owned, chart, log, stars } from './state.js';
+import { TYPES } from '../../work/helm/helm.js';
 
 // All six goals are ordinary campaign actions. Prior accomplishments count.
 // The admiral can make one promise and give the resulting post to one
@@ -81,11 +82,12 @@ export function candidates(s) {
   if(!ready)return [];
   if (route.kind==='ship') {
     return navy(s).flatMap(f=>f.ships.filter(u=>u.type!=='colony').map(u=>({
-      id:u.uid,name:u.name,type:u.type,detail:SHIPS[u.type].name+' · '+f.name+' · '+s.worlds[f.at].name,
+      id:u.uid,name:u.name,type:u.type,hp:u.hp,maxHp:TYPES[u.type].maxHp,kills:u.kills,stars:stars(u),detail:SHIPS[u.type].name+' · '+f.name+' · '+s.worlds[f.at].name,
     })));
   }
   return owned(s).filter(w=>route.key!=='reply' || (!w.gate && w.personalGate==null))
-    .map(w=>({id:w.id,name:w.name,type:w.type,detail:w.pop+' people · '+(w.home===0?'Homeworld':'Colony')}));
+    .map(w=>({id:w.id,name:w.name,type:w.type,detail:w.pop+' people · '+(w.home===0?'Homeworld':'Colony'),
+      workers:route.key==='harbor'?Math.max(0,Math.min(2,POP_LIMIT-w.pop)):undefined}));
 }
 
 const fail=message=>({ok:false,message});
@@ -143,4 +145,32 @@ export function service(s,kind,world) {
   events.push({turn:s.turn,kind,world});
   if(events.length>8) events.splice(1,1);
   if(kind!=='appointed') log(s,v.name+' · '+MILESTONES[kind]+' at '+s.worlds[world].name+'.','voyage',world);
+}
+// Use permanent service events when the battle itself has left the short
+// replay archive. Quote a hull total only for a verified final capture.
+export function closingLine(s) {
+  const {v,route,name,lost,complete}=voyageStatus(s);
+  if(!complete) return '';
+  const last=v.events?.at(-1);
+  if(route.kind==='ship') {
+    if(lost && last?.kind==='lost') {
+      if(route.key==='keeper') return 'The keeper left a second lamp burning for '+name+'.';
+      if(route.key==='tender') return 'The shipwrights stamped the name '+name+' into the next keel they laid down.';
+      if(route.key==='echo') return 'Every morning at 03:10, Tess still listens for '+name+'.';
+    }
+    if(lost && last?.kind==='stranded') return 'On the chart, a line still runs from '+s.worlds[last.world].name+' to the last known position of '+name+'.';
+    if(lost && last?.kind==='retired') return 'The crew of '+name+' signed off together. The port still owes them a final wage.';
+    const battle=s.battles[0];
+    if(!lost && s.victory?.winner===0 && s.victory.reason==='Dominion' &&
+        battle?.turn===s.turn && battle.ourVictory && battle.captured && s.worlds[battle.world].home>=0) {
+      const ship=battle.ships.find(u=>u.owner===0 && u.uid===v.target && u.post===route.key);
+      if(ship?.hp && !ship.escaped) return 'When the Concord took '+battle.name+', '+name+' had '+ship.hp+' hull left.';
+    }
+  }
+  if(route.kind==='world' && lost && last?.kind==='occupied') {
+    if(route.key==='watch') return 'Through the occupation of '+name+', the keepers still flashed the old signal for home.';
+    if(route.key==='harbor') return 'The yards on '+name+' changed hands. The children still drew their streets in long, gentle curves.';
+    if(route.key==='reply') return 'After the fall of '+name+', Tess kept answering every message she could hear.';
+  }
+  return route.coda;
 }

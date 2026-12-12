@@ -20,6 +20,8 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
+**Follow a crew.** The number on Colonies counts the projects finished this turn. Select a newly launched ship in its colony row or its Logbook entry to locate the current fleet. The entry follows the ship through splits and renames. Crews earn a service point for dealing damage and surviving without escaping. A star at two points and another at five each add 6% damage. A personal voyage appointment stays with the recipient through transfers. The service record can outlast the battle archive.
+
 **Send support.** On the first turn, jump First Light to the guarded gate. Select **Add support**, check **Wayfarer** and review the two fleets together. The extra order and jump are spent only when you take command or delegate. Press **1** to send First Light forward and **2** to send Wayfarer around the flank. On a phone, recall each fleet by name in **Groups**. Pick any ship to override just its orders. A colony ark can join too, at the risk of losing your next settlement.
 
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
@@ -89,6 +91,7 @@ The browser suite serves the production build at the project subpath. The releas
 - [Command trials](work/drills/) documents tested plans and a comparison with delegated victories. Contains spoilers.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
+- The [colony workload study](work/colony-review/) follows newly built ships. The [voyage review](work/voyage-review/) compares three careers and their endings after the same first encounter.
 - [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
 - [The economy review](work/economy/) and [population job trials](work/jobs-balance/) document recovery, scarce labor and the effect of staffing on four styles of play.
 - The [jobs review](work/jobs-review/) compares player and designer perspectives with actual turns. The [reinforcement review](work/support-review/) tests simultaneous jumps and explains the earlier escort on Admiral.
