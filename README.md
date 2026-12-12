@@ -34,7 +34,7 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 
 A route can have six future orders. When you redirect a ship, the rest of the group keeps its waypoints. Move and Advance take positions. Focus ends a route on an enemy.
 
-**Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. Older saves and very long order histories can have reports without a recording.
+**Watch replay** in a battle report steps through the same ship orders, down to the simulation tick. Scrub through the fight or use Highlights to revisit a capture, escape or loss. The Logbook holds the last 12 campaign battles. The browser loads the original version of the simulator when watching earlier recordings. Older saves and very long order histories can have reports without a recording.
 
 Autosaves are local to this browser. Export a JSON copy from the campaign menu to move between devices or keep a second campaign. Returning during a battle restores its initial deployment. An accepted result is saved before the next enemy can act. Saves from [Asterion Reach](https://github.com/L3G5/awesome_4x) use a different format.
 
@@ -62,6 +62,8 @@ The browser suite serves the production build at the project subpath. The releas
 - [Campaign replay](work/campaign/), [strategy experiments](work/balance/) and [battle experiments](work/critique/tactical-checks.md) explain design choices and their limits. Baseline comparisons require the earlier project checked out separately.
 - [The Bell Run](work/patrol/), [waypoint rules](work/orders/), [touch and replay tests](work/orders/review/) and [performance measurements](work/performance/) cover the standalone battle modes.
 - [Campaign UI review](work/galaxy-review/), [tactical UI review](work/helm-review/) and [rival playtests](work/playtest/) cover control changes and their regression checks.
+- [Opening decisions](work/first-steps/) follows one peaceful and one contested opening on desktop and emulated touch layouts.
+- [Relay behavior](work/tactics-review/) records paired tactical trials on the current and previous simulator, along with effects on The Bell Run.
 - [Chart readability](work/chart-review/) and the [endgame review](work/final-review/) follow the overview through a real turn-17 decision. Exported saves reproduce the branches.
 - The [navigation comparison](work/routes/routing.md), [travel study](work/routes/) and [diplomatic choices](work/treaties/) explain how contact, guard duty and income affect a route.
 - The [midgame study](work/midgame/) and [conflict review](work/conflict-review/) document repeated orders, tradeoffs and campaign corrections. [Saved checkpoints](tests/fixtures/) reproduce the specific turns used in browser tests.

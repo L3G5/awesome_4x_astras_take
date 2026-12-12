@@ -562,7 +562,8 @@ export function mountBattle(game,{ config,finish,exit }) {
           dismissNotice();
           distressed=risk;
           const alarm=$('#hull-alarm');
-          alarm.innerHTML=icon('alert',17)+`<b>${e(risk.name)} · ${Math.ceil(risk.hp)} hull</b> Select ${icon('right',15)}`;
+          alarm.innerHTML=icon('alert',17)+`<b>Auto-paused · ${e(risk.name)} · ${Math.ceil(risk.hp)} hull</b> ${icon('right',15)}`;
+          alarm.setAttribute('aria-label','Auto-paused. Select '+risk.name+' at '+Math.ceil(risk.hp)+' hull');
           alarm.hidden=false;
           revealCard(risk.id);
           sound.play('warning');

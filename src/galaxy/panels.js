@@ -27,14 +27,14 @@ export function prospects(s) {
   const ark = navy(s).find(f=>f.ships.some(u=>u.type==='colony'));
   const choices = [1,2].map(n=>s.worlds[n]).filter(w=>w.owner===-1);
   panel({ title:'Found a second home',eyebrow:'Expedition · Starting worlds',size:'medium site-choices',
-    body:`<p class="lead">Both worlds can support your people. Send your ark, then settle for one more order and 15 credits.</p>
+    body:`<p class="lead">Send your ark to either world. Landing costs one more order and 15 credits.</p>
       <div class="twocol prospects">${choices.map(w=>{
         const plan=ark && flight(s,ark,w.id);
         const exits=pathsFrom(s,w.id).filter(n=>n!==0 && n!==3).length;
         return `<section class="box stack">
           ${planetArt(w.type)}<h3>${e(w.name)}</h3><p>${BIOMES[w.type].name} · ${w.ore>w.science?'Rich in alloy':'Rich in science'}</p>
           ${badges(w.ore,w.science)}
-          <small class="leg-count">${qty(exits,'outward lane')} beyond home and gate</small>
+          <small class="leg-count" title="Lanes besides the links to home and the gate">${qty(exits,'outward lane')}</small>
           ${plan?.course?.length>1 ? `<small class="leg-count">${plan.course.length} jumps · First stop ${e(s.worlds[plan.next].name)}</small>` : ''}
           ${button('target/'+w.id+'/'+ark?.id,'Inspect site','move','wide-btn')}
           ${ark && ark.at!==w.id ? button('jump/'+ark.id+'/'+w.id,plan.course?.length>1?'First jump · 1 order':'Send ark · 1 order','jump','primary wide-btn',disabled(plan.reason)) : ark ? button('settle/'+ark.id,'Settle','colony','primary') : ''}
@@ -126,11 +126,14 @@ export function project(s,id,origin=null) {
 export function research(s) {
   const f=s.factions[0], income=stats(s).science, options=researchOptions(s);
   const active=TECH[f.research];
-  panel({title:'Research',eyebrow:'Concord academy',size:'large tech',
+  const compact=matchMedia('(max-width:900px), (max-height:570px)').matches;
+  const available=options.some(t=>!t.done && !t.missing.length);
+  const el=panel({title:'Research',eyebrow:'Concord academy',size:'large tech',
     body:`<div class="research-summary">
       <span>${statusIcon('science',f.science+' stored')} <span class="tiny green">+${income} / turn</span></span>
-      <span class="muted">${active?'Studying '+active.name:f.tech.length===options.length?'All research complete':'Choose a project. Stored science carries over.'}</span></div>
-      <div class="tech-tree">${['Travel','Defense','Industry','Discovery'].map((name,i)=>`<section>${label(name)}
+      <span class="muted">${!available?'All research complete':active?'Studying '+active.name+' · Switch freely.':'Switch freely. Stored science carries over.'}</span>
+      ${available?button('research-view',compact?'Full tree':'Available',null,'small ghost pick-view','aria-controls="technology-list"'):''}</div>
+      <div class="tech-tree ${compact && available?'quick':''}" id="technology-list">${['Travel','Defense','Industry','Discovery'].map((name,i)=>`<section>${label(name)}
         ${options.filter(t=>t.branch===i).map(t=>{
           const missing=t.missing.map(k=>TECH[k].name).join(' + ');
           const need=Math.max(t.cost-f.science,0);
@@ -143,7 +146,14 @@ export function research(s) {
             ${t.active?bar(f.science,t.cost,'var(--violet)'):''}
           </button>`;
         }).join('')}</section>`).join('')}</div>`,
-    foot:`<p class="push">Switching is free. Each project completes at the start of a turn.</p>${back('Close')}` });
+    foot:`<p class="push">Each project completes at the start of a turn.</p>${back('Close')}` });
+  const toggle=$('.pick-view',el);
+  if(toggle) toggle.onclick=event=>{
+    event.stopPropagation();
+    const quick=$('.tech-tree',el).classList.toggle('quick');
+    toggle.textContent=quick?'Full tree':'Available';
+    $('.panel-content',el).scrollTop=0;
+  };
 }
 
 function voyageLinks(s,key) {
@@ -485,7 +495,7 @@ export function confrontation(s) {
       <div class="stack battle-intel">
         <p class="lead">${config.desc}</p><p>${ordersText(config)}</p>
         <div class="row tiny">${icon('retreat',16)} ${fallback}</div>
-        ${retreat?'<small class="muted">Withdrawal returns the fleet. The order and jump are already spent.</small>':''}
+        ${retreat?'<small class="muted">Withdraw to return. The order and jump stay spent.</small>':''}
         ${isLone?'<small class="muted">A lone scout defends this colony. You can delegate these encounters in Settings.</small>':''}
       </div>`,
     foot:`${retreat?button('withdraw','Withdraw','retreat','ghost push'):''}

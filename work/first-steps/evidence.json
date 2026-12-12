@@ -1,0 +1,279 @@
+{
+  "first": {
+    "version": "0.7.0",
+    "commit": "1551d92b29500928304d73a6626e23b848c1683a"
+  },
+  "second": {
+    "version": "0.8.0",
+    "commit": "d2c3fbba55deb55c2777d1ca85be41cd6caf9f60"
+  },
+  "layouts": [
+    {
+      "id": "desktop",
+      "repeatTurns": [
+        3,
+        2
+      ],
+      "visibleStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "researchScroll": [],
+      "compactStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "compactScroll": [],
+      "landingButtons": [
+        "jump/2/1",
+        "jump/2/2"
+      ],
+      "settlementActions": [
+        "settle/2"
+      ],
+      "encounterScroll": [],
+      "fallbackShown": true,
+      "mapMisses": []
+    },
+    {
+      "id": "phone",
+      "repeatTurns": [
+        3,
+        2
+      ],
+      "visibleStudies": [
+        "drive",
+        "shield"
+      ],
+      "researchScroll": [
+        [
+          "panel-content",
+          0,
+          658,
+          1937
+        ]
+      ],
+      "compactStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "compactScroll": [],
+      "landingButtons": [
+        "jump/2/1",
+        "jump/2/2"
+      ],
+      "settlementActions": [
+        "settle/2"
+      ],
+      "encounterScroll": [],
+      "fallbackShown": true,
+      "mapMisses": []
+    },
+    {
+      "id": "wide",
+      "repeatTurns": [
+        3,
+        2
+      ],
+      "visibleStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "researchScroll": [
+        [
+          "panel-content",
+          0,
+          249,
+          626
+        ]
+      ],
+      "compactStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "compactScroll": [],
+      "landingButtons": [
+        "jump/2/1",
+        "jump/2/2"
+      ],
+      "settlementActions": [
+        "settle/2"
+      ],
+      "encounterScroll": [],
+      "fallbackShown": true,
+      "mapMisses": []
+    },
+    {
+      "id": "small",
+      "repeatTurns": [
+        3,
+        2
+      ],
+      "visibleStudies": [
+        "drive"
+      ],
+      "researchScroll": [
+        [
+          "panel-content",
+          0,
+          399,
+          2028
+        ]
+      ],
+      "compactStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "compactScroll": [],
+      "landingButtons": [],
+      "settlementActions": [],
+      "encounterScroll": [
+        [
+          "panel-content",
+          0,
+          399,
+          496
+        ]
+      ],
+      "fallbackShown": true,
+      "mapMisses": []
+    },
+    {
+      "id": "short",
+      "repeatTurns": [
+        3,
+        2
+      ],
+      "visibleStudies": [
+        "drive",
+        "shield"
+      ],
+      "researchScroll": [
+        [
+          "panel-content",
+          0,
+          220,
+          1021
+        ]
+      ],
+      "compactStudies": [
+        "drive",
+        "shield",
+        "bios",
+        "physics"
+      ],
+      "compactScroll": [],
+      "landingButtons": [
+        "jump/2/1",
+        "jump/2/2"
+      ],
+      "settlementActions": [
+        "settle/2"
+      ],
+      "encounterScroll": [],
+      "fallbackShown": true,
+      "mapMisses": []
+    }
+  ],
+  "routes": [
+    {
+      "id": "desktop",
+      "voyage": {
+        "report": "TURN 1 · MANUAL Victory · Seraph Fleet eliminated 00:20 Concord survivors · 3 / 4 Watch replay +30 credits · +35 alloy · +9 legacy CONCORD 1 LOST / 4 Peregrine Frigate · 14",
+        "promotion": "Promotion available Choose a skill",
+        "remaining": 1,
+        "reward": "PERSONAL VOYAGE · MARA VOSS One last watch Follow the lamp Daybreak · Keeper’s shield Fit one ship with a permanent 45 extra shield points. The keeper always ",
+        "turn": 6
+      },
+      "peaceful": {
+        "objective": "Break the watch Optional gate encounter",
+        "coloniesAtTurn4": [
+          "Solace",
+          "Iris",
+          "Tallis"
+        ],
+        "reward": "PERSONAL VOYAGE · IDRIS VALE A city without a shore Build a harbor Iris · Shipwrights’ quarter Found the quarter at a colony. Gain 2 population, up to 8, and 3 construction per t",
+        "turn": 6
+      },
+      "withdrawal": {
+        "turn": 1,
+        "objective": "Break the watch Optional gate encounter",
+        "remaining": 1,
+        "disabled": [
+          "jump/1/3"
+        ],
+        "brief": "SeraphNo jumps left Engage"
+      }
+    },
+    {
+      "id": "phone",
+      "voyage": {
+        "report": "TURN 1 · MANUAL Victory · Seraph Fleet eliminated 00:20 Concord survivors · 3 / 4 Watch replay +30 credits · +35 alloy · +9 legacy CONCORD 1 LOST / 4 Peregrine Frigate · 14",
+        "promotion": "Promotion available",
+        "remaining": 1,
+        "reward": "PERSONAL VOYAGE · MARA VOSS One last watch Follow the lamp Daybreak · Keeper’s shield Fit one ship with a permanent 45 extra shield points. The keeper always ",
+        "turn": 6
+      },
+      "peaceful": {
+        "objective": "Break the watch",
+        "coloniesAtTurn4": [
+          "Solace",
+          "Iris",
+          "Tallis"
+        ],
+        "reward": "PERSONAL VOYAGE · IDRIS VALE A city without a shore Build a harbor Iris · Shipwrights’ quarter Found the quarter at a colony. Gain 2 population, up to 8, and 3 construction per t",
+        "turn": 6
+      },
+      "withdrawal": {
+        "turn": 1,
+        "objective": "Break the watch",
+        "remaining": 1,
+        "disabled": [
+          "jump/1/3"
+        ],
+        "brief": "Seraph No jumps left Engage"
+      }
+    },
+    {
+      "id": "wide",
+      "voyage": {
+        "report": "Victory · Seraph Fleet eliminated 00:20 Concord survivors · 3 / 4 Watch replay +30 credits · +35 alloy · +9 legacy CONCORD 1 LOST / 4 Peregrine Frigate · 140 damage · 0 kil",
+        "promotion": "Promotion available",
+        "remaining": 1,
+        "reward": "One last watch Daybreak · Keeper’s shield Fit one ship with a permanent 45 extra shield points. The keeper always left one light on for the last ship in the l",
+        "turn": 6
+      },
+      "peaceful": {
+        "objective": "Break the watch",
+        "coloniesAtTurn4": [
+          "Solace",
+          "Iris",
+          "Tallis"
+        ],
+        "reward": "A city without a shore Iris · Shipwrights’ quarter Found the quarter at a colony. Gain 2 population, up to 8, and 3 construction per turn. Centuries later, the district’s oldest ",
+        "turn": 6
+      },
+      "withdrawal": {
+        "turn": 1,
+        "objective": "Break the watch",
+        "remaining": 1,
+        "disabled": [
+          "jump/1/3"
+        ],
+        "brief": "Seraph No jumps left Engage"
+      }
+    }
+  ]
+}

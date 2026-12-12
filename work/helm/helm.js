@@ -45,10 +45,14 @@ export const FORMATIONS = Object.freeze(['line', 'wedge', 'column', 'loose']);
 const events = ['shot', 'hit', 'destroy', 'ability', 'escape', 'capture'];
 const reasons = [null, 'elimination', 'withdrawal', 'control', 'timeout'];
 
-let module, loading;
-async function load(bytes) {
+// Load the previous engine only when watching a recording made before
+// the relay change. Independent slots keep current matches on current rules.
+export const HELM_VERSION = 2;
+const builds = new Map([[1,{}],[HELM_VERSION,{}]]);
+async function load(bytes, version) {
   if (!bytes) {
-    const url = new URL('./helm.wasm', import.meta.url);
+    const url = version === 1 ? new URL('./legacy-v1.wasm', import.meta.url)
+      : new URL('./helm.wasm', import.meta.url);
     if (url.protocol === 'file:' && globalThis.process?.versions?.node) {
       const nodeFS = 'node:fs/promises';
       const fs = await import(/* @vite-ignore */ nodeFS);
@@ -62,13 +66,15 @@ async function load(bytes) {
   return WebAssembly.compile(bytes);
 }
 
-export async function initHelm(bytes) {
+export async function initHelm(bytes, version = HELM_VERSION) {
+  const build = builds.get(version);
+  if (!build) throw new Error('Unknown battle rules');
   try {
-    loading ??= load(bytes);
-    module = await loading;
-    return module;
+    build.loading ??= load(bytes, version);
+    build.module = await build.loading;
+    return build.module;
   } catch (error) {
-    loading = null;
+    build.loading = null;
     throw error;
   }
 }
@@ -116,7 +122,8 @@ function circle(c, defaultRadius) {
 
 export function createBattleSync({
   ships, rocks = [], points = [], duration = 150, goal = 60, seed = 1, ai = [false, true],
-}) {
+}, version = HELM_VERSION) {
+  const module = builds.get(version)?.module;
   if (!module) throw new Error('Call await initHelm() before createBattleSync()');
   for (const [key, items] of Object.entries({ ships, rocks, points })) {
     if (!Array.isArray(items) || items.length > LIMITS[key])

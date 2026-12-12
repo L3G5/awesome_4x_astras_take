@@ -1,7 +1,7 @@
 import { $, panel, button, tool, timeText, escape as e, icon, sound, toast } from '../ui/common.js';
 import { Board } from './board.js';
 import { playback } from './recording.js';
-import { HZ } from '../../work/helm/helm.js';
+import { HZ, initHelm, HELM_VERSION } from '../../work/helm/helm.js';
 import { sideName } from './scenarios.js';
 import { SHIPS } from '../campaign/catalog.js';
 import './watch.css';
@@ -38,7 +38,21 @@ function keyMoments(player,result) {
   return moments;
 }
 
-export function watchBattle(result,back) {
+export async function watchBattle(result,back) {
+  if(result.replay?.version!==HELM_VERSION) {
+    const report=$('#panel[open]');
+    const watch=report?.querySelector('[data-act="view-replay"]');
+    if(watch) watch.disabled=true;
+    try {
+      await initHelm(undefined,result.replay?.version);
+    } catch {
+      if(report?.isConnected) toast('Could not load the archived simulator. The report is intact. Try again when connected.','error');
+      return;
+    } finally {
+      if(watch) watch.disabled=false;
+    }
+    if(!report?.isConnected) return;
+  }
   let player,moments;
   try {
     player=playback(result);

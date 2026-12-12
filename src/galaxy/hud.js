@@ -6,7 +6,7 @@ import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../camp
 import { wordmark } from '../ui/icons.js';
 import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, relation, sensor, power, hostile, health, settleReason, dangerous } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, garrison, flight, relation, sensor, power, hostile, health, settleReason, dangerous, blueprint } from '../campaign/state.js';
 
 const resource = (iconId,name,amount,delta,action)=>`<button class="resource${Number(amount)>=1000?' four-digits':''}" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
     ${icon(iconId,23)}<span><b>${amount}</b>${delta === null ? '' : `<i class="${delta<0?'red':'green'}">${signed(delta)}</i>`}<small>${name}</small></span>
@@ -95,7 +95,16 @@ export function objective(s,v) {
   if (!mission.v && s.turn>=2 && s.turn<=4) return task('voyage','book',mission.story.title,'Your personal voyage');
   if (s.turn+TIDE_TURNS<=FINAL_TURN && income.beacons===2 && has(s,0,'beacon') && owned(s).some(site=>!site.project && !site.buildings.includes('beacon')) &&
      !owned(s).some(site=>site.project?.key==='beacon')) return task('colonies/beacon','beacon','One beacon to go','Compare construction sites');
-  if (s.turn<=4 && w.vault) return task('goto/3','battle','Break the watch','Optional gate encounter');
+  if(s.turn<=4) {
+    const ready=w.vault && navy(s).find(team=>{
+      if(!isArmed(team) || !team.moves) return false;
+      const preview=flight(s,team,w.id);
+      return !preview.reason && preview.next===w.id;
+    });
+    if(ready) return task('target/3/'+ready.id,'battle','Optional gate battle',e(ready.name)+' → '+e(w.name));
+    const idle=owned(s).find(site=>!site.project && Object.keys(CATALOG).some(key=>!blueprint(s,site,key).reason));
+    if(idle) return task('build/'+idle.id,'industry','Build at '+e(idle.name),'An idle colony can start work');
+  }
   if (tideOpen(s)) return task('tide','gate','High tide',s.turn%6===0?'Last turn for gate jumps':'Two turns of gate travel');
   return task('tide','gate','The Broken Tide',`Gates open in ${nextTide(s)} turn${nextTide(s)!==1?'s':''}`);
 }

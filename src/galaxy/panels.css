@@ -287,3 +287,56 @@ button.world-memory:hover{background:#65caef11}
 .dominion .network h4{display:flex;gap:8px;align-items:center}
 .dominion .network h4 svg{color:var(--red)}
 .deciding-moment{display:grid;gap:7px;padding-left:14px;border-left:2px solid var(--gold)}
+/* Use the existing study buttons and keyboard order. Full tree remains one button away. */
+.tech .research-summary .pick-view {white-space:nowrap;min-height:38px;padding:7px 10px;font-size:13px}
+.tech .research-summary:has(.pick-view) {gap:7px 10px;margin-bottom:10px}
+.tech .research-summary:has(.pick-view)>span:first-child{gap:6px;font-size:13px}
+.tech .research-summary:has(.pick-view) .tiny {font-size:11px}
+.tech .research-summary:has(.pick-view) .muted {order:3;width:100%;font-size:12px}
+.tech .tech-tree.quick {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tech .tech-tree.quick section{display:contents}
+.tech .tech-tree.quick section>.row-label,.tech .tech-tree.quick .tech-item:disabled:not(.current){display:none}
+.tech .quick .tech-item{
+ display:grid;grid-template-columns:1fr max-content max-content;
+ align-content:start;align-items:center;gap:5px 9px;padding:10px 12px
+}
+.tech .quick .tech-item b{font-size:14px;grid-column:1;grid-row:1}
+.tech .quick .tech-item .spread{grid-column:2;grid-row:1}
+.tech .quick .tech-item .spread>.ico{display:none}
+.tech .quick .tech-item .tech-status{grid-column:3;grid-row:1}
+.tech .quick .tech-item .tech-status,.tech .quick .tech-item .tiny{white-space:nowrap;font-size:12px}
+.tech .quick .tech-item :is(p,.bar){grid-column:1/-1}
+.tech .quick .tech-item p{font-size:13px;line-height:1.32}
+@media(max-width:650px){
+ .tech .tech-tree.quick {grid-template-columns:1fr}
+}
+@media(max-height:600px),(max-width:355px){
+ .tech .tech-tree.quick{gap:6px}
+ .tech .quick .tech-item{padding:7px 9px;gap:3px 8px}
+ .tech .quick .tech-item p{font-size:12px;line-height:1.25}
+ .tech .quick .tech-item b{font-size:13px}
+ .tech .research-summary:has(.pick-view){margin-bottom:6px;gap:5px}
+ .tech .research-summary .pick-view{min-height:34px;font-size:12px}
+}
+@media(max-height:430px) and (min-width:650px){
+ .tech .research-summary:has(.pick-view) .muted{order:0;width:auto}
+}
+@media (max-width:480px) and (max-height:715px){
+ .site-choices .panel-head h2{font-size:20px}
+ .site-choices .lead{font-size:13px}
+ .site-choices .prospects{margin-top:10px}
+ .site-choices .prospects section{gap:6px;padding:7px}
+ .site-choices .prospects .planet-art{width:clamp(36px,calc(28vh - 118px),72px)}
+ .site-choices .prospects h3+p{margin-top:-3px}
+ .site-choices .prospects small{font-size:11px}
+ .site-choices .prospects .btn{padding:7px 3px;font-size:11px;min-height:38px}
+ .encounter .panel-content,.site-choices .panel-content{padding-block:10px}
+ .encounter .encounter-grid{gap:7px}
+ .encounter .encounter-grid .mini-arena{width:clamp(114px,calc(100vh - 446px),238px)}
+ .encounter .encounter-grid .lineup{padding-top:4px}
+ .encounter .encounter-grid .lineup h4{font-size:14px}
+ .encounter .encounter-grid .lineup p{font-size:11px;margin-top:2px}
+ .encounter .battle-intel{margin-top:9px;padding-top:8px;gap:6px}
+ .encounter .battle-intel p{font-size:12px;line-height:1.36}
+ .encounter .battle-intel small{font-size:12px;line-height:1.32}
+}

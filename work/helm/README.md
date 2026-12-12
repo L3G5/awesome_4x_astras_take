@@ -105,3 +105,13 @@ The comparison uses identical spawns and seeds 1–32 for each row. Each side in
 | Campaign opening | 0/32 | 32/32 | 32/32 |
 
 The opening fleet's mean remaining hull rose from 310.09 to 372.50. `balance.mjs` replays the current engine and accepts an alternate WebAssembly image as its first argument. The larger Winter Crossing preset was still difficult for a fully delegated blue fleet, with zero wins across the 32 seeds in this check. These trials measure automatic play with fixed lineups. See the [individual-order comparison](../critique/tactical-checks.md) for the effects of a player's intervention.
+## Archived rules
+
+`HELM_VERSION` identifies the rules for new fights and stored order streams. Every live battle, including campaign delegation, uses `helm.wasm`. The simulator closes the distance if an Auto ship waits at a contested relay with its chosen opponent out of reach for a complete capture interval. See the [paired relay and patrol tests](../tactics-review/) for when the rule matters.
+
+A version 1 tape still uses [the simulator shipped through 0.7](https://github.com/L3G5/awesome_4x_astras_take/tree/d2c3fbb/work/helm). The adapter loads `legacy-v1.wasm` only on demand, then caches the compiled module separately. Its SHA-256 is `fcd3e390ec0504cd017e7ec3383bc098115624a34c25fc09d3944824e94bc2fa`. The live check compares both files to the shipped bytes. A [version 1 example](../../tests/fixtures/relay-v1.json) tests playback before and after a newer battle with the same starting ships and orders but a different result.
+
+```js
+await initHelm(undefined, 1);
+const archived = createBattleSync(config, 1);
+```

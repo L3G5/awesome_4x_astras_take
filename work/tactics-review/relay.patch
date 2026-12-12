@@ -1,0 +1,46 @@
+--- helm.cpp
++++ helm.cpp
+@@ -35,7 +35,7 @@
+     float r, maxHp, maxShield, speed, damage, range, turn, interval, recharge, duration;
+     Vec p, v, facing;
+     float hp, shield, cooldown, active, abilityCooldown, sinceHit, screen;
+-    int order, focus, target;
++    int order, focus, target, relayWait;
+     Vec goal, slot;
+     Route route;
+     bool escaped, engaged;
+@@ -520,6 +520,8 @@
+ }
+
+ static void decide(Ship &u) {
++    int previousWait = u.relayWait;
++    u.relayWait = 0;
+     if ((u.order == Focus || u.order == Escort) && !valid(u.focus))
+         setOrder(u,Auto,u.p,{},-1);
+     u.target = u.order == Focus ? u.focus : chooseTarget(u,false);
+@@ -538,8 +540,15 @@
+         int beacon = objective(u);
+         if (beacon >= 0) {
+             const Point &point = points[beacon];
+-            if ((u.p-point.p).normSq() < sq(point.r*.76f)) u.goal = u.p;
+-            else u.goal = point.p;
++            u.goal = point.p;
++            if ((u.p-point.p).normSq() < sq(point.r*.76f)) {
++                // Close inside the relay if its far side stays out of reach
++                // for a full capture interval. Any shot resets this wait.
++                if ((enemy.p-u.p).normSq() > sq(u.range) &&
++                    (enemy.p-point.p).normSq() <= sq(point.r))
++                    u.relayWait = previousWait + 1;
++                if (u.relayWait < CAPTURE) u.goal = u.p;
++            }
+             return;
+         }
+     }
+@@ -625,6 +634,7 @@
+         incoming[id] += amount;
+         if (amount > strongest[id]) { strongest[id] = amount; attacker[id] = i; }
+         u.cooldown = u.interval;
++        u.relayWait = 0;
+         pulses[count++] = {i,id,amount};
+     }
+     for (int i = 0; i < count; ++i) {

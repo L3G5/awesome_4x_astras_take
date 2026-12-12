@@ -31,8 +31,9 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - [x] Show the diplomacy costs, dates and income that can change a choice.
 - [x] Keep beacons, territorial ownership and contacts legible in a full view of the Reach.
 - [x] Review late decisions, map readability and fleet tactics after the patrol update.
-- [ ] Fix idle ships on contested relays while playing back completed fights under their original rules.
+- [x] Fix idle ships on contested relays while playing back completed fights under their original rules.
 - [ ] Review first campaign decisions, variety between seeds and following large formations under command.
+- [ ] Let an admiral resume a recorded fight at a chosen moment as a separate practice battle.
 - [ ] Document controls, local builds, evidence, remaining tradeoffs and live release.
 
 ## Contributors and evidence
@@ -87,3 +88,7 @@ The goal is a desktop-first space 4X that makes the ships you build worth rememb
 - 18:00 — The new [strategic view](work/chart-review/) groups nearby charted colonies, distinguishes visitors from enemies and offers a list of charted systems via M or Map key. Five new rule checks passed on standings, treaty access and borders. The first round of all 30 Chromium journeys passed.
 - 18:03 — The full overview sweep uncovered a second tap issue. A new project action could open under the finger when tapping the current planet. After correcting the click timing, all 288 intended destinations were selected. No markers were missing across 18 layouts. Five local WebKit journeys passed, including the new regression. Campaign is checking the first few turns in work/first-steps/, Helm is inspecting command feedback in work/combat-feel/, and Critique is comparing seeded games in work/variety/.
 - 18:04 — Rebuilt after correcting sheet activation and ran all 30 local Chromium journeys again. All passed, alongside lint, Node and native simulation checks. The [fleet tactics review](work/tactics-review/) recommends preserving the 0.7 simulator for existing recordings while changing Auto on contested relays.
+- 18:06 — Fixed a standstill at the edge of contested relays. The 32-seed reproduction no longer lets one undamaged frigate defeat three scouts. Every preset winner matched in 416 comparisons. The impact on patrol survival and tactics is [measured separately](work/tactics-review/). A recording that changes winner now plays under the original rules while new battles use the new module.
+- 18:09 — Verified C++ tests and the 18 WebAssembly checks. Desktop and phone Chromium produced the same combat output as Node. The 32 local Chromium journeys included an on-demand legacy replay and quick successive End turn taps. The latter spent one turn across five additional screen layouts.
+- 18:11 — Compared the four first research choices together at 320×568 and after rotation. Full tree restores all the prerequisites. A first-turn withdrawal now points to an idle colony instead of asking a spent fleet to jump again. The new opening and click tests passed on Chromium and WebKit. Rebuilt both simulators in a temporary folder and reproduced the full 13-plan comparison byte for byte.
+- 18:13 — [0.7.0 deployed from d2c3fbb and verified](https://github.com/L3G5/awesome_4x_astras_take/actions/runs/49007715897). Thirty journeys passed on Chromium, Firefox and WebKit before release and again on public Pages with Chrome. The new research and withdrawal checks also passed locally in Firefox. Scaled the [two narrow-screen illustrations](work/first-steps/) so both Send ark buttons and the withdrawal cost fit at 320×568.

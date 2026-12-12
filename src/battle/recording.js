@@ -1,4 +1,4 @@
-import { createBattleSync, HZ, FORMATIONS, ORDERS, LIMITS } from '../../work/helm/helm.js';
+import { createBattleSync, HELM_VERSION, HZ, FORMATIONS, ORDERS, LIMITS } from '../../work/helm/helm.js';
 import { ARENAS, setupBattle } from './scenarios.js';
 import { BIOMES } from '../campaign/catalog.js';
 
@@ -18,7 +18,7 @@ export function recordBattle(config) {
     maxShield:ship.maxShield, speed:ship.speed, damage:ship.damage,
   }));
   const inputs=[];
-  sessions.set(sim,{version:1,arena:config.arena,biome:config.biome,seed:config.seed,initial,inputs});
+  sessions.set(sim,{version:HELM_VERSION,arena:config.arena,biome:config.biome,seed:config.seed,initial,inputs});
   let bytes=0;
   function add(command, ids=[], options={}) {
     if(!sessions.has(sim)) return;
@@ -60,7 +60,7 @@ const bounded=(n,max=2000)=>Number.isFinite(n)&&n>=0&&n<=max;
 const angle=n=>Number.isFinite(n)&&Math.abs(n)<=10;
 export function playableTape(result) {
   const t=result?.replay;
-  if (!t || t.version!==1 || !Object.hasOwn(ARENAS,t.arena) || !BIOMES[t.biome] ||
+  if (!t || ![1,HELM_VERSION].includes(t.version) || !Object.hasOwn(ARENAS,t.arena) || !BIOMES[t.biome] ||
       !Number.isInteger(t.biome) || !Number.isSafeInteger(t.seed) ||
       !Number.isInteger(t.ticks) || !bounded(t.ticks,ARENAS[t.arena].duration*HZ) || !t.ticks ||
       !Array.isArray(t.initial) || t.initial.length!==result.ships.length || t.initial.length>LIMITS.ships ||
@@ -107,7 +107,7 @@ export function playback(result) {
   let sim,index=0,tick=0;
   function seek(to) {
     to=Math.max(0,Math.min(tape.ticks,Math.floor(to)));
-    if (!sim || to<tick) {sim=createBattleSync(config);index=0;tick=0;}
+    if (!sim || to<tick) {sim=createBattleSync(config,tape.version);index=0;tick=0;}
     const events=[];
     const step=end=>{
       const n=end-tick;

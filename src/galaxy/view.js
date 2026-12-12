@@ -49,7 +49,10 @@ export function mountMap(game) {
   if (!current && v.world!==0) chart.local(v.world,true);
   const compact = matchMedia('(max-width:860px), (max-height:530px)');
   const dockItems = ()=>$('.dock-items');
-  let keepFocus;
+  let keepFocus,turnCooldown;
+  const lockTurn=locked=>{
+    for(const node of $$('[data-act="end-turn"]',$('.galaxy'))) node.disabled=locked;
+  };
   function render(scroll = false) {
     if (!fleetOf(s,v.fleet)) v.fleet=null;
     const x = dockItems()?.scrollLeft || 0;
@@ -71,6 +74,7 @@ export function mountMap(game) {
     }
     $('.chart-objective').innerHTML=objective(s,v);
     $('.chart-legend').innerHTML=legend(s);
+    if(turnCooldown) lockTurn(true);
     $('.chart-caption').innerHTML=`<span>${icon('map',17)} ${s.factions[0].surveyed.length} / ${s.worlds.length} surveyed</span><span class="local-status">${icon('check',14)} Autosaved</span>`;
     chart.set(s,v);
     if (was?.world && known(s,+was.world)) chart.nodes.get(+was.world)?.focus({preventScroll:true});
@@ -208,6 +212,7 @@ export function mountMap(game) {
     sound.play('close');toast('Order undone.');
   }
   function end() {
+    if(turnCooldown || inDialog()) return;
     const turn = s.turn;
     const last = s.history[0];
     const lastResearch = s.factions[0].research;
@@ -215,6 +220,9 @@ export function mountMap(game) {
     undo.length=0;
     v.expanded=false;
     if (!endTurn(s)) return;
+    // A double tap can land on the newly rendered button for the next turn.
+    // Disable it briefly while the player sees the result of the first tap.
+    turnCooldown=setTimeout(()=>{turnCooldown=null;lockTurn(false);},360);
     sound.play('turn');
     phase();
     if (inDialog() || debrief(s)?.unread) return;
@@ -341,5 +349,5 @@ export function mountMap(game) {
   }
   if(s.phase==='rivals' && !s.pending && !s.report) advanceRivals(s);
   phase();
-  return { isMap:true,click,key,destroy(){chart.destroy();} };
+  return { isMap:true,click,key,destroy(){clearTimeout(turnCooldown);chart.destroy();} };
 }

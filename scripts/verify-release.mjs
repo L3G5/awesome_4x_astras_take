@@ -22,13 +22,16 @@ for (let attempt=0;attempt<12;attempt++) {
     const script = home.match(/<script[^>]* src="([^"]+)"/)?.[1];
     assert.ok(script?.startsWith('./assets/'));
     const js = await (await read(script)).text();
-    const wasm = js.match(/helm-[\w-]+\.wasm/)?.[0];
-    assert.ok(wasm,'Helm file reference');
-    const response = await read('./assets/'+wasm);
-    const buffer = await response.arrayBuffer();
-    assert.ok(WebAssembly.validate(buffer));
-    assert.deepEqual(Buffer.from(buffer),await readFile(new URL('../work/helm/helm.wasm',import.meta.url)));
-    console.log(`${root} verified v${expected} at ${release}. Helm ${buffer.byteLength} bytes. Entry ${script}.`);
+    for(const name of ['helm','legacy-v1']) {
+      const wasm=js.match(new RegExp(name+'-[A-Za-z0-9_-]+[.]wasm'))?.[0];
+      assert.ok(wasm,name+' file reference');
+      const response=await read('./assets/'+wasm);
+      const buffer=await response.arrayBuffer();
+      assert.ok(WebAssembly.validate(buffer));
+      assert.deepEqual(Buffer.from(buffer),await readFile(new URL('../work/helm/'+name+'.wasm',import.meta.url)));
+      console.log(`${name} verified · ${buffer.byteLength} bytes`);
+    }
+    console.log(`${root} verified v${expected} at ${release}. Entry ${script}.`);
     break;
   } catch (error) {
     if (attempt===11) throw error;

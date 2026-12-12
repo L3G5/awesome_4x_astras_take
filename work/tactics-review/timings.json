@@ -1,0 +1,72 @@
+{
+  "hashes": [
+    "fcd3e390ec0504cd017e7ec3383bc098115624a34c25fc09d3944824e94bc2fa",
+    "e99c864b3a345d0517dd53037cd67399f3c26b3acadfc618393ec48d51d3fb89"
+  ],
+  "node": "v22.23.1",
+  "ticks": 600,
+  "warmup": 4,
+  "rounds": 20,
+  "data": [
+    {
+      "battle": "First contact",
+      "ships": 9,
+      "repeats": 6,
+      "medianUsPerTick": [
+        1.56,
+        1.57
+      ],
+      "pairedDeltaPercent": 0.88
+    },
+    {
+      "battle": "Split horizon",
+      "ships": 12,
+      "repeats": 6,
+      "medianUsPerTick": [
+        2.46,
+        2.48
+      ],
+      "pairedDeltaPercent": 0.99
+    },
+    {
+      "battle": "Blackout",
+      "ships": 15,
+      "repeats": 6,
+      "medianUsPerTick": [
+        5.09,
+        5.1
+      ],
+      "pairedDeltaPercent": 0.18
+    },
+    {
+      "battle": "Winter crossing",
+      "ships": 24,
+      "repeats": 2,
+      "medianUsPerTick": [
+        5.19,
+        5.19
+      ],
+      "pairedDeltaPercent": -0.03
+    },
+    {
+      "battle": "A bell in the static",
+      "ships": 11,
+      "repeats": 6,
+      "medianUsPerTick": [
+        1.99,
+        1.96
+      ],
+      "pairedDeltaPercent": -0.69
+    },
+    {
+      "battle": "Custom battle",
+      "ships": 36,
+      "repeats": 2,
+      "medianUsPerTick": [
+        11.55,
+        11.66
+      ],
+      "pairedDeltaPercent": 1.04
+    }
+  ]
+}

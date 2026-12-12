@@ -1,0 +1,399 @@
+{
+  "modules": [
+    "fcd3e390ec0504cd017e7ec3383bc098115624a34c25fc09d3944824e94bc2fa",
+    "e99c864b3a345d0517dd53037cd67399f3c26b3acadfc618393ec48d51d3fb89"
+  ],
+  "bell17": {
+    "stages": [
+      "start",
+      "yard",
+      "yr",
+      "yp",
+      "escort",
+      "er",
+      "ep"
+    ],
+    "seeds": 1,
+    "battles": [
+      55,
+      55
+    ],
+    "totals": {
+      "delegate": {
+        "original": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changed": 0
+      },
+      "line": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        "changed": 0
+      },
+      "wedge": {
+        "original": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      },
+      "flank": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      },
+      "screen": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "changed": 0
+      },
+      "wings": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "changed": 0
+      },
+      "tack": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "changed": 0
+      },
+      "focus": {
+        "original": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "candidate": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "changed": 0
+      },
+      "line/line/wings": {
+        "original": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "candidate": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ],
+        "changed": 0
+      }
+    }
+  },
+  "breakwater": {
+    "stages": [
+      "start",
+      "yard",
+      "yr",
+      "yp",
+      "escort",
+      "er",
+      "ep"
+    ],
+    "seeds": 64,
+    "battles": [
+      3262,
+      3270
+    ],
+    "totals": {
+      "delegate": {
+        "original": [
+          64,
+          64,
+          17,
+          43,
+          28,
+          8,
+          8
+        ],
+        "candidate": [
+          64,
+          64,
+          20,
+          48,
+          31,
+          13,
+          12
+        ],
+        "changed": 19
+      },
+      "line": {
+        "original": [
+          64,
+          64,
+          60,
+          60,
+          64,
+          25,
+          35
+        ],
+        "candidate": [
+          64,
+          64,
+          60,
+          61,
+          64,
+          25,
+          34
+        ],
+        "changed": 15
+      },
+      "wedge": {
+        "original": [
+          64,
+          64,
+          34,
+          59,
+          44,
+          23,
+          29
+        ],
+        "candidate": [
+          64,
+          64,
+          34,
+          59,
+          44,
+          23,
+          28
+        ],
+        "changed": 8
+      },
+      "flank": {
+        "original": [
+          64,
+          64,
+          62,
+          62,
+          44,
+          29,
+          25
+        ],
+        "candidate": [
+          64,
+          64,
+          62,
+          62,
+          44,
+          29,
+          24
+        ],
+        "changed": 8
+      },
+      "screen": {
+        "original": [
+          64,
+          63,
+          34,
+          36,
+          61,
+          34,
+          42
+        ],
+        "candidate": [
+          64,
+          64,
+          36,
+          36,
+          61,
+          32,
+          41
+        ],
+        "changed": 30
+      },
+      "wings": {
+        "original": [
+          64,
+          64,
+          62,
+          64,
+          64,
+          28,
+          35
+        ],
+        "candidate": [
+          64,
+          64,
+          62,
+          64,
+          64,
+          28,
+          36
+        ],
+        "changed": 18
+      },
+      "tack": {
+        "original": [
+          64,
+          64,
+          59,
+          63,
+          62,
+          14,
+          37
+        ],
+        "candidate": [
+          64,
+          64,
+          59,
+          64,
+          62,
+          15,
+          37
+        ],
+        "changed": 15
+      },
+      "focus": {
+        "original": [
+          64,
+          33,
+          9,
+          11,
+          16,
+          1,
+          1
+        ],
+        "candidate": [
+          64,
+          33,
+          9,
+          11,
+          16,
+          1,
+          1
+        ],
+        "changed": 0
+      }
+    }
+  }
+}

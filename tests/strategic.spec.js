@@ -228,3 +228,67 @@ test('a Dominion loss explains the deciding sites and offers a fresh map or a re
   expect(fresh.admiral.id).toBe(before.admiral.id);
   expect(fresh.lanes).toEqual(before.lanes);
 });
+test('two quick touches spend only one turn, then the button is ready again',async({page})=>{
+  await page.goto('./');
+  await choose(page,'new','start');
+  const end=page.locator('.turn-button');
+  const {x,y,width,height}=await end.boundingBox();
+  const tap=()=>page.touchscreen.tap(x+width/2,y+height/2);
+  await tap();
+  await tap();
+  expect((await state(page)).turn).toBe(2);
+  await expect(end).toBeEnabled();
+  await tap();
+  expect((await state(page)).turn).toBe(3);
+});
+
+test('version 1 replay loads on demand and never changes current combat or the save',async({page})=>{
+  const requests=[];
+  page.on('request',request=>{if(request.url().includes('/legacy-v1-'))requests.push(request.url());});
+  const before=await resume(page,'dominion',{reduced:true});
+  expect(before.battles[0].replay.version).toBe(1);
+  expect(requests).toHaveLength(0);
+  await choose(page,'log','log/battles','record/0','view-replay');
+  await page.locator('#highlights').selectOption('end');
+  await expect(page.locator('#moment')).toHaveText('Replay complete');
+  expect(requests).toHaveLength(1);
+  await choose(page,'watch-report','view-replay','watch-report');
+  expect(requests).toHaveLength(1);
+  expect(await state(page)).toEqual(before);
+});
+test('the optional gate battle yields to an idle colony after withdrawal',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('./');
+  await choose(page,'new','start','prospects');
+  for(const id of [1,2]) await expect(act(page,'jump/2/'+id)).toBeInViewport({ratio:.98});
+  await choose(page,'jump/2/1','settle/2','settle-as/2/learning','research','study/drive');
+  const directive=page.locator('.directive');
+  await expect(directive).toContainText('Optional gate battle');
+  await directive.tap();
+  await choose(page,'jump/1/3');
+  await expect(page.locator('.battle-intel small')).toBeInViewport({ratio:.98});
+  await choose(page,'withdraw');
+  const s=await state(page);
+  expect(s.worlds[3].vault).toBe(true);
+  expect(s.fleets.find(f=>f.id===1).moves).toBe(0);
+  expect(s.factions[0].orders).toBe(1);
+  await expect(directive).toContainText('Build at Solace');
+  await directive.tap();
+  await expect(page.locator('.project-option:enabled').first()).toBeVisible();
+});
+test('the four opening studies fit together on a small phone and rotate with the full tree',async({page})=>{
+  await page.setViewportSize({width:320,height:568});
+  await page.goto('./');
+  await choose(page,'new','start','research');
+  const skills=page.locator('.tech-item:enabled');
+  await expect(skills).toHaveCount(4);
+  for(const skill of await skills.all()) await expect(skill).toBeInViewport({ratio:.97});
+  await choose(page,'research-view');
+  await expect(page.locator('.tech-item:disabled').first()).toBeVisible();
+  await page.setViewportSize({width:740,height:360});
+  await choose(page,'research-view');
+  for(const skill of await skills.all()) await expect(skill).toBeInViewport({ratio:.97});
+  await choose(page,'study/drive','research');
+  await expect(page.locator('.tech-item.current')).toContainText('Active');
+  expect((await state(page)).factions[0].orders).toBe(4);
+});

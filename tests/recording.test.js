@@ -1,6 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { HZ, initHelm } from '../work/helm/helm.js';
+import { HZ, HELM_VERSION, initHelm } from '../work/helm/helm.js';
 import { skirmish } from '../src/battle/scenarios.js';
 import { describeBattle, autoConflict } from '../src/campaign/conflict.js';
 import { createCampaign } from '../src/campaign/state.js';
@@ -61,7 +62,7 @@ test('old or incomplete records remain readable as reports without offering play
   const sim=recordBattle(c);
   sim.ability(1);
   sim.resolve();
-  for(const change of [r=>delete r.replay,r=>r.replay.inputs[0].tick=-2,r=>r.replay.ticks=Infinity,
+  for(const change of [r=>delete r.replay,r=>r.replay.version=404,r=>r.replay.version='1',r=>r.replay.inputs[0].tick=-2,r=>r.replay.ticks=Infinity,
     r=>r.replay.inputs.push(null),r=>r.replay.initial[0]=null,r=>r.replay.arena='unknown']) {
     const result=reload(describeBattle(c,sim));
     change(result);
@@ -84,4 +85,38 @@ test('a placement preview is non-destructive and replay uses the confirmed deplo
   const viewer=playback(reload(describeBattle(config,live)));
   check(viewer.sim);viewer.seek(viewer.ticks);
   assert.deepEqual(snapshot(viewer.sim),snapshot(live));
+});
+test('version 1 survives a relay encounter whose winner changes under current rules',async()=>{
+  const report=JSON.parse(readFileSync(new URL('./fixtures/relay-v1.json',import.meta.url)));
+  const current=await initHelm();
+  const archived=await initHelm(undefined,1);
+  assert.notEqual(current,archived);
+  assert.equal(current,await initHelm());
+  assert.equal(archived,await initHelm(undefined,1));
+  await assert.rejects(initHelm(undefined,0),/Unknown battle rules/);
+  assert.ok(playableTape(report));
+  const past=playback(report);
+  past.seek(past.ticks);
+  assert.equal(past.sim.winner,report.winner);
+  assert.equal(past.sim.ships[0].hp,150);
+  assert.equal(past.sim.time,1433/HZ);
+  const c=skirmish('custom',{blue:['frigate'],red:['scout','scout','scout'],enemy:2,arena:'breach'});
+  assert.equal(c.seed,report.replay.seed);
+  const battle=recordBattle(c);
+  battle.order(0,'move',{x:670,y:500});
+  battle.step(battle.duration);
+  const fresh=reload(describeBattle(c,battle));
+  assert.equal(fresh.replay.version,HELM_VERSION);
+  assert.equal(fresh.winner,1);
+  assert.equal(fresh.ships.filter(u=>u.hp>0).length,2);
+  assert.ok(battle.time<23);
+  const player=playback(fresh);
+  player.seek(player.ticks);
+  assert.deepEqual(snapshot(player.sim),snapshot(battle));
+  past.seek(4*HZ);
+  player.seek(4*HZ);
+  assert.deepEqual(snapshot(past.sim),snapshot(player.sim));
+  past.seek(past.ticks);
+  assert.equal(past.sim.winner,0);
+  assert.equal(past.sim.ships[0].kills,3);
 });
