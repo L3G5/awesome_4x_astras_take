@@ -30,6 +30,9 @@ for (const [width,height] of [[1440,900],[390,844],[740,360]]) {
   test.describe(`${width} × ${height}`,()=>{
     test.use({viewport:{width,height},hasTouch:width<=800,isMobile:width<=800 && !['firefox'].includes(process.env.BROWSER)});
     test('a colony, a fleet battle and a promotion survive reloads',async({page})=>{
+      // Three full page loads and two changes of scene can exceed 40s on
+      // cold WebKit runners. Keep the per-action and assertion limits.
+      test.setTimeout(90_000);
       await choose(page,'new','start','prospects','jump/2/1','settle/2','settle-as/2/industry');
       expect((await state(page)).worlds[1].owner).toBe(0);
       await choose(page,'research','study/physics','home',world(page,3),'jump/1/3');
