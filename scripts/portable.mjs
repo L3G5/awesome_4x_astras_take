@@ -59,6 +59,15 @@ html=html.replace('./crest.svg',data('crest.svg'))
   .replace(stylesheet[0],()=>'<style>'+bundled+'</style>')
   .replace(script[0],()=>extras.join('\n')+'\n<script type="module">'+js+'</script>');
 assert.doesNotMatch(html,/<(?:script|link)\b[^>]*?\s(?:href|src)="(?!data:)/i);
+// Every font and sprite in this release must also work without a network.
+// Missing references can otherwise pass a test that takes a different route.
+const embeddedFiles=['crest.svg',
+  ...readdirSync(join(dir,'art')).filter(f=>f.endsWith('.webp')).map(f=>'art/'+f),
+  ...assets.filter(f=>f.endsWith('.woff2')).map(f=>'assets/'+f),
+];
+for (const file of embeddedFiles) {
+  assert.ok(html.includes(data(file)),file+' is missing from the PC edition');
+}
 const contents=Buffer.from(html);
 const archive=zipSync({'Asterion.html':contents},{level:6,mtime:new Date(2020,0,1)});
 writeFileSync(join(dir,'Asterion.zip'),archive);

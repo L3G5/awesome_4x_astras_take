@@ -20,8 +20,8 @@ jobs:
       BROWSER: ${{ matrix.browser }}
     timeout-minutes: 16
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -37,14 +37,14 @@ jobs:
       - run: npm run test:browser
       - name: Preserve browser evidence for failed runs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-failure-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: matrix.browser == 'chromium'
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: matrix.browser == 'chromium'
         with:
           path: dist
@@ -60,7 +60,7 @@ jobs:
     steps:
       - name: Publish
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
     outputs:
       url: ${{ steps.deployment.outputs.page_url }}
   verify-live:
@@ -70,8 +70,8 @@ jobs:
     env:
       GAME_URL: ${{ needs.deploy.outputs.url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -84,7 +84,7 @@ jobs:
           npm run test:browser
       - name: Preserve live browser evidence for failed runs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: live-browser-failure
           path: test-results/

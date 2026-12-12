@@ -6,7 +6,8 @@ import { readFileSync,readdirSync } from 'node:fs';
 import { extname } from 'node:path';
 import assert from 'node:assert/strict';
 
-const root=fileURLToPath(new URL(process.env.AFTER ? './after/dist/' : './dist/',import.meta.url));
+const snapshot=process.env.CURRENT_BUILD ? '../../dist/' : process.env.AFTER ? './after/dist/' : './dist/';
+const root=fileURLToPath(new URL(snapshot,import.meta.url));
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2',
   '.wasm':'application/wasm','.svg':'image/svg+xml','.webp':'image/webp'};
 const assets=new Map();
