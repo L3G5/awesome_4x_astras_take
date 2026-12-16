@@ -16,6 +16,7 @@ import { openSkirmish } from './battle/lobby.js';
 import { startPatrol } from './battle/patrol-view.js';
 import { startDrill } from '../work/drills/drills.js';
 import { practiceBattle } from './battle/recording.js';
+import { mountDuel } from './battle/duel.js';
 import { mountBattle } from './battle/view.js';
 import { mountMap } from './galaxy/view.js';
 
@@ -60,7 +61,7 @@ const game = {
   title:()=>change('title',mountTitle),
   map:()=>ready(()=>change('map',mountMap)),
   battle:(config,finish,exit)=>ready(()=>change('battle',mountBattle,{ config,finish,exit })),
-  sortie:(config,exit)=>config.trial ? ready(()=>trial(config,exit)) :
+  sortie:(config,exit)=>config.duel ? ready(()=>change('battle',mountDuel,{config,exit})) : config.trial ? ready(()=>trial(config,exit)) :
     config.patrol ? startPatrol(game,exit) : game.battle(config,null,exit),
   skirmish:(previous=null)=>{
     const origin = screen;
@@ -242,7 +243,7 @@ document.addEventListener('click',event=>{
 // A second tap can fall on a costly command that just appeared under the
 // same finger. Keep repeated taps within one screen and dialog unaffected.
 let keyboardFocus=false, tap, touch=false, blocked=false;
-const guarded=new Set(['simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm','slot-confirm','scenario-retry','scenario-leave']);
+const guarded=new Set(['duel-lock','duel-skip','duel-leave','simulate','withdraw','command-battle','command/retreat','finish-orders','run-confirm','delegate-confirm','end-turn','end-unpaid','start','confirm-start','import-confirm','slot-confirm','scenario-retry','scenario-leave']);
 const touchGrace=360, near=24;
 function sameContext() { return tap.screen===screen && tap.panel===$('#panel[open]'); }
 // Let a player see why an immediate second tap above the same spot would

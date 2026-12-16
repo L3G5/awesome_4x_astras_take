@@ -1,4 +1,5 @@
 import { TYPES, createBattleSync } from '../../work/helm/helm.js';
+import { DESIGNS, hasMinister } from './council.js';
 import { service } from './voyages.js';
 import { recordBattle, tapeOf } from '../battle/recording.js';
 import { setupBattle } from '../battle/scenarios.js';
@@ -73,14 +74,18 @@ export function withdraw(s) {
 
 export function vessel(s,owner,ship,fleet = null,squad = 0) {
   const type = ship.type, base = TYPES[type], rank = stars(ship);
+  const design=DESIGNS[ship.design??'standard'];
+  const light=has(s,owner,'wings') && (type==='scout' || type==='frigate');
+  const heavy=has(s,owner,'citadels') && (type==='carrier' || type==='cruiser');
   const armor = 1 + Number(isLeader(s,owner,0))*.15 + Number(has(s,owner,'shield'))*.2;
-  const engines = 1 + Number(isLeader(s,owner,2) && type === 'scout')*.2 + Number(perk(s,owner,'pilot'))*.15;
-  const damage = 1 + Number(owner === 2)*.08 + Number(has(s,owner,'lances'))*.2 + rank*.06;
-  const bonus = ship.post==='keeper'?45:ship.post==='echo'?25:0;
+  const engines = 1 + Number(isLeader(s,owner,2) && type === 'scout')*.2 + Number(perk(s,owner,'pilot'))*.15+(light ? .15 : 0);
+  const damage = 1 + Number(owner === 2)*.08 + Number(has(s,owner,'lances'))*.2 + rank*.06+(light ? .25 : heavy ? .15 : 0);
+  const bonus = (ship.post==='keeper'?45:ship.post==='echo'?25:0)+(heavy?55:0)
+    +(perk(s,owner,'resolute')?35:0)+(rank && hasMinister(s.factions[owner],'commodore')?25:0);
   return {
     post:ship.post,owner,type,uid:ship.uid,name:ship.name,fleet,hp:ship.hp,rank,squad,
     fleetName:fleet==null?'Local guard':fleetOf(s,fleet)?.name,
-    maxShield:Math.round(base.maxShield*armor)+bonus,speed:base.speed*engines*(ship.post==='echo'?1.3:1),damage:base.damage*damage,
+    maxShield:Math.round(base.maxShield*armor*design.shield)+bonus,speed:base.speed*engines*design.speed*(ship.post==='echo'?1.3:1),damage:base.damage*damage*design.damage,
   };
 }
 

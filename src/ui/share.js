@@ -1,6 +1,6 @@
 import { $, button, escape as e, panel } from './common.js';
 import { campaignLink } from '../links.js';
-import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
+import { ADMIRALS, LEVELS, SPECIES } from '../campaign/catalog.js';
 
 // The fragment stays in the browser. Never copy a query string, autosave
 // or any in-progress game state. A selected field works without Clipboard.
@@ -44,5 +44,5 @@ export function offerLink({name,detail,fragment,back,lesson=false}) {
 export function shareCampaign(setup,back) {
   const seed=setup.seed.trim().slice(0,32)||'ASTERION';
   const admiral=ADMIRALS[setup.leader],level=LEVELS[setup.level];
-  offerLink({name:seed,detail:`Opens a new campaign setup with ${admiral.name} on ${level.name}. Only the galaxy seed, admiral and difficulty are shared.`,fragment:campaignLink(setup),back});
+  offerLink({name:seed,detail:`Opens a new campaign setup with ${admiral.name} on ${level.name}. ${SPECIES[setup.species??'terran'].name} settlers. Campaign progress stays private.`,fragment:campaignLink(setup),back});
 }

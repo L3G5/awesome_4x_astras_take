@@ -1,7 +1,8 @@
 import {
   ADMIRALS, BIOMES, CATALOG, CHARTERS, DISCOVERIES, FINAL_TURN, FLEET_CAP,
-  LEVELS, NAVY_CAP, PLAYER, PROJECTS, RANKS, SHIPS, TECH, WARDENS,
+  LEVELS, NAVY_CAP, PLAYER, PROJECTS, RANKS, SHIPS, SPECIES, TECH, WARDENS,
 } from '../../src/campaign/catalog.js'
+import { POLICIES, MINISTERS, DESIGNS, seats } from '../../src/campaign/council.js'
 import { validStaff } from '../../src/campaign/workforce.js'
 import { VOYAGES, MILESTONES } from '../../src/campaign/voyages.js'
 import { at, garrison, hostile, keyPair } from '../../src/campaign/state.js'
@@ -31,7 +32,7 @@ function checkMap(s, world) {
     check(record(w) && w.id === i && text(w.name) && int(w.type, 0, BIOMES.length - 1)
       && Number.isFinite(w.x) && Number.isFinite(w.y), 'A world has invalid map data.')
     check(int(w.owner, -1, WARDENS - 1) && int(w.home, -1, WARDENS - 1)
-      && int(w.pop) && (w.owner === -1) === (w.pop === 0) && int(w.growth) && int(w.ore)
+      && int(w.pop) && (w.owner === -1) === (w.pop === 0) && int(w.growth,0,99) && int(w.ore)
       && int(w.science) && int(w.works) && int(w.insight), 'A colony has invalid population or resources.')
     if (w.home !== -1) {
       check(!homes.has(w.home), 'An empire has two founding worlds.')
@@ -47,6 +48,7 @@ function checkMap(s, world) {
     if (w.staff != null) check(validStaff(w,w.staff),'A colony has invalid job assignments.')
     const p = w.project
     if (p !== null) check(record(p) && empire(w.owner) && key(CATALOG, p.key) && int(p.remaining, 1)
+      && (p.design==null || (key(SHIPS,p.key) && key(DESIGNS,p.design)))
       && int(p.credits) && int(p.ore) && !w.buildings.includes(p.key)
       && (p.replace == null || (key(PROJECTS, p.key) && w.buildings.includes(p.replace))),
       'A construction project is incomplete.')
@@ -81,6 +83,10 @@ function checkEmpires(s, world) {
     check(unique(f.known, world) && unique(f.surveyed, n => f.known.includes(n)), 'An empire has invalid survey data.')
     check(unique(f.tech, k => key(TECH, k)) && (f.research === null || (key(TECH, f.research)
       && !f.tech.includes(f.research))), 'An empire has an invalid research project.')
+    check(f.tech.every(k=>!f.tech.includes(TECH[k].excludes) && TECH[k].excludes!==f.research)
+      && (f.species==null || key(SPECIES,f.species)) && (f.issued==null || int(f.issued,1)) && (f.policy==null || key(POLICIES,f.policy))
+      && (f.reformTurn==null || int(f.reformTurn)) && (f.ministers==null || unique(f.ministers,k=>key(MINISTERS,k))),
+      'An empire has an invalid policy, council or research path.')
     for (let j = 0; j < i; j++) {
       const r = s.relations[keyPair(i,j)]
       check(record(r) && ['peace','trade','war'].includes(r.status) && flag(r.met)
@@ -107,7 +113,7 @@ function checkFleets(s, world) {
     for (const u of f.ships) {
       check(int(u.uid, 1, s.serial - 1) && !ships.has(u.uid), 'A ship ID is invalid or duplicated.')
       check(text(u.name) && key(SHIPS, u.type) && int(u.hp, 1, TYPES[u.type].maxHp)
-        && int(u.veterancy) && int(u.kills), 'A ship has invalid hull or service data.')
+        && (u.design==null || key(DESIGNS,u.design)) && int(u.veterancy) && int(u.kills), 'A ship has invalid hull or service data.')
       ships.add(u.uid)
     }
   }
@@ -196,6 +202,7 @@ export function assertCampaign(s) {
   check(record(a) && int(a.id, 0, ADMIRALS.length - 1) && int(a.xp)
     && list(a.perks, (k, i) => a.xp >= RANKS[i].xp && RANKS[i].choices.some(c => c.id === k), 0, RANKS.length)
     && list(a.deeds, d => dated(d) && int(d.amount) && text(d.deed)), 'The admiral record is incomplete.')
+  check((s.factions[0].ministers?.length??0)<=seats(s),'Too many council members.')
   checkVoyage(s,world)
   check(list(s.history, e => dated(e) && text(e.kind) && text(e.text)
     && (e.project === undefined || (e.kind === 'build' && text(e.project) && Object.hasOwn(CATALOG,e.project)))

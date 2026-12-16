@@ -595,10 +595,10 @@ test('a projected tie shows current Legacy before a later turn awards the real d
   const warning=page.locator('.shared-finish');
   await expect(warning).toBeInViewport({ratio:.96});
   await expect(warning).toContainText('Possible tie on turn 23');
-  await expect(warning).toContainText('Veyr leads Concord on Legacy, 358 to 272');
+  await expect(warning).toContainText('Veyr leads Concord on Legacy, 361 to 275');
   expect(await state(page)).toEqual(before);
   await choose(page,'close-panel','end-turn','end-turn');
   await expect(page.locator('.deciding-moment')).toContainText('Two empires finished together');
-  await expect(page.locator('.deciding-moment')).toContainText('429 to 272');
+  await expect(page.locator('.deciding-moment')).toContainText('446 to 278');
   expect((await state(page)).victory).toEqual({reason:'Alignment',winner:1,turn:23});
 });

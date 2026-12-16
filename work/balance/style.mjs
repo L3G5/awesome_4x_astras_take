@@ -6,9 +6,9 @@ import { discoveryReason, tradeReason } from '../../src/campaign/actions.js'
 import { nextOrder } from '../../src/campaign/rivals.js'
 
 const agendas = {
-  invest: ['physics','bios','forge','beacon','shield','drive','guilds','network','cruiser','lances','carrier','slip'],
-  voyage: ['drive','bios','physics','forge','slip','shield','beacon','guilds','network','cruiser','lances','carrier'],
-  push: ['drive','shield','cruiser','lances','bios','forge','physics','carrier','guilds','network','beacon','slip'],
+  invest: ['physics','bios','forge','optics','harmonics','beacon','shield','drive','guilds','network','cruiser','lances','carrier','slip'],
+  voyage: ['drive','bios','physics','forge','slip','shield','optics','harmonics','beacon','guilds','network','cruiser','lances','carrier'],
+  push: ['drive','shield','cruiser','lances','bios','forge','physics','carrier','guilds','network','optics','harmonics','beacon','slip'],
 }
 const ark = f => f.ships.some(u => u.type === 'colony')
 const first = list => list.sort((a,b) => b.merit - a.merit)[0]
@@ -18,13 +18,13 @@ export function order(s, style, willing = () => true) {
   const war = style === 'push', invest = style === 'invest'
   const promote = availableRank(s), faction = s.factions[0]
   if (promote) {
-    const index = invest ? 0 : style === 'voyage' ? [0,0,1][s.admiral.perks.length] : 1
+    const index = invest ? 0 : style === 'voyage' ? [0,0,1,0,1,0][s.admiral.perks.length] : 1
     return {type:'rank',key:promote.choices[index].id}
   }
   if (style === 'auto') return nextOrder(s,0)
   if (!faction.research) {
-    const legal = researchOptions(s).filter(o => !o.done && !o.missing.length)
-    const key = agendas[style].find(t => legal.some(o => o.key === t))
+    const legal = researchOptions(s).filter(o => o.available)
+    const key = agendas[style].find(t => legal.some(o => o.key === t))??legal[0]?.key
     if (key) return {type:'research',key}
   }
   const teams = navy(s), home = owned(s)

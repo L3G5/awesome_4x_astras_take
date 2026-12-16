@@ -1,4 +1,5 @@
 import { escape as e, icon, button, tool, statusIcon, signed, portrait, shipArt, planetArt, bar, label, pad, disabled, hint } from '../ui/common.js';
+import { population } from '../campaign/workforce.js';
 import { jobLink } from './jobs.js';
 import { bestIncomeColony } from '../campaign/employment.js';
 import { offers, publicLane } from '../campaign/passage.js';
@@ -7,9 +8,9 @@ import { debrief, completions } from '../campaign/dispatches.js';
 import { itinerary } from '../campaign/planning.js';
 import { priorityNetwork, captureGoal, capitalAlerts, siteAccess } from '../campaign/networks.js';
 import { wordmark } from '../ui/icons.js';
-import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, TECH, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
+import { ADMIRALS, FACTIONS, BIOMES, CATALOG, CHARTERS, SHIPS, FINAL_TURN, TIDE_TURNS, DISCOVERIES } from '../campaign/catalog.js';
 import { pathsFrom, nextTide, tideOpen, isGate } from '../campaign/atlas.js';
-import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, colonyForecast, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
+import { fleetOf, at, navy, owned, has, isArmed, stats, forecast, output, availableRank, known, surveyed, maxOrders, researchOptions, colonyForecast, garrison, flight, relation, sensor, power, hostile, health, landingFee, settleReason, dangerous, blueprint } from '../campaign/state.js';
 
 const resource = (iconId,name,amount,delta,action)=>`<button class="resource${Number(amount)>=1000?' four-digits':''}" data-act="${action}" title="${e(name)}${delta === null ? '' : ' · '+signed(delta)+' / turn'}">
     ${icon(iconId,23)}<span><b>${amount}</b>${delta === null ? '' : `<i class="${delta<0?'red':'green'}">${signed(delta)}</i>`}<small>${name}</small></span>
@@ -22,7 +23,7 @@ export function header(s) {
       ${resource('credits','Credits',f.credits,income.net,'economy')}
       ${resource('ore','Alloy',f.ore,income.ore,'economy')}
       ${resource('science','Science',f.science,income.science,'research')}
-      ${resource('orders','Orders',f.orders+'<em> / '+maxOrders(s,0)+'</em>',null,'economy')}
+      ${resource('orders','Orders',f.orders+'<em> / '+(f.issued??maxOrders(s,0))+'</em>',null,'economy')}
     </div>
     <div class="top-actions">${tool('guide','book','Field guide (?)')+tool('menu','menu','Campaign menu')}</div>`;
 }
@@ -39,7 +40,7 @@ export function navigation(s,scenario=null) {
     ${portrait(a.id)}<span>${rank?'Promote':posted?'Voyage':'Admiral'}</span></button>
     ${nav('colonies','Colonies','orbit',false,builds)}
     ${nav('fleets','Fleets','fleet')}
-    ${nav('research','Research','science',!f.research && f.tech.length < Object.keys(TECH).length)}
+    ${nav('research','Research','science',!f.research && researchOptions(s).some(t=>t.available))}
     ${nav('diplomacy','Diplomacy','diplomacy',war)}
     ${nav('log','Logbook','journal',unread)}
     ${nav('victory','Victory','crown',s.factions.some(o=>o.alignment>0) || capitalAlerts(s).length)}
@@ -103,14 +104,14 @@ export function objective(s,v) {
   if (!f.orders) return task('end-turn','clock','Orders spent','End turn to replenish');
   if (income.colonies===1 && s.turn<=5 && navy(s).some(team=>team.ships.some(u=>u.type==='colony')))
     return task('prospects','colony','Found a second home','Compare colony sites');
+  if (s.turn+TIDE_TURNS<=FINAL_TURN && income.beacons===2 && has(s,0,'beacon') && owned(s).some(site=>!site.project && !site.buildings.includes('beacon')) &&
+     !owned(s).some(site=>site.project?.key==='beacon')) return task('colonies/beacon','beacon','One beacon to go','Compare construction sites');
   if (availableRank(s)) return task('rank','orders','Promotion available','Choose a skill');
-  if (!f.research && f.tech.length<Object.keys(TECH).length) return task('research','science','Choose research','Science carries over');
+  if (!f.research && researchOptions(s).some(t=>t.available)) return task('research','science','Choose research','Science carries over');
   const w = s.worlds[3];
   const mission=voyageStatus(s);
   if (mission.ready) return task('voyage','star','Voyage complete','Choose a '+(mission.route.kind==='ship'?'ship':'colony'));
   if (!mission.v && s.turn>=2 && s.turn<=4) return task('voyage','book',mission.story.title,'Your personal voyage');
-  if (s.turn+TIDE_TURNS<=FINAL_TURN && income.beacons===2 && has(s,0,'beacon') && owned(s).some(site=>!site.project && !site.buildings.includes('beacon')) &&
-     !owned(s).some(site=>site.project?.key==='beacon')) return task('colonies/beacon','beacon','One beacon to go','Compare construction sites');
   if(s.turn<=4) {
     const ready=w.vault && navy(s).find(team=>{
       if(!isArmed(team) || !team.moves) return false;
@@ -121,6 +122,8 @@ export function objective(s,v) {
     const idle=owned(s).find(site=>!site.project && Object.keys(CATALOG).some(key=>!blueprint(s,site,key).reason));
     if(idle) return task('build/'+idle.id,'industry','Build at '+e(idle.name),'An idle colony can start work');
   }
+  if (s.turn>=5 && s.turn<=7 && !f.ministers?.length && !f.policy)
+    return task('council','concord','Concord council','Consider a policy or minister');
   if (offers(s).length) return task('tide','gate','High tide · New lane','Preview a public shortcut');
   if (tideOpen(s)) return task('tide','gate','High tide',s.turn%6===0?'Last turn for gate jumps':'Two turns of gate travel');
   return task('tide','gate','The Broken Tide',`Gates open in ${nextTide(s)} turn${nextTide(s)!==1?'s':''}`);
@@ -247,7 +250,7 @@ export function inspector(s,v) {
   const y=output(s,w);
   const name = w.vault?'Warden gate':faction ? faction.name : explored?'Independent':'Frontier';
   const desc=`${explored||faction||w.vault?biome.name:'Unsurveyed'}${w.home!==-1?' · Homeworld':isGate(w,0)?' · Tide gate':w.harsh && explored?' · Harsh':explored && w.owner===-1?' · Colony site':''}`;
-  const stats = own ? [['pop',w.pop,'People'],['credits','+'+y.credits,'Credits'],['ore','+'+y.ore,'Alloy'],['science','+'+y.science,'Science']] :
+  const stats = own ? [['pop',population(w),'Population'],['credits','+'+y.credits,'Credits'],['ore','+'+y.ore,'Alloy'],['science','+'+y.science,'Science']] :
     [['ore',w.ore,'Alloy'],['science',w.science,'Science'],[w.harsh?'lock':'sprout',w.harsh?'Harsh':'Yes','Habitable']];
   const lines = explored || own ? `<div class="resources-line">${stats.map(([glyph,value,title])=>`<div><span>${icon(glyph,16)}${value}</span><small>${title}</small></div>`).join('')}</div>` : '';
   const detail = w.vault ? `<div class="vault-note"><b>${icon('gate',17)} Guarded cache</b><p>Defeat the Wardens for ${w.id===28?60:30} credits, ${w.id===28?70:35} alloy and a chart of all gates.</p></div>` :

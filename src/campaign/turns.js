@@ -1,10 +1,11 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { CATALOG, TECH, SHIPS, FACTIONS, TIDE_TURNS, FINAL_TURN } from './catalog.js';
-import { produce } from './production.js';
+import { DESIGNS } from './council.js';
+import { produce, nextSlot } from './production.js';
 import { service } from './voyages.js';
 import { captureGoal } from './networks.js';
 import { tideOpen } from './atlas.js';
-import { owned, navy, relation, log, gainXP, stats, output, unpaidCrew, launch, makeShip, repairAmount, maxMoves, maxOrders, chart } from './state.js';
+import { owned, navy, perk, relation, log, gainXP, stats, output, unpaidCrew, launch, makeShip, repairAmount, maxMoves, maxOrders, researchOptions, chart } from './state.js';
 import { nextOrder } from './rivals.js';
 import { perform } from './actions.js';
 
@@ -39,12 +40,14 @@ export function victoryCheck(s,end = false) {
   log(s,winner === -1 ? 'The last light has gone out.' : `${FACTIONS[winner].name} prevails by ${reason}.`, 'victory');
 }
 
-function finishBuilding(s,w,{key,replace}) {
+function finishBuilding(s,w,{key,replace,design}) {
   const id = w.owner;
   const ship=SHIPS[key] && makeShip(s,key);
+  if(ship && design) ship.design=design;
+  if(ship && perk(s,id,'veterans')) ship.veterancy=2;
   const team=ship && launch(s,id,w.id,ship);
   if (!id) {
-    const line=ship ? w.name+' launched the '+SHIPS[key].name.toLowerCase()+' '+ship.name+
+    const line=ship ? w.name+' launched the '+(design?DESIGNS[design].name+' ':'')+SHIPS[key].name.toLowerCase()+' '+ship.name+
       (team.ships.length>1?' into '+team.name: ' as an independent fleet')+'.' :
       w.name+' completed '+CATALOG[key].name+'.'+(replace?
         (w.buildings.includes(replace)?' A new slot kept ':' Replaced ')+CATALOG[replace].name+'.':'');
@@ -81,17 +84,17 @@ function economy(s) {
       f.science -= tech.cost; f.tech.push(f.research); f.research = null;
       if (!id) {
         gainXP(s,1,`Discovered ${tech.name}`);
-        log(s,`Research complete · ${tech.name}. Choose the next project.`,'research');
+        log(s,`Research complete · ${tech.name}. ${researchOptions(s).some(t=>t.available)?'Choose the next project.':'All research complete.'}`,'research');
       }
     }
     for (const w of owned(s,id)) {
-      const focus=w.staff?.focus;
+      const manual=w.staff?.focus==='manual', threshold=nextSlot(w),before=w.pop;
       const {grew,completed}=produce(w,f.tech,output(s,w));
-      if(!id && grew && (w.pop===6 || focus==='manual' || (w.pop===8 && focus==='growth'))) {
-        const arrival=focus==='manual'?' A clerk joined the workforce.':'';
-        const slot=w.pop===6?' A building slot opened.':'';
-        const full=w.pop===8 && focus==='growth'?' Growth is complete. Jobs returned to Balanced.':'';
-        log(s,w.name+' grew to '+w.pop+'.'+arrival+slot+full,'colony',w.id);
+      const opened=w.pop>=threshold;
+      if(!id && grew && (opened || manual)) {
+        const arrival=manual?' New workers joined as clerks.':'';
+        if(opened) gainXP(s,1,w.name+' reached '+threshold+' workers',w.id);
+        log(s,w.name+' grew from '+before+' to '+w.pop+'.'+arrival+(opened?' A building slot opened.':''),'colony',w.id);
       }
       if(completed) finishBuilding(s,w,completed);
     }
@@ -106,7 +109,7 @@ function economy(s) {
   }
   for (const r of Object.values(s.relations)) if (r.met && r.status !== 'war') r.trust = Math.min(100,r.trust+(r.status === 'trade' ? 3 : 1));
   for (const f of s.factions.filter(f=>!f.eliminated)) {
-    f.orders = maxOrders(s,f.id);
+    f.issued = f.orders = maxOrders(s,f.id);
     const beacons = owned(s,f.id).filter(w=>w.buildings.includes('beacon'));
     if (f.tech.includes('beacon') && beacons.length >= 3 && f.credits >= 25) {
       f.credits -= 25;

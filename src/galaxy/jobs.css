@@ -168,3 +168,4 @@
 .job-impact small{display:flex;gap:4px 6px;align-items:center;flex-wrap:wrap;color:#a5bad1;width:100%;font-size:12px}
 .job-impact .replacement-note{width:100%;font-weight:600}
 .staff-note .replacement-note{font-weight:550}
+.job-row .citizen.expert{background:radial-gradient(ellipse at 25% 10%,#285b71,#132439);display:grid;place-items:center;color:var(--cyan)}

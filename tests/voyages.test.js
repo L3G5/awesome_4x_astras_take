@@ -121,7 +121,7 @@ test('Idris’s drydock repairs only its own group away from a colony',()=>{
   assert.deepEqual(fleetOf(copy,1).ships.map(u=>u.hp),[30,30]);
 });
 
-test('Idris’s harbor gives permanent construction and respects the population cap on reload',()=>{
+test('Idris’s harbor gives permanent construction and retains both arrivals beyond eight on reload',()=>{
   const s=createCampaign({leader:1});
   play(s,'promise',{choice:1});
   settle(s);
@@ -132,7 +132,7 @@ test('Idris’s harbor gives permanent construction and respects the population 
   const almostFull=structuredClone(s);
   almostFull.worlds[1].pop=7;
   play(almostFull,'appoint',{target:1});
-  assert.equal(restored(almostFull).worlds[1].pop,8);
+  assert.equal(restored(almostFull).worlds[1].pop,9);
   play(s,'appoint',{target:1});
   const copy=restored(s);
   assert.equal(copy.worlds[1].pop,6);

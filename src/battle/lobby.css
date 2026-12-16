@@ -86,11 +86,11 @@
  .lobby .scenario{padding:11px 13px}
 }
 @media(max-width:920px) {
- .battle-lobby .scenario:last-child{grid-column:1/-1}
+
 }
 @media(min-width:651px) and (max-width:920px){
  .battle-lobby nav{grid-template-columns:repeat(4,minmax(0,1fr))}
- .battle-lobby .scenario:last-child{grid-column:span 2}
+
 }
 @media(max-height:700px) and (max-width:650px){
  .lobby .panel-head{padding-block:9px}

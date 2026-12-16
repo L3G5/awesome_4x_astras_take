@@ -7,7 +7,7 @@ import { createCampaign, output, forecast, blueprint, navy, slots, stats, workTu
 import { perform } from '../src/campaign/actions.js';
 import { endTurn, dismissReport } from '../src/campaign/turns.js';
 import { autoConflict } from '../src/campaign/conflict.js';
-import { jobCapacity, jobsFor, manualPlan, FOCUS, POP_LIMIT, SPECIALISTS, validStaff } from '../src/campaign/workforce.js';
+import { jobCapacity, jobsFor, manualPlan, FOCUS, population, SPECIALISTS, validStaff } from '../src/campaign/workforce.js';
 import { transfer, staffPreview, gains, buildingImpact, replacementForecast, bestIncomeColony } from '../src/campaign/employment.js';
 
 await initHelm();
@@ -26,20 +26,21 @@ function advance(s) {
 }
 const draft=(focus,world=0)=>({world,plan:{focus}});
 
-test('all six automatic priorities assign every worker and obey job limits across population, charters and buildings',()=>{
+test('all automatic priorities assign every worker and obey job limits across population, charters and buildings',()=>{
   const s=createCampaign(),w=s.worlds[0];
-  assert.deepEqual(jobsFor(w),{clerk:2,grower:0,engineer:0,miner:1,researcher:1,broker:0});
-  assert.deepEqual(output(s,w),{credits:12,ore:10,science:8,work:8,growth:24});
-  for(const charter of [null,'learning','industry']) for(let pop=1;pop<=10;pop++) {
+  assert.deepEqual(jobsFor(w),{clerk:2,grower:0,engineer:0,miner:1,researcher:1,broker:0,dispatcher:0,fabricator:0,metallurgist:0,astronomer:0});
+  assert.deepEqual(output(s,w),{credits:12,ore:10,science:8,work:8,growth:24,administration:0});
+  for(const charter of [null,'learning','industry']) for(const pop of [1,2,3,4,5,6,7,8,9,10,14,20]) {
     for(let mask=0;mask<64;mask++) {
       const buildings=['mine','yard','lab','market','bastion','beacon'].filter((_,i)=>mask&(1<<i));
+      if(pop>10) buildings.push('refinery','habitat','observatory','relay');
       const colony={...w,pop,buildings,charter};
       const cap=jobCapacity(colony);
       for(const focus of Object.keys(FOCUS).filter(k=>k!=='manual')) {
         const jobs=jobsFor(colony,{focus});
         assert.equal(Object.values(jobs).reduce((a,b)=>a+b),pop);
         assert.ok(Object.entries(jobs).every(([key,n])=>Number.isInteger(n)&&n>=0&&n<=cap[key]));
-        assert.equal(jobs.grower>0 && pop>=POP_LIMIT,false);
+        if(focus==='growth') assert.equal(jobs.grower,Math.min(2,pop));
         assert.ok(validStaff(colony,manualPlan(jobs)));
         assert.deepEqual(jobsFor(colony,manualPlan(jobs)),jobs);
       }
@@ -96,7 +97,7 @@ test('impossible positions, edits to rival colonies and stale plans are rejected
   assert.equal(perform(s,{type:'jobs',world:0,plan}).ok,false);
 });
 
-test('growth opens a building slot, changes staff and automatically releases growers at the cap',()=>{
+test('growth opens a slot and remains productive past eight on manual and automatic plans',()=>{
   for(const manual of [false,true]) {
     const s=createCampaign(),w=s.worlds[0];
     w.pop=5;w.growth=90;
@@ -107,13 +108,13 @@ test('growth opens a building slot, changes staff and automatically releases gro
     assert.equal(slots(s,w),4);
     assert.equal(w.pop,6);
     w.pop=7;w.growth=99;
-    const previous=jobsFor(w);
+    const previous=output(s,w).growth;
     advance(s);
     assert.equal(w.pop,8);
-    assert.equal(output(s,w).growth,0);
-    assert.equal(jobsFor(w).grower,0);
-    if(manual) assert.equal(jobsFor(w).clerk,previous.clerk+previous.grower+1);
-    else assert.equal(w.staff,undefined);
+    assert.ok(output(s,w).growth>0 && output(s,w).growth<previous);
+    assert.equal(jobsFor(w).grower,2);
+    assert.equal(w.staff.focus,manual?'manual':'growth');
+    assert.ok(population(w)>8);
     restore(s);
   }
 });
@@ -224,7 +225,7 @@ test('projected first hire and sixth slot account for research, new jobs and con
   }
 });
 
-test('a rescued ark can settle beyond the natural limit and jobs remain available to immigrants',()=>{
+test('rescuing settlers preserves fractional growth and leaves growers employed',()=>{
   const s=createCampaign({seed:'22',leader:1});
   const home=s.worlds[0];
   step(s,'jump',{fleet:3,world:1});
@@ -234,18 +235,18 @@ test('a rescued ark can settle beyond the natural limit and jobs remain availabl
   step(s,'settle',{fleet:2,charter:'learning'});
   step(s,'research',{key:'bios'});
   for(let i=0;i<6;i++) advance(s);
-  assert.equal(home.pop,8);
-  assert.equal(home.staff,undefined);
-  assert.ok(s.history.some(entry=>entry.text.includes('returned to Balanced')));
+  assert.ok(population(home)>7);
+  assert.equal(home.staff.focus,'growth');
+  const start=population(home);
   const before=staffPreview(s,home);
   step(s,'discover',{world:6,choice:0});
-  assert.equal(home.pop,10);
-  assert.equal(jobsFor(home).clerk,before.jobs.clerk+2);
+  assert.equal(population(home),Number((start+2).toFixed(2)));
+  assert.equal(jobsFor(home).grower,2);
   const after=staffPreview(s,home);
-  assert.equal(after.rates.work,before.rates.work+2);
-  assert.equal(after.rates.credits,before.rates.credits+6);
-  assert.equal(after.turns,0);
-  assert.equal(after.rates.growth,0);
+  assert.equal(after.rates.work,before.rates.work+2+3*(after.jobs.engineer-before.jobs.engineer));
+  assert.ok(after.rates.credits>=before.rates.credits+2);
+  assert.ok(after.turns>0);
+  assert.ok(after.rates.growth>0 && after.rates.growth<before.rates.growth);
   restore(s);
 });
 test('a project separates the yield of the structure and any workers moving into it',()=>{
@@ -280,7 +281,7 @@ test('the sixth arrival can keep a workplace on the very tick a fallback project
   const plan=blueprint(start,w,'lab',0,'market');
   assert.equal(plan.turns,2);
   const proposal=replacementForecast(start,w,plan,'market');
-  assert.deepEqual(proposal.total,{credits:6,work:1,science:2});
+  assert.deepEqual(proposal.total,{credits:6,work:1,science:2,growth:-12});
   assert.deepEqual(proposal.moves,{broker:1});
   assert.equal(proposal.pop,6);
   assert.equal(proposal.kept,true);

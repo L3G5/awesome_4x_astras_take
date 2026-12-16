@@ -25,7 +25,7 @@ export function buildingImpact(s,w,plan,replace) {
   const buildings=w.buildings.filter(k=>k!==replace || w.buildings.length<slots(s,w));
   if(buildings.length>=slots(s,w)) return null;
   const proposed={...w,buildings:[...buildings,plan.key]};
-  return compare(output(s,w),output(s,proposed),jobsFor(w),jobsFor(proposed));
+  return compare(output(s,w),output(s,proposed),jobsFor(w),jobsFor(proposed),s.factions[w.owner].species);
 }
 
 // On a full colony the chosen replacement is conditional. Compare today's
@@ -35,15 +35,19 @@ export function replacementForecast(s,w,plan,replace) {
   const project=w.project?.key===plan.key?w.project:{key:plan.key,replace,remaining:plan.work};
   const {completion}=colonyForecast(s,{...w,project},project.remaining,false);
   if(!completion) return null;
-  return {...completion,...compare(output(s,w),completion.rates,jobsFor(w),completion.jobs)};
+  return {...completion,...compare(output(s,w),completion.rates,jobsFor(w),completion.jobs,s.factions[w.owner].species)};
 }
 
-function compare(before,after,from,to) {
+function compare(before,after,from,to,species) {
   const moves={},workers={};
   for(const [role,{rate,resource}] of Object.entries(JOBS)) {
     if(from[role]===to[role]) continue;
     moves[role]=to[role]-from[role];
     workers[resource]=(workers[resource]||0)+rate*moves[role];
+  }
+  if(species==='vesper' && moves.broker) {
+    workers.credits-=2*moves.broker;
+    workers.science=(workers.science||0)+3*moves.broker;
   }
   const delta=only=>Object.fromEntries(Object.keys(before).map(k=>[k,after[k]-before[k]-(only?(workers[k]||0):0)]).filter(([,v])=>v));
   return {total:delta(false),structure:delta(true),workers,moves};

@@ -3,12 +3,23 @@ import { hash, pathsFrom } from './atlas.js';
 import { at, navy, owned, hostile, relation, surveyed, route, flight, landingFee, settleReason, dangerous, isArmed, power, has, stats, blueprint, researchOptions, garrison, health, output, capacityUsed, sensor } from './state.js';
 import { discoveryReason, tradeReason } from './actions.js';
 
+// Each empire has a preferred path, with room to respond to its map.
 const plans = [
-  ['bios','physics','forge','shield','drive','beacon','cruiser','carrier','guilds','network','lances','slip'],
-  ['drive','bios','guilds','shield','physics','forge','beacon','cruiser','network','carrier','lances','slip'],
-  ['shield','cruiser','drive','bios','forge','lances','physics','beacon','carrier','guilds','slip','network'],
-  ['physics','bios','forge','carrier','beacon','shield','drive','cruiser','lances','guilds','network','slip'],
+  ['bios','physics','forge','shield','drive','optics','harmonics','beacon','cruiser','carrier','guilds','network','lances','slip'],
+  ['drive','bios','guilds','shield','physics','forge','convoys','dispatch','network','optics','league','harmonics','beacon','cruiser','carrier','lances','slip'],
+  ['shield','cruiser','drive','bios','forge','modular','lances','tenders','physics','optics','wings','harmonics','beacon','carrier','guilds','slip','network'],
+  ['physics','bios','forge','optics','carrier','harmonics','beacon','shield','resonators','drive','cruiser','citadels','lances','guilds','network','slip'],
 ];
+function study(s,id) {
+  const available=researchOptions(s,id).filter(o=>o.available);
+  const worlds=owned(s,id);
+  const priorities=[];
+  if(worlds.length>=4 && !has(s,id,'forge')) priorities.push('forge');
+  if(worlds.some(w=>w.type===4) && s.factions[id].tech.length>=4) priorities.push('smelting');
+  if(worlds.some(w=>w.pop>=8)) priorities.push('habitat','arcology');
+  if(worlds.length>=5) priorities.push('frontier');
+  return [...priorities,...plans[id]].find(k=>available.some(o=>o.key===k))??available[0]?.key;
+}
 const rank = (list,fn) => list.map(item=>[item,fn(item)]).sort((a,b)=>b[1]-a[1])[0]?.[0];
 const ownedArk = f=>f.ships.some(ship=>ship.type === 'colony');
 const jump = (fleet,world)=>({type:'jump',fleet:fleet.id,world});
@@ -93,8 +104,14 @@ function construction(s,id,worlds,teams,score) {
     for (const w of free) {
       if (!can(w)) continue;
       const replace = key === 'beacon' && !w.buildings.includes(key) && blueprint(s,w,key,id).reason === 'Select a building to replace'
-        ? ['market','mine','bastion','lab'].find(k=>w.buildings.includes(k)) : null;
-      if (!blueprint(s,w,key,id,replace).reason) return {type:'build',world:w.id,key,replace};
+        ? ['market','mine','bastion','lab','habitat','relay','refinery','observatory'].find(k=>w.buildings.includes(k)) : null;
+      if (!blueprint(s,w,key,id,replace).reason) {
+        const action={type:'build',world:w.id,key,replace};
+        if(SHIPS[key] && has(s,id,'modular')) {
+          action.design=key==='scout' || key==='colony'?'runner':id===2?'striker':'sentinel';
+        }
+        return action;
+      }
     }
   };
   const needsArk = !teams.some(ownedArk) && !underway('colony') && worlds.length < (id === 1 ? 7 : 5);
@@ -128,7 +145,11 @@ function construction(s,id,worlds,teams,score) {
     const b = ship();
     if (b) return b;
   }
-  const build = (!underway('lab') && queue('lab')) ||
+  const build = (has(s,id,'optics') && queue('observatory',w=>w.gate)) ||
+    (has(s,id,'dispatch') && !underway('relay') && !worlds.some(w=>w.buildings.includes('relay')) && queue('relay',w=>w.pop>=4)) ||
+    (has(s,id,'smelting') && queue('refinery',w=>w.type===4 || w.ore>=5)) ||
+    (has(s,id,'habitat') && queue('habitat',w=>w.pop>=8)) ||
+    (!underway('lab') && queue('lab')) ||
     (worlds.length >= 3 && !underway('yard') && worlds.filter(w=>w.buildings.includes('yard')).length < 2 && queue('yard',w=>w.home < 0)) ||
     (!underway('mine') && queue('mine')) ||
     (needsArk && canGrow && queue('colony')) ||
@@ -203,8 +224,7 @@ function explore(s,id,teams) {
 export function nextOrder(s,id) {
   const f = s.factions[id];
   if (!f.research) {
-    const options = researchOptions(s,id).filter(o=>!o.done && !o.missing.length);
-    const key = plans[id].find(k=>options.some(o=>o.key === k));
+    const key=study(s,id);
     if (key) return {type:'research',key};
   }
   const teams = navy(s,id), worlds = owned(s,id);

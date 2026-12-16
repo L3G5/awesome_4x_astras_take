@@ -1,11 +1,12 @@
 import { TYPES } from '../../work/helm/helm.js';
 import { FACTIONS, DISCOVERIES, CHARTERS, CATALOG, PLAYER, FLEET_CAP, NAVY_CAP } from './catalog.js';
+import { DESIGNS, MINISTERS, POLICIES, HIRE_COST, TERM, councilReason } from './council.js';
 import { validStaff, reassign } from './workforce.js';
 import { passage } from './passage.js';
 import { pathsFrom } from './atlas.js';
 import { promise, appoint } from './voyages.js';
 import { startConflict } from './conflict.js';
-import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, landingFee, settleReason, flight, researchOptions, stats } from './state.js';
+import { sensor, dangerous, owned, at, navy, fleetOf, launch, isLeader, availableRank, perk, survey, chart, gainXP, log, contact, relation, known, maxMoves, makeFleet, makeShip, capacityUsed, blueprint, landingFee, settleReason, flight, researchOptions, stats } from './state.js';
 
 const success = (message,extra = {}) => ({ ok:true, message,...extra });
 const fail = message => ({ ok:false,message });
@@ -164,9 +165,27 @@ export function perform(s,action,id = 0) {
     case 'passage': return id===PLAYER ? passage(s,action.from,action.to) : fail('Unavailable');
     case 'promise': return id===PLAYER ? promise(s,action.choice) : fail('Admiral unavailable');
     case 'appoint': return id===PLAYER ? appoint(s,action.target) : fail('Admiral unavailable');
+    case 'policy':
+    case 'hire': {
+      if(id!==PLAYER || typeof action.key!=='string') return fail('Unavailable');
+      const reason=councilReason(s,action.type,action.key);
+      if(reason) return fail(reason);
+      let message;
+      if(action.type==='policy') {
+        c.policy=action.key;
+        c.reformTurn=s.turn+TERM;
+        message=POLICIES[c.policy].name+' adopted. The council meets again on turn '+c.reformTurn+'.';
+      } else {
+        (c.ministers??=[]).push(action.key);
+        c.credits-=HIRE_COST;
+        message=MINISTERS[action.key].name+' joined the council.';
+      }
+      log(s,message,'rank');
+      return success(message);
+    }
     case 'research': {
       const tech = researchOptions(s,id).find(t=>t.key === action.key);
-      if (!tech || tech.done || tech.missing.length || tech.active) return fail('This research is unavailable');
+      if (!tech?.available || tech.active) return fail('This research is unavailable');
       c.research = action.key;
       return success('Researching ' + tech.name);
     }
@@ -196,8 +215,12 @@ export function perform(s,action,id = 0) {
       if (!w || !Object.hasOwn(CATALOG,action.key)) return fail('Choose a project');
       const plan = blueprint(s,w,action.key,id,action.replace);
       if (plan.reason) return fail(plan.reason);
+      const design=action.design??'standard';
+      if(typeof design!=='string' || !Object.hasOwn(DESIGNS,design) ||
+        (design!=='standard' && (!plan.ship || !c.tech.includes('modular')))) return fail('Design unavailable');
       c.orders--; c.credits -= plan.credits; c.ore -= plan.ore;
       w.project = { key:plan.key,remaining:plan.work,credits:plan.credits,ore:plan.ore,replace:action.replace || null };
+      if(design!=='standard') w.project.design=design;
       return success(`${w.name} started ${plan.name}.`);
     }
     case 'cancelBuild': {
@@ -239,7 +262,8 @@ export function perform(s,action,id = 0) {
       c.orders--; c.credits -= landingFee(s,id);
       fleet.ships = fleet.ships.filter(ship=>ship !== ark);
       if (!fleet.ships.length) s.fleets = s.fleets.filter(f=>f !== fleet);
-      location.owner = id; location.pop = isLeader(s,id,1) ? 3 : 2; location.charter = action.charter;
+      else fleet.moves = Math.min(fleet.moves,maxMoves(s,id,fleet.ships));
+      location.owner = id; location.pop = (isLeader(s,id,1) ? 3 : 2)+(perk(s,id,'pioneers')?2:0); location.charter = action.charter;
       for (const other of s.factions) if (known(s,location.id,other.id)) contact(s,id,other.id);
       if (!id) {
         gainXP(s,2,`Founded ${location.name}`,location.id);
@@ -251,7 +275,8 @@ export function perform(s,action,id = 0) {
       const group = fleet.ships.filter(u=>action.uids?.includes(u.uid));
       if (!group.length || group.length >= fleet.ships.length) return fail('Leave at least one ship in each fleet');
       fleet.ships = fleet.ships.filter(u=>!group.includes(u));
-      const detached = makeFleet(s,id,fleet.at,group,group[0].name,fleet.moves);
+      const detached = makeFleet(s,id,fleet.at,group,group[0].name,Math.min(fleet.moves,maxMoves(s,id,group)));
+      fleet.moves = Math.min(fleet.moves,maxMoves(s,id,fleet.ships));
       c.orders--;
       return success('Detached ' + detached.name,{ fleet:detached.id });
     }

@@ -424,3 +424,26 @@ button.completion:hover{background:#74ffe71b;color:var(--sand)}
 .shared-finish{padding:11px 14px;border-radius:4px;background:#e6a45211;border:1px solid #cc8d534d}
 .shared-finish h4{color:var(--gold);display:flex;gap:8px;align-items:center;margin-bottom:4px}
 .shared-finish p{font-size:14px;color:#e4d7c5}
+
+.tech-tree .fork{display:block;margin-top:5px;color:var(--gold);font-size:12px}
+.tech-tree:not(.quick) .tech-item{flex:auto}
+.cabinet .twocol{gap:10px}
+.council-card{display:flex;flex-direction:column;gap:7px;padding:14px;background:linear-gradient(120deg,#182d4399,#0f1f32aa);border:1px solid var(--edge);border-radius:6px}
+.council-card span,.council-card small,.design-picker,.design-picker label{display:flex;align-items:center;gap:8px}
+.council-card span{font:600 15px var(--display)}
+.council-card span .ico{color:var(--gold)}
+.council-card p,.order-progress p{font-size:13px;line-height:1.45}
+.council-card p{flex:1}
+.council-card small{font-size:12px;color:var(--cyan)}
+.council-card:enabled:hover{border-color:var(--cyan)}
+.council-card.serving{border-color:#76dba0aa;background:#173e3999;opacity:1}
+.council-card.serving small{color:var(--green)}
+.design-picker{justify-content:space-between;margin-top:14px;flex-wrap:wrap;font-size:14px}
+.design-picker span{color:var(--cyan);font-size:13px}
+.order-progress{display:grid;gap:9px}
+@media(max-width:480px){
+ .cabinet .twocol{grid-template-columns:1fr;gap:6px}
+ .council-card{gap:4px;padding:10px}
+ .cabinet .row-label,.order-progress .row-label{flex-wrap:wrap;gap:4px}
+ .tech .quick .tech-item b{overflow-wrap:anywhere}
+}

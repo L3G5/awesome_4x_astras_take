@@ -5,7 +5,7 @@ import { progress } from '../campaign/scenarios.js';
 import { directive, scenarioMenu, scenarioResult } from '../ui/scenarios.js';
 import { jobsPanel } from './jobs.js';
 import { bestIncomeColony } from '../campaign/employment.js';
-import { owned, forecast, fleetOf, navy, known, surveyed, availableRank } from '../campaign/state.js';
+import { owned, forecast, fleetOf, navy, known, surveyed, researchOptions, availableRank } from '../campaign/state.js';
 import { FACTIONS, TECH, FINAL_TURN } from '../campaign/catalog.js';
 import { perform } from '../campaign/actions.js';
 import { battleReport } from '../battle/report.js';
@@ -265,7 +265,7 @@ export function mountMap(game) {
       ['warning','diplomacy','research','build','gate'].includes(event.kind) && s.history.indexOf(event)<(s.history.indexOf(last)<0?160:s.history.indexOf(last)));
     if (s.turn!==turn) {
       if (lastResearch && !s.factions[0].research) {
-        sound.play('research');toast(TECH[lastResearch].name+' complete. Choose research.','good');
+        sound.play('research');toast(TECH[lastResearch].name+' complete.'+(researchOptions(s).some(t=>t.available)?' Choose research.':' All research complete.'),'good');
       } else if (!rank && availableRank(s)) toast('Promotion ready. Open your admiral’s portrait.','good');
       else if (outcome) toast(outcome.text,outcome.kind==='warning'?'error':'info');
       else toast(`Turn ${s.turn} · ${s.factions[0].orders} orders available`);
@@ -293,6 +293,9 @@ export function mountMap(game) {
         ask('Restart this scenario?','You will return to turn '+spec.start+' and lose this attempt.','scenario-retry','Restart',{onBack:()=>scenarioMenu(spec,s)});break;
       case 'economy': panels.economy(s);break;
       case 'rank': panels.admiral(s);break;
+      case 'council': panels.council(s);break;
+      case 'hire':
+      case 'policy': apply({type:key,key:arg},()=>panels.council(s));break;
       case 'voyage':panels.voyage(s);break;
       case 'promise':apply({type:'promise',choice:id},()=>panels.voyage(s));break;
       case 'appoint':apply({type:'appoint',target:id},()=>panels.voyage(s));break;
@@ -359,7 +362,7 @@ export function mountMap(game) {
       case 'memory':panels.memory(s,id);break;
       case 'resolve':apply({type:'discover',world:id,choice:other});break;
       case 'build':panels.building(s,id,more);break;
-      case 'commission':apply({type:'build',world:id,key:more,replace:node.dataset.replace||null},node.closest('dialog')?.returnToList);break;
+      case 'commission':apply({type:'build',world:id,key:more,design:$('#design',node.closest('dialog'))?.value,replace:node.dataset.replace||null},node.closest('dialog')?.returnToList);break;
       case 'project':panels.project(s,id);break;
       case 'scrap':apply({type:'cancelBuild',world:id},node.closest('dialog')?.returnToList);break;
       case 'end-turn':end();break;

@@ -1,7 +1,7 @@
 import { $, $$, escape as e, tool, button, panel, ask, portrait, pad, prefs, icon, planetArt } from './common.js';
 import { shareCampaign } from './share.js';
 import { wordmark } from './icons.js';
-import { ADMIRALS, LEVELS } from '../campaign/catalog.js';
+import { ADMIRALS, LEVELS, SPECIES } from '../campaign/catalog.js';
 import { galaxy, pathsFrom } from '../campaign/atlas.js';
 import { VOYAGES } from '../campaign/voyages.js';
 import './title.css';
@@ -82,8 +82,8 @@ export function mountTitle(app) {
   </section>`;
   const stop = drawDust($('.dust'));
   const setup = last?.victory
-    ? {leader:last.admiral.id,seed:newSeed(last.seed),level:last.level}
-    : {leader:0,seed:'ASTERION',level:'standard'};
+    ? {leader:last.admiral.id,seed:newSeed(last.seed),level:last.level,species:last.factions[0].species??'terran'}
+    : {leader:0,seed:'ASTERION',level:'standard',species:'terran'};
 
   function showSetup() {
     const lead = ADMIRALS[setup.leader];
@@ -93,7 +93,10 @@ export function mountTitle(app) {
       body:`<div class="admirals">${ADMIRALS.map((a,id)=>`<button class="admiral" data-act="leader/${id}" aria-pressed="${setup.leader===id}">
         ${portrait(id)}<span class="admiral-name"><b>${a.name}</b><small>${a.title}</small></span>${setup.leader===id ? icon('check',16):''}
         </button>`).join('')}</div>
-        <div class="leader-brief"><h4>${lead.tag}</h4><p>${lead.description}</p><p class="tiny gold">Personal voyage · ${VOYAGES[setup.leader].title}</p></div>
+        <div class="leader-brief"><div class="leader-line"><h4>${lead.tag}</h4>
+          <label>Species <select id="species" aria-describedby="species-info">${Object.entries(SPECIES).map(([key,item])=>
+            `<option value="${key}" ${setup.species===key?'selected':''}>${item.name}</option>`).join('')}</select></label></div>
+          <p class="tiny cyan" id="species-info">${setup.species==='terran'?'':SPECIES[setup.species].effect}</p><p>${lead.description}</p><p class="tiny gold">Personal voyage · ${VOYAGES[setup.leader].title}</p></div>
         <div class="campaign-settings"><div><label for="galaxy-seed" class="row-label">Galaxy seed</label>
           <div class="row"><input type="text" value="${e(setup.seed)}" id="galaxy-seed" maxlength="32" spellcheck="false">${tool('random','dice','Random seed')}</div></div>
           <div><label for="difficulty" class="row-label">Difficulty</label>
@@ -107,12 +110,16 @@ export function mountTitle(app) {
       setup.seed=evt.target.value;
       $('.seed-preview').innerHTML=firstSites(setup.seed);
     };
+    $('#species').onchange=event=>{
+      setup.species=event.target.value;
+      $('#species-info').textContent=setup.species==='terran'?'':SPECIES[setup.species].effect;
+    };
     $('#difficulty').onchange = evt=>{ setup.level = evt.target.value; $('#difficulty-info').textContent = LEVELS[setup.level].description; };
   }
 
   return {
     destroy:stop,
-    fromLink(options) {Object.assign(setup,options);showSetup();},
+    fromLink(options) {Object.assign(setup,{species:'terran'},options);showSetup();},
     click(key,arg) {
       switch (key) {
         case 'continue': app.map(); break;

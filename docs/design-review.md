@@ -1,5 +1,7 @@
 # What one turn should change
 
+[The 0.22 midgame study](long-horizon.md) follows orders, research, population and promotions beyond turn ten. The examples below cover earlier builds.
+
 I used two questions to review *Asterion Reach* and build *Broken Tide*. Can I explain what happened to a ship I cared about? Can I change the course of a campaign by choosing the right job for one more person?
 
 ## A peaceful opening should be a choice

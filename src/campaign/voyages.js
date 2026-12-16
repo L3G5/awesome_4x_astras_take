@@ -1,5 +1,5 @@
 import { PLAYER, SHIPS, ADMIRALS } from './catalog.js';
-import { POP_LIMIT, reassign } from './workforce.js';
+import { reassign } from './workforce.js';
 import { navy, owned, chart, log, stars } from './state.js';
 import { TYPES } from '../../work/helm/helm.js';
 
@@ -39,7 +39,7 @@ export const VOYAGES = [
         task:'Grow a colony outside Solace to four population.',
         progress:s=>[Math.min(4,Math.max(0,...owned(s).filter(w=>w.home!==PLAYER).map(w=>w.pop))),4,'Largest new colony'],
         story:'The first street on the surface runs straight to the sea. The second bends sharply uphill. Some habits are worth keeping.',
-        post:'Shipwrights’ quarter',reward:'Found the quarter at a colony. Gain 2 population, up to 8, and 3 construction per turn.',
+        post:'Shipwrights’ quarter',reward:'Found the quarter at a colony. Gain 2 population and 3 construction per turn.',
         coda:'Centuries later, the district’s oldest streets still followed the curve of the cylinder.' },
     ],
   },
@@ -87,7 +87,7 @@ export function candidates(s) {
   }
   return owned(s).filter(w=>route.key!=='reply' || (!w.gate && w.personalGate==null))
     .map(w=>({id:w.id,name:w.name,type:w.type,detail:w.pop+' people · '+(w.home===0?'Homeworld':'Colony'),
-      workers:route.key==='harbor'?Math.max(0,Math.min(2,POP_LIMIT-w.pop)):undefined}));
+      workers:route.key==='harbor'?2:undefined}));
 }
 
 const fail=message=>({ok:false,message});
@@ -115,7 +115,7 @@ export function appoint(s,id) {
     const w=s.worlds[id];
     w.post=route.key;
     if(route.key==='harbor') {
-      w.pop=Math.max(w.pop,Math.min(POP_LIMIT,w.pop+2));
+      w.pop+=2;
       reassign(w);
       w.works+=3;
     }

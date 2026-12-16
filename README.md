@@ -1,6 +1,6 @@
 # Asterion · Broken Tide
 
-[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Watch turn one · 1:08](https://l3g5.github.io/awesome_4x_astras_take/Seraph.mp4) · [Download for PC](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Design review](docs/design-review.md) · [Ledger](LEDGER.md)
+[Play on GitHub Pages](https://l3g5.github.io/awesome_4x_astras_take/) · [Watch turn one · 1:08](https://l3g5.github.io/awesome_4x_astras_take/Seraph.mp4) · [Download for PC](https://l3g5.github.io/awesome_4x_astras_take/Asterion.zip) · [Midgame playtests](docs/long-horizon.md) · [Design review](docs/design-review.md) · [Ledger](LEDGER.md)
 
 Lead the Concord through a 40-turn race across 29 star systems. Build ships, choose a colony charter, negotiate passage and send expeditions through the tide gates. If a fight breaks out, take command in real time, pause to issue orders or hand the battle to your captains. Your named ships keep their hull damage, kills and service history.
 
@@ -24,11 +24,13 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 | [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) | 2 | Solace needs a Laboratory but all three slots are full. Grow the colony in time to keep the Exchange and aim to staff both broker jobs. |
 | [The third capital](https://l3g5.github.io/awesome_4x_astras_take/#scenario=kharos) | 4 | Veyr is closing on Lumen. Protect your beacon lead or risk sending First Light to retake Kharos. |
 
+**For two players**, open [Local duel](https://l3g5.github.io/awesome_4x_astras_take/#battle=duel) in Fleet battle. Pass one device between players. Blue sets a plan for each ship and locks it, then Red does the same. Both fleets fight for ten seconds. Watch or skip ahead. Auto lets individual captains choose their own maneuvers and abilities. Finish in one sitting. Leaving ends the duel and keeps the campaign intact.
+
 **For a tactical puzzle**, choose [Command trials](https://l3g5.github.io/awesome_4x_astras_take/#trial=window) under Fleet battle. Step into three paused fights with orders already underway. Get a convoy through in time, rescue the last atlas or split two wings to stop a false warning. You can win an engagement and still miss your assignment. Hints, a replay of the original orders and an instant retry are available. Your browser remembers completed trials.
 
 **For a short story**, choose [The Bell Run](https://l3g5.github.io/awesome_4x_astras_take/#battle=patrol) under Fleet battle. Lead a patrol in search of a missing ferry across three fights. Repair at Pilgrim Yard or let a volunteer lead you through an asteroid belt. Experienced crews deal more damage, survivors keep their injuries and losses are permanent. You can preview both options at each stop. Finish in one sitting as leaving the patrol or reloading ends it.
 
-**Share a setup** with the link icon on the battle lobby, new campaign screen or Campaign menu. Copy the exact fleets, arena and opponent from Custom battle, send a specific trial or share your starting galaxy, admiral and difficulty. Opening the link leaves existing saves alone. Try [an 18-ship column through the Drift belt](https://l3g5.github.io/awesome_4x_astras_take/#battle=custom&field=shadow&rival=2&blue=sfrcfsffffffffffff&red=sfcrfs). Choose Column and direct your fleet beyond the rocks.
+**Share a setup** with the link icon on the battle lobby, new campaign screen or Campaign menu. Copy the exact fleets, arena and opponent from Custom battle, send a specific trial or share your starting galaxy, admiral, species and difficulty. Opening the link leaves existing saves alone. Try [an 18-ship column through the Drift belt](https://l3g5.github.io/awesome_4x_astras_take/#battle=custom&field=shadow&rival=2&blue=sfrcfsffffffffffff&red=sfcrfs). Choose Column and direct your fleet beyond the rocks.
 
 **For a campaign**, pick an admiral and a galaxy seed. Try sending Haven to a surveyed neighbor of Solace, then founding a colony. Choose research for free. Send First Light to challenge the Warden ships at the nearby gate, or send Wayfarer to investigate a signal beyond your new world. In **Admiral → Personal voyage**, make one of two promises. A ship or colony of your choice can carry the reward. The admiral keeps a record of its service, even after a ship is lost. A voyage can be started at any time and costs no orders.
 
@@ -40,6 +42,16 @@ Lead the Concord through a 40-turn race across 29 star systems. Build ships, cho
 
 Hold three founding capitals, maintain a funded network of three beacons for five turns, or lead the legacy standings after turn 40. The Field guide lists the victory rules, ship abilities and controls.
 
+## After the opening
+
+**Where will your next order come from?** Open **Economy** for the breakdown. You start with four. Population adds one at 12, another at 27, then at 48, 75 and higher thresholds. Each group of four colonies and each pair of Warden marks adds another. Orders refresh after growth, construction and research. Unused orders expire. Each fleet still has a separate jump limit.
+
+**Choose a direction.** Research starts with the available choices. **Full tree** shows all 28 technologies. Each of the four branches has one mutually exclusive pair. Switch projects freely until a technology completes. Star atlas rewards exploration with orders for surveyed systems. Free ports rewards trade pacts with orders and science. For an Alignment victory, follow both the Stellar optics and Orbital works paths to Gate harmonics and the Asterion protocol.
+
+**Keep the defaults or specialize.** Terran founders, Local rule and Balanced jobs work without any council visits. For a different start, try Vesper founders and build an Exchange, or send Cindren settlers to harsh volcanic worlds. **Admiral → Council** offers four policies and four ministers. A policy stays in force until changed, with five turns between votes. Hiring costs 65 credits once. The fourth promotion opens a second seat. Admirals choose skills at 5, 14, 28, 46, 66 and 90 XP.
+
+**Build a fleet for the job.** Research Deflector fields and Modular keels, then use **Build → Ships**. Runners trade shields for speed, Sentinels trade speed for shields and Strikers trade shields for damage. Standard is the default. Each design stays with its ship through fleet changes, saves and combat.
+
 ## Controls
 
 | Action | Desktop | Touch |
@@ -48,6 +60,7 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Command the selection | Click open space to move, an enemy to focus, right-drag to set facing | Tap open space or an enemy, or pick an order then a target |
 | Aim in open space | M, X, D or Q, then arrows to aim and [ or ] to rotate. Hold Shift for precision. Enter confirms | Pick an order and tap its destination |
 | Pick by name | V opens Targets, arrows browse and Enter confirms. Press C first to escort | Tap Targets to select, move, focus or escort |
+| Tactics | F after the clock starts | Tap Tactics to pause and choose a plan |
 | Queue stops | Shift-right-click or Q before the next order. Backspace clears queued stops | Tap Queue for the next point or a final enemy. The × removes future stops |
 | Groups | A selects all, numbers recall wings, Ctrl + number assigns a group | Tap Groups to build or recall a selection |
 | Pause or resume | Space in battle | Begin, Pause or Resume |
@@ -56,6 +69,8 @@ Hold three founding capitals, maintain a funded network of three beacons for fiv
 | Campaign | F for a ready fleet, Ctrl/Cmd + Enter to end turn, Ctrl/Cmd + Z to undo, Ctrl/Cmd + S for saved campaigns | Tap a fleet then a world. Tap the world again for details |
 
 **Compare projects** in Colonies to see which site can finish a particular ship or structure fastest. Construction still requires a separate confirmation at the chosen colony. **Fleets** previews the stops and cost of each plotted journey. Choose **Travel** to take several surveyed, fee-free jumps without spending the last order. It stops for new contacts. Undo reverses one leg at a time. Use **Locate** to review a single move. A closed border links to the right government. **Victory** lists public beacons, the number of captures needed to interrupt a rival and who is one capital away from Dominion. A trade visit cannot take a colony. Check when the truce ends before committing ships.
+
+**Group tactics** send the selection to a relay, pursue an exposed enemy, screen the heaviest friendly ship or fall back. Each ship can take a tactic once every ten seconds of battle time. Only ready ships replace their routes. Pausing and changing groups preserve the timer. Ordinary orders stay available.
 
 **Who handles abilities?** When you give a ship a manual order, it keeps firing but you time its abilities. Press **E** or use the glowing ability button. Press **G** or choose **Auto** to let the selected captains decide again. In [Split horizon](https://l3g5.github.io/awesome_4x_astras_take/#battle=divide), try sending only Wanderer to relay C, then use Run plan. Compare the timing of the capture and the surviving ships with a delegated fight.
 
@@ -72,17 +87,23 @@ A route can have six future orders. When you redirect a ship, the rest of the gr
 | Job | Bonus per worker each turn | Where to get positions |
 |---|---|---|
 | Clerk | 2 credits | Every colony. New workers on Manual start here |
-| Grower | 18 growth | Two positions until population reaches eight |
+| Grower | 18 growth | Two positions at every colony |
 | Engineer | 3 construction | Shipyard, Foundry charter or bastion |
 | Miner | 4 alloy | Extractor or Foundry charter |
 | Researcher | 3 science | One at each colony, more from a Laboratory, Academy charter or beacon |
-| Broker | 5 credits | Exchange |
+| Broker | 5 credits, or 3 credits and 3 science for Vesper | Exchange |
+| Dispatcher | Counts as 6 extra population for orders only | Relay office |
+| Fabricator | 5 construction | Ring habitat |
+| Metallurgist | 6 alloy | Refinery |
+| Astronomer | 5 science | Observatory |
 
-Every 100 growth adds a worker. The sixth person opens a building slot. Natural growth stops at eight, when growers take other jobs and Growth returns to Balanced. A rescued ark can bring more people. Living domes double base growth and each grower still contributes 18. The forecast follows existing construction, research and jobs while trade stays unchanged. Open **Growth forecast and job rules** to see output after the next arrival. Try two growers at Solace for the first two turns, then switch to Construction to start turning out ships. The colony view uses the same staffing rules for every empire. Earlier Broken Tide saves start with Balanced assignments.
+Population grows in hundredths. Every 100 growth adds a worker. The fraction already counts toward empire orders and Legacy. New building slots open at 6, 10 and 14 workers. Growth continues at every size. Living domes double base growth, then growers and policies add their bonuses. Crowding slows the total above five workers. A Ring habitat raises that threshold to eight.
 
-**Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A sixth person or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. Play [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) to try it or import the [turn-three save](work/growth-review/opening.json). Commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
+Open **Growth forecast and job rules** to see the next arrival. Try Growth at Solace for the first two turns, then switch to Construction to build ships. New specialist rows appear when their workplaces open. Existing manual plans carry over from older saves. Colonies without a priority use Balanced.
 
-**Can a staffing choice win the game?** In [two campaigns on the same seed](work/evidence/), two extra miners on Tallis for two turns paid for a beacon in time to beat Veyr. The other run ended with both networks at 5/5. For a simultaneous finish, the empire with more Legacy wins. Victory now shows the current tiebreak when both networks could finish together.
+**Can you keep the Exchange?** At a full colony, choose the building to replace if all slots are still occupied when construction finishes. A growth milestone or Orbital works can open a slot on the completion turn itself. Check the forecast in Build and watch it update as you compare priorities in Jobs. Play [Room for six](https://l3g5.github.io/awesome_4x_astras_take/#scenario=solace) to try it or import the [turn-three save](work/growth-review/opening.json). Commission a Laboratory at Solace with the Exchange selected, then compare Growth and Balanced. The lab arrives on turn five in both cases. Only one plan keeps the brokers.
+
+**Can a staffing choice win the game?** In [two earlier campaigns on the same seed](work/evidence/), two extra miners on Tallis for two turns paid for a beacon in time to beat Veyr. The other run ended with both networks at 5/5. For a simultaneous finish, the empire with more Legacy wins. Victory now shows the current tiebreak when both networks could finish together.
 
 <p align="center">
   <img src="docs/screenshots/workers-phone.webp" width="310" alt="Two growers will open a building slot and keep the Exchange on turn five">

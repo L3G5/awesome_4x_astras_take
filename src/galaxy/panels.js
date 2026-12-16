@@ -1,7 +1,8 @@
 import { shareCampaign } from '../ui/share.js';
 import { $, $$, button, icon, tool, panel, escape as e, label, bar, price, shipArt, planetArt, portrait, pad, statusIcon, signed, disabled, vignette } from '../ui/common.js';
-import { ADMIRALS, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
-import { fleetOf, at, navy, owned, stats, pactYield, forecast, workTurns, maxOrders, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { ADMIRALS, SPECIES, BIOMES, FACTIONS, PROJECTS, CATALOG, TECH, SHIPS, RANKS, CHARTERS, DISCOVERIES, FLEET_CAP, FINAL_TURN, TIDE_TURNS, NAVY_CAP } from '../campaign/catalog.js';
+import { fleetOf, at, navy, owned, stats, pactYield, forecast, workTurns, slots, blueprint, has, known, surveyed, relation, researchOptions, landingFee, settleReason, flight, health, stars, repairAmount, availableRank, capacityUsed, power } from '../campaign/state.js';
+import { DESIGNS, MINISTERS, POLICIES, councilReason, policyOf, seats, TERM, HIRE_COST } from '../campaign/council.js';
 import { changeInOutput } from './jobs.js';
 import { voyageStatus, candidates, postName, MILESTONES, closingLine } from '../campaign/voyages.js';
 import { tradeReason, discoveryReason } from '../campaign/actions.js';
@@ -88,6 +89,7 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
   const w=s.worlds[id], ships=tab==='ships', full=w.buildings.length>=slots(s,w);
   if (w.project) return project(s,id,origin);
   const list=ships ? SHIPS : PROJECTS;
+  const designs=ships && has(s,0,'modular');
   const options=Object.keys(list).map(key=>blueprint(s,w,key,0,ships?null:replace));
   const head=`<div class="spread wrap">
     <div class="group">${button('build/'+id+'/projects','Infrastructure','industry','small '+(!ships?'chosen':''))}
@@ -95,17 +97,23 @@ export function building(s,id,tab='projects',replace=null,origin=null) {
     <span class="tiny muted">${ships?capacityUsed(s,0)+' / '+NAVY_CAP+' ships':w.buildings.length+' / '+slots(s,w)+' slots'}</span></div>`;
   const el=panel({title:`Build at ${e(w.name)}`,eyebrow:'Construction · 1 order',size:'medium construction',onBack:origin?.returnToList,
     body:`${head}
+      ${designs?`<div class="design-picker">
+        <label>Ship design <select id="design">${Object.entries(DESIGNS).map(([key,d])=>`<option value="${key}">${d.name}</option>`).join('')}</select></label>
+        <span id="design-effect" aria-live="polite">${DESIGNS.standard.effect}</span></div>`:''}
       ${ships && !w.buildings.includes('yard') ? '<p class="gold reason">Build a shipyard here first.</p>':''}
       ${full&&!ships ? `<label class="row replace">If full, replace
         <select id="replace"><option value="">Choose a building</option>
         ${w.buildings.map(k=>`<option value="${k}" ${replace===k?'selected':''}>${CATALOG[k].name}</option>`).join('')}</select>
-        </label><small>A sixth person or Orbital works can save the selected building. Forecasts assume your current jobs and research.</small>` : ''}
+        </label><small>A slot at 6, 10 or 14 workers, or Orbital works, can save the selected building. Forecasts assume your current jobs and research.</small>` : ''}
       <div class="projects">${options.map(plan=>`<button data-act="commission/${id}/${plan.key}" class="project-option ${plan.key===origin?.key?'recommended':''}" data-replace="${replace||''}" ${disabled(plan.reason)}>
         <span class="project-title">${ships ? shipArt(plan.key) : icon(plan.icon,21)}<b>${plan.name}</b></span>
         <p>${plan.effect}</p>${changeInOutput(s,w,plan,replace)}
         <span class="spread">${price(plan.credits,plan.ore)}<span class="tiny">${qty(plan.turns,'turn')}</span></span>
         ${plan.reason ? `<small class="project-reason">${plan.reason}</small>`:constructionLimit(s,plan.turns)}</button>`).join('')}</div>`,
     foot:`<div class="row push">${price(s.factions[0].credits,s.factions[0].ore)}${statusIcon('orders',s.factions[0].orders+' left')}</div>${back(origin?'Colonies':'Close')}` });
+  if(designs) $('#design',el).onchange=event=>{
+    $('#design-effect',el).textContent=DESIGNS[event.target.value].effect;
+  };
   if ($('#replace',el)) $('#replace',el).onchange=event=>building(s,id,tab,event.target.value || null,origin);
   if(origin) {
     el.returnToList=origin.returnToList;
@@ -118,7 +126,7 @@ export function project(s,id,origin=null) {
   const w=s.worlds[id], q=w.project, item=blueprint(s,w,q.key,0,q.replace);
   const remaining=workTurns(s,w,q.remaining);
   const el=panel({title:item.name,eyebrow:`In progress · ${e(w.name)}`,size:'compact',onBack:origin?.returnToList,
-    body:`<div class="stack"><p class="lead">${item.effect}</p>${changeInOutput(s,w,item,q.replace)}
+    body:`<div class="stack"><p class="lead">${item.effect}</p>${q.design?`<p class="cyan">${DESIGNS[q.design].name} · ${DESIGNS[q.design].effect}</p>`:''}${changeInOutput(s,w,item,q.replace)}
       ${constructionLimit(s,remaining)}
       ${label(qty(remaining,'turn')+' left', (item.work-q.remaining)+' / '+item.work+' work')}
       ${bar(item.work-q.remaining,item.work)}
@@ -131,27 +139,27 @@ export function project(s,id,origin=null) {
 export function research(s) {
   const f=s.factions[0], income=stats(s).science, options=researchOptions(s);
   const active=TECH[f.research];
-  const compact=matchMedia('(max-width:900px), (max-height:570px)').matches;
-  const available=options.some(t=>!t.done && !t.missing.length);
+  const available=options.some(t=>t.available);
   const el=panel({title:'Research',eyebrow:'Concord academy',size:'large tech',
     body:`<div class="research-summary">
       <span>${statusIcon('science',f.science+' stored')} <span class="tiny green">+${income} / turn</span></span>
       <span class="muted">${!available?'All research complete':active?'Studying '+active.name+' · Switch freely.':'Switch freely. Stored science carries over.'}</span>
-      ${available?button('research-view',compact?'Full tree':'Available',null,'small ghost pick-view','aria-controls="technology-list"'):''}</div>
-      <div class="tech-tree ${compact && available?'quick':''}" id="technology-list">${['Travel','Defense','Industry','Discovery'].map((name,i)=>`<section>${label(name)}
-        ${options.filter(t=>t.branch===i).map(t=>{
-          const missing=t.missing.map(k=>TECH[k].name).join(' + ');
+      ${available?button('research-view','Full tree',null,'small ghost pick-view','aria-controls="technology-list"'):''}</div>
+      <div class="tech-tree ${available?'quick':''}" id="technology-list">${['Travel','Defense','Industry','Discovery'].map((name,i)=>`<section>${label(name)}
+        ${options.filter(t=>t.branch===i).sort((a,b)=>a.cost-b.cost).map(t=>{
+          const rival=t.excludes && TECH[t.excludes].name;
+          const missing=t.blocked?'Chose '+rival:t.missing.map(k=>TECH[k].name).join(' + ');
           const need=Math.max(t.cost-f.science,0);
           return `<button data-act="study/${t.key}" class="tech-item ${t.active?'current':t.done?'done':''}" ${disabled(t.done?'Researched':t.active?'Researching':missing)}>
             <span class="spread">${icon(t.icon,21)}<span class="tiny">${t.done?'Completed':statusIcon('science',t.cost)}</span></span>
-            <b>${t.name}</b><p>${t.effect}</p>
+            <b>${t.name}</b><p>${t.effect}${rival && !t.blocked && !t.done?`<small class="fork">Completing this rules out ${rival}.</small>`:''}</p>
             <span class="tech-status">
               ${t.done?icon('check',16):missing?icon('lock',14)+missing:`${t.active?'Active · ':''}${income?qty(Math.max(1,Math.ceil(need/income)),'turn'):'No income'}`}
             </span>
             ${t.active?bar(f.science,t.cost,'var(--violet)'):''}
           </button>`;
         }).join('')}</section>`).join('')}</div>`,
-    foot:`<p class="push">Each project completes at the start of a turn.</p>${back('Close')}` });
+    foot:`<p class="push">${f.tech.length} completed · One discovery per turn</p>${back('Close')}` });
   const toggle=$('.pick-view',el);
   if(toggle) toggle.onclick=event=>{
     event.stopPropagation();
@@ -233,12 +241,13 @@ export function admiral(s) {
   panel({title:spec.name,eyebrow:'Admiral · '+spec.title,size:'medium',
     body:`<div class="stack"><div class="admiral-profile">${portrait(a.id)}
       <div class="stack"><h3 class="gold">${spec.tag}</h3><p>${spec.description}</p><p class="quote">“${spec.quote}”</p></div></div>
-      ${label(rank ? rank.title:'Full honors',a.xp+(rank?' / '+rank.xp:'')+' XP')}
+      ${label('Rank '+a.perks.length+'/'+RANKS.length+' · '+(rank ? rank.title:'Full honors'),a.xp+(rank?' / '+rank.xp:'')+' XP')}
       ${bar(a.xp,rank?.xp||a.xp,'var(--gold)')}
-      ${rank ? `<p>${eligible?'Choose one skill to keep for the rest of the campaign.':'Gain XP from surveys, research, colonies, discoveries and victories.'}</p>
+      ${rank ? `<p>${eligible?'Choose one skill to keep for the rest of the campaign.':'Earn XP through research, exploration, settlements, growth milestones and victories.'}</p>
         <div class="twocol">${rank.choices.map(c=>`<button class="option-row" data-act="promote/${c.id}" ${eligible?'':'disabled'}>
           <div class="grow"><h4>${c.name}</h4><p>${c.description}</p></div>${icon(eligible?'right':'lock',16)}</button>`).join('')}</div>`:''}
       ${picked.map(c=>`<p><b class="cyan">${c.name}</b> · ${c.description}</p>`).join('')}
+      ${button('council','Council · '+POLICIES[policyOf(s.factions[0])].name,'concord','accent')}
       ${voyageCard(s)}
       ${label('Service record')}<div class="deeds">
       ${a.deeds.slice(0,14).map(d=>`<p class="row"><span class="tiny">${pad(d.turn)}</span><span class="grow">${e(d.deed)}</span><span class="tiny gold">+${d.amount} XP</span></p>`).join('')||'<p>Your first voyage awaits.</p>'}
@@ -295,7 +304,7 @@ export function manage(s,id) {
         <input type="checkbox" value="${u.uid}" aria-label="Detach ${e(u.name)}" ${f.ships.length===1?'disabled':''}>
         ${shipArt(u.type)}
         <div class="grow"><h4>${e(u.name)} <span class="gold">${'★'.repeat(stars(u))}</span> ${tool('rename/'+id+'/'+u.uid,'edit','Rename '+u.name,'small')}</h4>
-          <p>${SHIPS[u.type].name} · ${qty(u.veterancy,'service point')} · ${qty(u.kills,'kill')}</p>${u.post?`<small class="gold">${icon('star',13)} ${postName(u.post)}</small>`:''}</div>
+          <p>${SHIPS[u.type].name}${u.design?' · '+DESIGNS[u.design].name:''} · ${qty(u.veterancy,'service point')} · ${qty(u.kills,'kill')}</p>${u.post?`<small class="gold">${icon('star',13)} ${postName(u.post)}</small>`:''}</div>
         <div class="health"><span>${u.hp} / ${TYPES[u.type].maxHp}</span>${bar(u.hp,TYPES[u.type].maxHp,health(u)<.4?'var(--red)':'var(--cyan)')}</div>
       </div>`).join('')}</div>
       ${others.length ? label('Combine fleets')+others.map(o=>`<div class="spread"><p>${e(o.name)} · ${qty(o.ships.length,'ship')}</p>
@@ -318,21 +327,53 @@ export function rename(s,id,uid) {
   input.onkeydown = event=>{ if(event.key==='Enter') $('[data-act^="name/"]',el).click(); };
 }
 
+export function council(s) {
+  const f=s.factions[0],count=f.ministers?.length??0;
+  const species=SPECIES[f.species??'terran'];
+  const term=f.reformTurn>s.turn?'Next vote · Turn '+f.reformTurn:'Change every '+TERM+' turns';
+  const options=(type,items)=>Object.entries(items).map(([key,item])=>{
+    const reason=councilReason(s,type,key);
+    const active=type==='hire'?f.ministers?.includes(key):policyOf(f)===key;
+    const name=type==='hire'?item.role+' · '+item.name:item.name;
+    const status=reason || (type==='hire'?'Hire · '+HIRE_COST+' credits':'Adopt policy');
+    return `<button class="council-card ${active?'serving':''}" data-act="${type}/${key}" ${disabled(reason)}>
+      <span>${icon(item.icon,19)}${name}</span><p>${item.effect}</p>
+      <small>${status}${active?icon('check',15):''}</small></button>`;
+  }).join('');
+  panel({title:'Council',eyebrow:'The Concord · Turn '+s.turn,size:'medium',
+    body:`<div class="stack cabinet">
+      <p><b class="cyan">${species.name}</b> · ${species.effect}</p>
+      ${label('Empire policy',term)}
+      <div class="twocol">${options('policy',POLICIES)}</div>
+      ${label('Ministers',count+' / '+seats(s)+' seats filled')}
+      <p>Each appointment lasts for the campaign. No upkeep. ${seats(s)===1?'A second seat opens at rank 4.':''}</p>
+      <div class="twocol">${options('hire',MINISTERS)}</div>
+    </div>`,
+    foot:statusIcon('credits',f.credits,'push')+button('rank','Admiral','star','ghost')+back('Close')});
+}
+
 export function economy(s) {
   const y=forecast(s),f=s.factions[0];
+  const o=y.orders;
+  const orderHelp=`4 base · +${o.people} population · +${o.colonies} colonies · +${o.marks} cache marks · +${o.research} research · +${o.admiral} command`;
   const alignment = y.payment ? ' · Beacon alignment −25.' : y.aligning ? '. Network unfunded. Reserve 25 credits to advance alignment.' : '. At zero credits, a deficit forces a ship to retire.';
   const rows=[
     ['credits','Credits',f.credits, signed(y.net)+' / turn',`Colonies +${y.credits+y.upkeep-y.partners} · Trade +${y.partners} · Upkeep −${y.upkeep}${alignment}`],
     ['ore','Alloy',f.ore,signed(y.ore)+' / turn','Industrial worlds and extractors supply your shipyards.'],
     ['science','Science',f.science,signed(y.science)+' / turn','Stored until you finish a technology. Changing research is free.'],
-    ['orders','Orders',f.orders,maxOrders(s,0)+' / turn','Jumps, colonies, projects, ship transfers and diplomacy cost one each. Unused orders expire.'],
+    ['orders','Orders',f.orders,s.turn===FINAL_TURN?'Final turn':o.total+' next turn',s.turn===FINAL_TURN?'No further orders will be issued.':orderHelp],
   ];
   panel({title:'Economy',eyebrow:'Turn '+pad(s.turn)+' · The Concord',
     body:`<div class="stack">${y.atRisk && s.turn<FINAL_TURN?`<p class="red">${e(y.atRisk.name)} will leave if the treasury stays ${y.shortfall} credits short. Assign clerks or brokers in Colonies → Jobs.</p>`:''}
     ${rows.map(([glyph,name,value,income,desc])=>`<div class="option-row">
       ${icon(glyph,24)}<div class="grow"><div class="spread"><h4>${name} · ${value}</h4><span class="tiny">${income}</span></div><p>${desc}</p></div>
-    </div>`).join('')}</div>`,
-    foot:button('colonies','View colonies','orbit','ghost push')+back('Return') });
+    </div>`).join('')}
+    ${s.turn===FINAL_TURN?'':`<div class="order-progress">
+      ${label('Next population order',o.population+(o.staff?' + '+o.staff+' staff':'')+' / '+o.next)}
+      ${bar(o.population+o.staff,o.next)}
+      <p>Orders increase at 12, 27, 48, 75 population and beyond. Each dispatcher counts as 6. Every 4 colonies and every 2 cache marks also add an order. Unused orders expire.</p>
+    </div>`}</div>`,
+    foot:button('council','Council','concord','accent push')+button('colonies','Colonies','orbit','ghost')+back('Return') });
 }
 
 export function diplomacy(s,other = null) {
@@ -559,7 +600,7 @@ export function confrontation(s,staged=[]) {
 
 export function gameMenu(s) {
   panel({title:'Campaign menu',eyebrow:'Turn '+s.turn+' · '+e(s.seed),size:'compact campaign-menu',
-    share:{open:()=>shareCampaign({seed:s.seed,leader:s.admiral.id,level:s.level},()=>gameMenu(s))},
+    share:{open:()=>shareCampaign({seed:s.seed,leader:s.admiral.id,level:s.level,species:s.factions[0].species},()=>gameMenu(s))},
     body:`<div class="stack">
       <p class="save-alert">Autosave paused. Save in a slot or export before reloading.</p>
       <div class="twocol">${button('scenarios','Scenarios','campaign')+button('skirmish','Fleet battle','battle')}</div>

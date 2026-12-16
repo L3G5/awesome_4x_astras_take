@@ -34,6 +34,7 @@ export function openSkirmish(onStart, onBack = null, previous = null) {
     ['first',SKIRMISHES.first,'campaign'],
     ['trials',{name:'Command trials',difficulty:'Three tactical puzzles'},'flag'],
     ['patrol',{name:run.title,difficulty:'Three-battle patrol'},'route'],
+    ['duel',SKIRMISHES.duel,'diplomacy'],
     ['divide',SKIRMISHES.divide,'split'],
     ['siege',SKIRMISHES.siege,'focus'],
     ['passage',SKIRMISHES.passage,'fleet'],
@@ -83,8 +84,8 @@ export function openSkirmish(onStart, onBack = null, previous = null) {
         ' · '+sideName(config,1)+'. Both fleets start in their original order.';
       offerLink({name,detail,fragment:battleLink(key,trial.id,custom),back,lesson:key==='first'});
     }};
-    const el = panel({title:'Fleet battle',share,eyebrow:trials?'Standalone challenges':patrol?'Standalone patrol':'Standalone skirmish',size:'large lobby',body,focus,onBack,
-      foot:`<span class="push muted">Campaign progress stays untouched.</span>${key==='first'?button('lobby-learn','Flight school','book','lesson-btn','title="Guided first battle"'):''}${button('lobby-start',(trials?'Take command ':patrol?'Start patrol ':'Deploy fleet ')+icon('arrow'),null,'primary big',key==='custom' && !ready?'disabled':'')}` });
+    const el = panel({title:'Fleet battle',share,eyebrow:trials?'Standalone challenges':patrol?'Standalone patrol':config.duel?'Two players · One device':'Standalone skirmish',size:'large lobby',body,focus,onBack,
+      foot:`<span class="push muted">Campaign progress stays untouched.</span>${key==='first'?button('lobby-learn','Flight school','book','lesson-btn','title="Guided first battle"'):''}${button('lobby-start',(trials?'Take command ':patrol?'Start patrol ':config.duel?'Start duel ':'Deploy fleet ')+icon('arrow'),null,'primary big',key==='custom' && !ready?'disabled':'')}` });
     if(trials && matchMedia('(max-width:650px) and (orientation:portrait)').matches) {
       const content=$('.panel-content',el),intro=$('.challenge-list',el);
       content.scrollTop=Math.min(content.scrollHeight-content.clientHeight,intro.offsetTop-content.offsetTop-8);

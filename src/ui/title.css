@@ -159,3 +159,13 @@
   .setup .seed-site {padding-block:4px}
   .setup .panel-content {padding-block:8px}
 }
+.leader-line,.leader-line label{display:flex;align-items:center;gap:6px}
+.leader-line{justify-content:space-between;flex-wrap:wrap;margin-bottom:4px}
+.leader-line h4{margin:0}
+.leader-line label{font-size:12px;color:var(--muted)}
+.leader-line select{padding:4px 8px;font-size:13px;min-height:30px}
+#species-info:not(:empty){margin:4px 0}
+@media(min-width:800px) and (max-height:620px){
+ .leader-line{margin-bottom:1px}
+ .leader-brief p{font-size:13px;line-height:1.35}
+}

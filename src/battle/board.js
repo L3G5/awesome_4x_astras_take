@@ -342,7 +342,7 @@ export class Board {
         }
         c.globalAlpha=1;
       }
-      if (!u.side && u.order !== 'auto' && u.order !== 'hold') this.path(u,k,selected.has(u.id));
+      if ((this.config.duel || !u.side) && u.order !== 'auto' && u.order !== 'hold') this.path(u,k,selected.has(u.id));
     }
     this.waypoints(selected,k);
     // Draw the inspected ship on top. Nearby ships use shield and hull

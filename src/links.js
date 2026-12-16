@@ -1,5 +1,5 @@
 import { ARENAS, SKIRMISHES } from './battle/scenarios.js';
-import { ADMIRALS, FACTIONS, LEVELS } from './campaign/catalog.js';
+import { ADMIRALS, FACTIONS, LEVELS, SPECIES } from './campaign/catalog.js';
 import { scenarioById } from './campaign/scenarios.js';
 import { DRILLS } from '../work/drills/drills.js';
 
@@ -26,8 +26,10 @@ export function battleLink(scenario,trial,lineup) {
   return '#'+params;
 }
 
-export function campaignLink({seed,leader,level}) {
-  return '#'+new URLSearchParams({campaign:seed.trim().slice(0,32)||'ASTERION',admiral:leader,level});
+export function campaignLink({seed,leader,level,species}) {
+  const params=new URLSearchParams({campaign:seed.trim().slice(0,32)||'ASTERION',admiral:leader,level});
+  if(species && species!=='terran') params.set('species',species);
+  return '#'+params;
 }
 
 // Links describe a fresh start only. Decode to known game types, with
@@ -41,10 +43,12 @@ export function readLink(hash) {
   if(params.has('campaign')) {
     const seed=params.get('campaign').trim(), id=params.get('admiral')??'0';
     const level=params.get('level')??'standard';
-    if(!keys.every(k=>['campaign','admiral','level'].includes(k)) ||
+    const species=params.get('species');
+    if(!keys.every(k=>['campaign','admiral','level','species'].includes(k)) ||
+      (species!==null && !Object.hasOwn(SPECIES,species)) ||
       !seed || seed.length>32 || /[\p{Cc}\uFFFD]/u.test(seed) ||
       !/^\d$/.test(id) || +id>=ADMIRALS.length || !Object.hasOwn(LEVELS,level)) return null;
-    return {campaign:{seed,leader:+id,level}};
+    return {campaign:{seed,leader:+id,level,...(species?{species}:{})}};
   }
   const exercise=params.get('scenario');
   if(keys.length===1 && scenarioById(exercise)) return {exercise};

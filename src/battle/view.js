@@ -2,6 +2,7 @@ import { $, $$, escape as e, button, tool, icon, panel, ask, hint, closePanel, i
 import { FACTIONS, SHIPS } from '../campaign/catalog.js';
 import { postName } from '../campaign/voyages.js';
 import { createOrders } from '../../work/orders/waypoints.js';
+import { tacticalOrders, tactics, INTERVAL } from './tactics.js';
 import { recordBattle } from './recording.js';
 import { FORMATIONS, DEPLOY_ZONE } from '../../work/helm/helm.js';
 import { flightSchool } from './lesson.js';
@@ -46,6 +47,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
   let trialResult=null;
   const retry=()=>practice?practice.retry():game.battle(config,finish,exit);
   const orders=createOrders(sim);
+  const tactical=tacticalOrders(sim,orders);
   const lesson=config.lesson?flightSchool(sim):null;
   let cueTarget=null, cueMark=null;
   let queueNext=false;
@@ -81,6 +83,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
         </button>
         <div id="deploy-tools">
           ${button('queue','Queue','route','small','title="Add a waypoint [Q] or Shift-right-click" aria-pressed="false"')}
+          ${button('tactics','Tactics','command','small','hidden title="Group tactics [F]"')}
           ${button('deploy','Arrange','move','small', 'title="Place selected ships before battle (D)" aria-pressed="false"')}
           ${tool('reset-placement','reset','Reset deployment and orders','small','hidden')}
           ${tool('clear-queue','close','Clear queued orders and keep the current order [Backspace]','small','hidden')}
@@ -284,6 +287,31 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       event.stopPropagation();changeSpeed(+node.dataset.act.split('/')[1]);back();
     };
   }
+  function pickTactic() {
+    const {ready}=tactical.readiness(selected);
+    if(!started || !ready.length || over) return;
+    const wasPlaying=!paused;
+    paused=true;status(true);
+    const back=()=>{closePanel();if(wasPlaying) toggle();};
+    const choices=tactics(sim,0);
+    const el=panel({title:'Tactics',eyebrow:ready.length+' of '+selected.size+' ready · Paused',size:'compact',onBack:back,
+      body:`<div class="stack">
+        <p>Replace routes on ready ships. Each can take a tactic every ${INTERVAL} seconds. Normal orders remain available.</p>
+        ${choices.map(o=>button('tactic/'+o.key,`<span class="grow">${o.name}<small>${e(o.detail)}</small></span>`,o.icon,'formation-choice',
+          o.command==='escort' && ready.every(id=>id===o.options.target)?'disabled':'')).join('')}
+        </div>`,foot:button('close-panel','Back to orders','back','ghost')});
+    for(const node of $$('[data-act^="tactic/"]',el)) node.onclick=event=>{
+      event.stopPropagation();
+      const key=node.dataset.act.split('/')[1];
+      const count=tactical.apply(selected,key);
+      if(count) {
+        manual=true;aim='';queueNext=false;
+        sound.play('order');
+      }
+      back();status(true);
+      announce(count?choices.find(o=>o.key===key).name+' · '+count+(count===1?' ship':' ships'):'No ships could take this tactic.');
+    };
+  }
   function targets() {
     if (over) return;
     const wasPlaying=!paused;
@@ -411,6 +439,14 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       abilityButton.title = ship ? ship.description+' [E]' : 'Trigger ready abilities on selected ships [E]';
     }
     abilityButton.disabled = !active;
+    const tactic=$('[data-act="tactics"]');
+    tactic.hidden=!started;
+    if(started) {
+      const {ready,wait}=tactical.readiness(selected);
+      tactic.disabled=!ready.length;
+      const text=wait?'Tactics · '+wait+'s':'Tactics';
+      if(tactic.textContent!==text) tactic.textContent=text;
+    }
     if (force) {
       const deploy = $('[data-act="deploy"]');
       deploy.hidden=started;
@@ -523,6 +559,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
       }
       case 'wing':wing(arg); break;
       case 'command': orderMode(arg);break;
+      case 'tactics': pickTactic();break;
       case 'formation': formations();break;
       case 'speed': changeSpeed(+arg); break;
       case 'ability': ability();break;
@@ -576,6 +613,7 @@ export function mountBattle(game,{config,finish,exit,practice=null}) {
     }
     if(k==='tab') board.releasePin();
     if (k==='v' && !event.repeat) targets();
+    if (k==='f' && !event.repeat) pickTactic();
     if (k==='q' && !event.repeat) queue();
     if (k==='backspace') {event.preventDefault();clearRoute();}
     if (k === 'e') ability();
